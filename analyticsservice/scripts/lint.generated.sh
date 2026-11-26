@@ -4,6 +4,7 @@ source "$(dirname "$0")/dependency-proxy-env.generated.sh"
 
 exec docker compose -f docker-compose.cmake.generated.yml run --build --rm cpp-build \
   /bin/bash -lc '
+    set -euo pipefail
     source scripts/configure-git-auth.generated.sh
     ./scripts/conan-install.generated.sh Debug /workspace/build/conan-debug
     conan_toolchain="$(cat /workspace/build/conan-debug/toolchain.path)"
