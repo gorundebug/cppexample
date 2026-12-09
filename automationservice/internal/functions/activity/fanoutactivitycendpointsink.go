@@ -30,6 +30,8 @@ func (ep *FanoutActivityCEndpointSink) BeginRequest(ctx context.Context, _ runti
 func (ep *FanoutActivityCEndpointSink) EndRequest(_ context.Context, _ runtime.Stream, _ error, _ FanoutActivityCEndpointSinkHandlerState) {
 }
 
-func MakeFanoutActivityCEndpointSink(_ context.Context, _ environment.ServiceEnvironment) (*FanoutActivityCEndpointSink, error) {
+type FanoutActivityCEndpointSinkDependencies struct{}
+
+func MakeFanoutActivityCEndpointSink(_ context.Context, _ environment.ServiceEnvironment, _ *FanoutActivityCEndpointSinkDependencies) (*FanoutActivityCEndpointSink, error) {
 	return &FanoutActivityCEndpointSink{}, nil
 }

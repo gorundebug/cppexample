@@ -45,7 +45,11 @@ user-owned extension points.
   run them through `errgroup`; they must honor cancellation and must not detach
   initialization work from the group.
 - Preserve generated maker parameters and their order: cancellable group
-  context and runtime environment for business functions and endpoint handlers;
+  context, runtime environment and the typed `*FunctionNameDependencies` for
+  business functions and endpoint handlers. Default wrappers pass `nil`;
+  application wrappers pass populated dependencies to the same maker. Validate
+  required dependencies there and construct the function there, not in a separate
+  constructor beside a maker stub. Name SubStream fields after their model names;
   infrastructure makers additionally receive their typed configuration. Runtime-owned router, handler
   or owner values are additional explicit typed arguments where required;
   makers must not recover these inputs from globals.

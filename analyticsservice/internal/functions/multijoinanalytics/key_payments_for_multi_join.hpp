@@ -38,8 +38,12 @@ struct KeyPaymentsForMultiJoin final {
   }
 };
 
+struct KeyPaymentsForMultiJoinDependencies {};
+
 inline userver::engine::TaskWithResult<std::unique_ptr<KeyPaymentsForMultiJoin>> MakeKeyPaymentsForMultiJoin(
-    servicelib::Context context, servicelib::IServiceEnvironment& environment) {
+    servicelib::Context context, servicelib::IServiceEnvironment& environment,
+    const KeyPaymentsForMultiJoinDependencies* dependencies) {
+  (void)dependencies;
   return userver::utils::Async(
       "make-key_payments_for_multi_join", [context = std::move(context), &environment]() mutable {
         (void)context;

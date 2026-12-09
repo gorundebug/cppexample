@@ -30,6 +30,8 @@ func (ep *WorkflowJobEndpointSink) BeginRequest(ctx context.Context, _ runtime.S
 func (ep *WorkflowJobEndpointSink) EndRequest(_ context.Context, _ runtime.Stream, _ error, _ WorkflowJobEndpointSinkHandlerState) {
 }
 
-func MakeWorkflowJobEndpointSink(_ context.Context, _ environment.ServiceEnvironment) (*WorkflowJobEndpointSink, error) {
+type WorkflowJobEndpointSinkDependencies struct{}
+
+func MakeWorkflowJobEndpointSink(_ context.Context, _ environment.ServiceEnvironment, _ *WorkflowJobEndpointSinkDependencies) (*WorkflowJobEndpointSink, error) {
 	return &WorkflowJobEndpointSink{}, nil
 }

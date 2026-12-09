@@ -33,10 +33,10 @@ func (f *TemporalActivityScheduleSource) OnTrigger(
 }
 
 // MakeTemporalActivityScheduleSource constructs the endpoint function once during service startup.
+type TemporalActivityScheduleSourceDependencies struct{}
+
 func MakeTemporalActivityScheduleSource(
 	_ context.Context,
-	_ environment.ServiceEnvironment,
-
-) (*TemporalActivityScheduleSource, error) {
+	_ environment.ServiceEnvironment, _ *TemporalActivityScheduleSourceDependencies) (*TemporalActivityScheduleSource, error) {
 	return &TemporalActivityScheduleSource{}, nil
 }

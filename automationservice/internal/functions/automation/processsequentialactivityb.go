@@ -21,6 +21,8 @@ func (f *ProcessSequentialActivityB) Map(_ context.Context, _ runtime.Stream, va
 // MakeProcessSequentialActivityB is instantiated once at application startup via its maker function.
 // Fields of this struct are not protected by any synchronization — do not use
 // shared mutable state here without external synchronization.
-func MakeProcessSequentialActivityB(ctx context.Context, env environment.ServiceEnvironment) (*ProcessSequentialActivityB, error) {
+type ProcessSequentialActivityBDependencies struct{}
+
+func MakeProcessSequentialActivityB(ctx context.Context, env environment.ServiceEnvironment, _ *ProcessSequentialActivityBDependencies) (*ProcessSequentialActivityB, error) {
 	return &ProcessSequentialActivityB{}, nil
 }

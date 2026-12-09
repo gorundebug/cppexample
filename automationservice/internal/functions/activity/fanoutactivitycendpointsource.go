@@ -27,6 +27,8 @@ func (ep *FanoutActivityCEndpointSource) ConsumeMessage(ctx context.Context, sc 
 func (ep *FanoutActivityCEndpointSource) EndRequest(_ context.Context, _ temporalsource.StreamContext[string, string, error], _ error, _ FanoutActivityCEndpointSourceHandlerState) {
 }
 
-func MakeFanoutActivityCEndpointSource(_ context.Context, _ environment.ServiceEnvironment) (*FanoutActivityCEndpointSource, error) {
+type FanoutActivityCEndpointSourceDependencies struct{}
+
+func MakeFanoutActivityCEndpointSource(_ context.Context, _ environment.ServiceEnvironment, _ *FanoutActivityCEndpointSourceDependencies) (*FanoutActivityCEndpointSource, error) {
 	return &FanoutActivityCEndpointSource{}, nil
 }

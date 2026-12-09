@@ -78,9 +78,13 @@ struct ProcessOrderItemSource final {
                   State&) const noexcept {}
 };
 
+struct ProcessOrderItemSourceDependencies {};
+
 inline userver::engine::TaskWithResult<std::unique_ptr<ProcessOrderItemSource>> MakeProcessOrderItemSource(
     servicelib::Context context, servicelib::IServiceEnvironment& environment,
-    const auto& config) {
+    const auto& config,
+    const ProcessOrderItemSourceDependencies* dependencies) {
+  (void)dependencies;
   (void)config;
   return userver::utils::Async(
       "maker-MakeProcessOrderItemSource", [context = std::move(context), &environment]() mutable {

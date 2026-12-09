@@ -21,6 +21,8 @@ func (f *ProcessScheduledWorkflow) Map(_ context.Context, _ runtime.Stream, valu
 // MakeProcessScheduledWorkflow is instantiated once at application startup via its maker function.
 // Fields of this struct are not protected by any synchronization — do not use
 // shared mutable state here without external synchronization.
-func MakeProcessScheduledWorkflow(ctx context.Context, env environment.ServiceEnvironment) (*ProcessScheduledWorkflow, error) {
+type ProcessScheduledWorkflowDependencies struct{}
+
+func MakeProcessScheduledWorkflow(ctx context.Context, env environment.ServiceEnvironment, _ *ProcessScheduledWorkflowDependencies) (*ProcessScheduledWorkflow, error) {
 	return &ProcessScheduledWorkflow{}, nil
 }

@@ -34,10 +34,10 @@ func (f *TemporalWorkflowScheduleSource) OnTrigger(
 }
 
 // MakeTemporalWorkflowScheduleSource constructs the endpoint function once during service startup.
+type TemporalWorkflowScheduleSourceDependencies struct{}
+
 func MakeTemporalWorkflowScheduleSource(
 	_ context.Context,
-	_ environment.ServiceEnvironment,
-
-) (*TemporalWorkflowScheduleSource, error) {
+	_ environment.ServiceEnvironment, _ *TemporalWorkflowScheduleSourceDependencies) (*TemporalWorkflowScheduleSource, error) {
 	return &TemporalWorkflowScheduleSource{}, nil
 }

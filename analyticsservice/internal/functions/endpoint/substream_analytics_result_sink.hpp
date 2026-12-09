@@ -48,9 +48,13 @@ struct SubstreamAnalyticsResultSink final
       State&) const noexcept {}
 };
 
+struct SubstreamAnalyticsResultSinkDependencies {};
+
 inline userver::engine::TaskWithResult<std::unique_ptr<SubstreamAnalyticsResultSink>> MakeSubstreamAnalyticsResultSink(
     servicelib::Context context, servicelib::IServiceEnvironment& environment,
-    const auto& config) {
+    const auto& config,
+    const SubstreamAnalyticsResultSinkDependencies* dependencies) {
+  (void)dependencies;
   (void)config;
   return userver::utils::Async(
       "make-substream_analytics_result_sink", [context = std::move(context), &environment]() mutable {

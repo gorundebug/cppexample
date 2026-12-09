@@ -34,8 +34,12 @@ struct ContinueCycleAnalytics final {
   }
 };
 
+struct ContinueCycleAnalyticsDependencies {};
+
 inline userver::engine::TaskWithResult<std::unique_ptr<ContinueCycleAnalytics>> MakeContinueCycleAnalytics(
-    servicelib::Context context, servicelib::IServiceEnvironment& environment) {
+    servicelib::Context context, servicelib::IServiceEnvironment& environment,
+    const ContinueCycleAnalyticsDependencies* dependencies) {
+  (void)dependencies;
   return userver::utils::Async(
       "make-continue_cycle_analytics", [context = std::move(context), &environment]() mutable {
         (void)context;

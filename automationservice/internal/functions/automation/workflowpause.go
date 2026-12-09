@@ -32,6 +32,8 @@ func (f *WorkflowPause) DelayError(_ context.Context, _ runtime.Stream, _ string
 // MakeWorkflowPause is instantiated once at application startup via its maker function.
 // Fields of this struct are not protected by any synchronization — do not use
 // shared mutable state here without external synchronization.
-func MakeWorkflowPause(ctx context.Context, env environment.ServiceEnvironment) (*WorkflowPause, error) {
+type WorkflowPauseDependencies struct{}
+
+func MakeWorkflowPause(ctx context.Context, env environment.ServiceEnvironment, _ *WorkflowPauseDependencies) (*WorkflowPause, error) {
 	return &WorkflowPause{}, nil
 }

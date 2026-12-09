@@ -30,6 +30,8 @@ func (ep *FanoutWorkflowJobEndpointSink) BeginRequest(ctx context.Context, _ run
 func (ep *FanoutWorkflowJobEndpointSink) EndRequest(_ context.Context, _ runtime.Stream, _ error, _ FanoutWorkflowJobEndpointSinkHandlerState) {
 }
 
-func MakeFanoutWorkflowJobEndpointSink(_ context.Context, _ environment.ServiceEnvironment) (*FanoutWorkflowJobEndpointSink, error) {
+type FanoutWorkflowJobEndpointSinkDependencies struct{}
+
+func MakeFanoutWorkflowJobEndpointSink(_ context.Context, _ environment.ServiceEnvironment, _ *FanoutWorkflowJobEndpointSinkDependencies) (*FanoutWorkflowJobEndpointSink, error) {
 	return &FanoutWorkflowJobEndpointSink{}, nil
 }

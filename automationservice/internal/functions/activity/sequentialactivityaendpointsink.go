@@ -30,6 +30,8 @@ func (ep *SequentialActivityAEndpointSink) BeginRequest(ctx context.Context, _ r
 func (ep *SequentialActivityAEndpointSink) EndRequest(_ context.Context, _ runtime.Stream, _ error, _ SequentialActivityAEndpointSinkHandlerState) {
 }
 
-func MakeSequentialActivityAEndpointSink(_ context.Context, _ environment.ServiceEnvironment) (*SequentialActivityAEndpointSink, error) {
+type SequentialActivityAEndpointSinkDependencies struct{}
+
+func MakeSequentialActivityAEndpointSink(_ context.Context, _ environment.ServiceEnvironment, _ *SequentialActivityAEndpointSinkDependencies) (*SequentialActivityAEndpointSink, error) {
 	return &SequentialActivityAEndpointSink{}, nil
 }

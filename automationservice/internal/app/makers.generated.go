@@ -67,114 +67,114 @@ func (makers *serviceMakers) initMakers(ctx context.Context) error {
 
 
     if makers.automationActivityPauseMaker == nil {
-        makers.automationActivityPauseMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*automation.ActivityPause, error) { return automation.MakeActivityPause(ctx, env) }
+        makers.automationActivityPauseMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*automation.ActivityPause, error) { return automation.MakeActivityPause(ctx, env, nil) }
     }
     if makers.automationProcessActivityJobMaker == nil {
-        makers.automationProcessActivityJobMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*automation.ProcessActivityJob, error) { return automation.MakeProcessActivityJob(ctx, env) }
+        makers.automationProcessActivityJobMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*automation.ProcessActivityJob, error) { return automation.MakeProcessActivityJob(ctx, env, nil) }
     }
     if makers.automationProcessFanoutActivityAMaker == nil {
-        makers.automationProcessFanoutActivityAMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*automation.ProcessFanoutActivityA, error) { return automation.MakeProcessFanoutActivityA(ctx, env) }
+        makers.automationProcessFanoutActivityAMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*automation.ProcessFanoutActivityA, error) { return automation.MakeProcessFanoutActivityA(ctx, env, nil) }
     }
     if makers.automationProcessFanoutActivityBMaker == nil {
-        makers.automationProcessFanoutActivityBMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*automation.ProcessFanoutActivityB, error) { return automation.MakeProcessFanoutActivityB(ctx, env) }
+        makers.automationProcessFanoutActivityBMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*automation.ProcessFanoutActivityB, error) { return automation.MakeProcessFanoutActivityB(ctx, env, nil) }
     }
     if makers.automationProcessFanoutActivityCMaker == nil {
-        makers.automationProcessFanoutActivityCMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*automation.ProcessFanoutActivityC, error) { return automation.MakeProcessFanoutActivityC(ctx, env) }
+        makers.automationProcessFanoutActivityCMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*automation.ProcessFanoutActivityC, error) { return automation.MakeProcessFanoutActivityC(ctx, env, nil) }
     }
     if makers.automationObserveFanoutActivityBMaker == nil {
-        makers.automationObserveFanoutActivityBMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*automation.ObserveFanoutActivityB, error) { return automation.MakeObserveFanoutActivityB(ctx, env) }
+        makers.automationObserveFanoutActivityBMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*automation.ObserveFanoutActivityB, error) { return automation.MakeObserveFanoutActivityB(ctx, env, nil) }
     }
     if makers.automationObserveFanoutActivityCMaker == nil {
-        makers.automationObserveFanoutActivityCMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*automation.ObserveFanoutActivityC, error) { return automation.MakeObserveFanoutActivityC(ctx, env) }
+        makers.automationObserveFanoutActivityCMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*automation.ObserveFanoutActivityC, error) { return automation.MakeObserveFanoutActivityC(ctx, env, nil) }
     }
     if makers.automationProcessSequentialActivityAMaker == nil {
-        makers.automationProcessSequentialActivityAMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*automation.ProcessSequentialActivityA, error) { return automation.MakeProcessSequentialActivityA(ctx, env) }
+        makers.automationProcessSequentialActivityAMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*automation.ProcessSequentialActivityA, error) { return automation.MakeProcessSequentialActivityA(ctx, env, nil) }
     }
     if makers.automationProcessSequentialActivityBMaker == nil {
-        makers.automationProcessSequentialActivityBMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*automation.ProcessSequentialActivityB, error) { return automation.MakeProcessSequentialActivityB(ctx, env) }
+        makers.automationProcessSequentialActivityBMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*automation.ProcessSequentialActivityB, error) { return automation.MakeProcessSequentialActivityB(ctx, env, nil) }
     }
     if makers.automationWorkflowPauseMaker == nil {
-        makers.automationWorkflowPauseMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*automation.WorkflowPause, error) { return automation.MakeWorkflowPause(ctx, env) }
+        makers.automationWorkflowPauseMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*automation.WorkflowPause, error) { return automation.MakeWorkflowPause(ctx, env, nil) }
     }
     if makers.automationProcessWorkflowJobMaker == nil {
-        makers.automationProcessWorkflowJobMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*automation.ProcessWorkflowJob, error) { return automation.MakeProcessWorkflowJob(ctx, env) }
+        makers.automationProcessWorkflowJobMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*automation.ProcessWorkflowJob, error) { return automation.MakeProcessWorkflowJob(ctx, env, nil) }
     }
     if makers.automationObserveActivityResultMaker == nil {
-        makers.automationObserveActivityResultMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*automation.ObserveActivityResult, error) { return automation.MakeObserveActivityResult(ctx, env) }
+        makers.automationObserveActivityResultMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*automation.ObserveActivityResult, error) { return automation.MakeObserveActivityResult(ctx, env, nil) }
     }
     if makers.automationObserveWorkflowResultMaker == nil {
-        makers.automationObserveWorkflowResultMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*automation.ObserveWorkflowResult, error) { return automation.MakeObserveWorkflowResult(ctx, env) }
+        makers.automationObserveWorkflowResultMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*automation.ObserveWorkflowResult, error) { return automation.MakeObserveWorkflowResult(ctx, env, nil) }
     }
     if makers.automationScheduledActivityPauseMaker == nil {
-        makers.automationScheduledActivityPauseMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*automation.ScheduledActivityPause, error) { return automation.MakeScheduledActivityPause(ctx, env) }
+        makers.automationScheduledActivityPauseMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*automation.ScheduledActivityPause, error) { return automation.MakeScheduledActivityPause(ctx, env, nil) }
     }
     if makers.automationProcessScheduledActivityMaker == nil {
-        makers.automationProcessScheduledActivityMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*automation.ProcessScheduledActivity, error) { return automation.MakeProcessScheduledActivity(ctx, env) }
+        makers.automationProcessScheduledActivityMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*automation.ProcessScheduledActivity, error) { return automation.MakeProcessScheduledActivity(ctx, env, nil) }
     }
     if makers.automationScheduledWorkflowPauseMaker == nil {
-        makers.automationScheduledWorkflowPauseMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*automation.ScheduledWorkflowPause, error) { return automation.MakeScheduledWorkflowPause(ctx, env) }
+        makers.automationScheduledWorkflowPauseMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*automation.ScheduledWorkflowPause, error) { return automation.MakeScheduledWorkflowPause(ctx, env, nil) }
     }
     if makers.automationProcessScheduledWorkflowMaker == nil {
-        makers.automationProcessScheduledWorkflowMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*automation.ProcessScheduledWorkflow, error) { return automation.MakeProcessScheduledWorkflow(ctx, env) }
+        makers.automationProcessScheduledWorkflowMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*automation.ProcessScheduledWorkflow, error) { return automation.MakeProcessScheduledWorkflow(ctx, env, nil) }
     }
 
     if makers.activityActivityJobEndpointSourceMaker == nil {
-        makers.activityActivityJobEndpointSourceMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*activity.ActivityJobEndpointSource, error) { return activity.MakeActivityJobEndpointSource(ctx, env) }
+        makers.activityActivityJobEndpointSourceMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*activity.ActivityJobEndpointSource, error) { return activity.MakeActivityJobEndpointSource(ctx, env, nil) }
     }
     if makers.activityFanoutActivityAEndpointSourceMaker == nil {
-        makers.activityFanoutActivityAEndpointSourceMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*activity.FanoutActivityAEndpointSource, error) { return activity.MakeFanoutActivityAEndpointSource(ctx, env) }
+        makers.activityFanoutActivityAEndpointSourceMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*activity.FanoutActivityAEndpointSource, error) { return activity.MakeFanoutActivityAEndpointSource(ctx, env, nil) }
     }
     if makers.activityFanoutActivityBEndpointSourceMaker == nil {
-        makers.activityFanoutActivityBEndpointSourceMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*activity.FanoutActivityBEndpointSource, error) { return activity.MakeFanoutActivityBEndpointSource(ctx, env) }
+        makers.activityFanoutActivityBEndpointSourceMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*activity.FanoutActivityBEndpointSource, error) { return activity.MakeFanoutActivityBEndpointSource(ctx, env, nil) }
     }
     if makers.activityFanoutActivityCEndpointSourceMaker == nil {
-        makers.activityFanoutActivityCEndpointSourceMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*activity.FanoutActivityCEndpointSource, error) { return activity.MakeFanoutActivityCEndpointSource(ctx, env) }
+        makers.activityFanoutActivityCEndpointSourceMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*activity.FanoutActivityCEndpointSource, error) { return activity.MakeFanoutActivityCEndpointSource(ctx, env, nil) }
     }
     if makers.workflowFanoutWorkflowJobEndpointSourceMaker == nil {
-        makers.workflowFanoutWorkflowJobEndpointSourceMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*workflow.FanoutWorkflowJobEndpointSource, error) { return workflow.MakeFanoutWorkflowJobEndpointSource(ctx, env) }
+        makers.workflowFanoutWorkflowJobEndpointSourceMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*workflow.FanoutWorkflowJobEndpointSource, error) { return workflow.MakeFanoutWorkflowJobEndpointSource(ctx, env, nil) }
     }
     if makers.activitySequentialActivityAEndpointSourceMaker == nil {
-        makers.activitySequentialActivityAEndpointSourceMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*activity.SequentialActivityAEndpointSource, error) { return activity.MakeSequentialActivityAEndpointSource(ctx, env) }
+        makers.activitySequentialActivityAEndpointSourceMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*activity.SequentialActivityAEndpointSource, error) { return activity.MakeSequentialActivityAEndpointSource(ctx, env, nil) }
     }
     if makers.activitySequentialActivityBEndpointSourceMaker == nil {
-        makers.activitySequentialActivityBEndpointSourceMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*activity.SequentialActivityBEndpointSource, error) { return activity.MakeSequentialActivityBEndpointSource(ctx, env) }
+        makers.activitySequentialActivityBEndpointSourceMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*activity.SequentialActivityBEndpointSource, error) { return activity.MakeSequentialActivityBEndpointSource(ctx, env, nil) }
     }
     if makers.workflowWorkflowJobEndpointSourceMaker == nil {
-        makers.workflowWorkflowJobEndpointSourceMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*workflow.WorkflowJobEndpointSource, error) { return workflow.MakeWorkflowJobEndpointSource(ctx, env) }
+        makers.workflowWorkflowJobEndpointSourceMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*workflow.WorkflowJobEndpointSource, error) { return workflow.MakeWorkflowJobEndpointSource(ctx, env, nil) }
     }
     if makers.cronLocalScheduleSourceMaker == nil {
-        makers.cronLocalScheduleSourceMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*cron.LocalScheduleSource, error) { return cron.MakeLocalScheduleSource(ctx, env) }
+        makers.cronLocalScheduleSourceMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*cron.LocalScheduleSource, error) { return cron.MakeLocalScheduleSource(ctx, env, nil) }
     }
     if makers.activityTemporalActivityScheduleSourceMaker == nil {
-        makers.activityTemporalActivityScheduleSourceMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*activity.TemporalActivityScheduleSource, error) { return activity.MakeTemporalActivityScheduleSource(ctx, env) }
+        makers.activityTemporalActivityScheduleSourceMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*activity.TemporalActivityScheduleSource, error) { return activity.MakeTemporalActivityScheduleSource(ctx, env, nil) }
     }
     if makers.workflowTemporalWorkflowScheduleSourceMaker == nil {
-        makers.workflowTemporalWorkflowScheduleSourceMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*workflow.TemporalWorkflowScheduleSource, error) { return workflow.MakeTemporalWorkflowScheduleSource(ctx, env) }
+        makers.workflowTemporalWorkflowScheduleSourceMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*workflow.TemporalWorkflowScheduleSource, error) { return workflow.MakeTemporalWorkflowScheduleSource(ctx, env, nil) }
     }
 
     if makers.activityFanoutActivityAEndpointSinkMaker == nil {
-        makers.activityFanoutActivityAEndpointSinkMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*activity.FanoutActivityAEndpointSink, error) { return activity.MakeFanoutActivityAEndpointSink(ctx, env) }
+        makers.activityFanoutActivityAEndpointSinkMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*activity.FanoutActivityAEndpointSink, error) { return activity.MakeFanoutActivityAEndpointSink(ctx, env, nil) }
     }
     if makers.activityFanoutActivityBEndpointSinkMaker == nil {
-        makers.activityFanoutActivityBEndpointSinkMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*activity.FanoutActivityBEndpointSink, error) { return activity.MakeFanoutActivityBEndpointSink(ctx, env) }
+        makers.activityFanoutActivityBEndpointSinkMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*activity.FanoutActivityBEndpointSink, error) { return activity.MakeFanoutActivityBEndpointSink(ctx, env, nil) }
     }
     if makers.activityFanoutActivityCEndpointSinkMaker == nil {
-        makers.activityFanoutActivityCEndpointSinkMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*activity.FanoutActivityCEndpointSink, error) { return activity.MakeFanoutActivityCEndpointSink(ctx, env) }
+        makers.activityFanoutActivityCEndpointSinkMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*activity.FanoutActivityCEndpointSink, error) { return activity.MakeFanoutActivityCEndpointSink(ctx, env, nil) }
     }
     if makers.activitySequentialActivityAEndpointSinkMaker == nil {
-        makers.activitySequentialActivityAEndpointSinkMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*activity.SequentialActivityAEndpointSink, error) { return activity.MakeSequentialActivityAEndpointSink(ctx, env) }
+        makers.activitySequentialActivityAEndpointSinkMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*activity.SequentialActivityAEndpointSink, error) { return activity.MakeSequentialActivityAEndpointSink(ctx, env, nil) }
     }
     if makers.activitySequentialActivityBEndpointSinkMaker == nil {
-        makers.activitySequentialActivityBEndpointSinkMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*activity.SequentialActivityBEndpointSink, error) { return activity.MakeSequentialActivityBEndpointSink(ctx, env) }
+        makers.activitySequentialActivityBEndpointSinkMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*activity.SequentialActivityBEndpointSink, error) { return activity.MakeSequentialActivityBEndpointSink(ctx, env, nil) }
     }
     if makers.activityActivityJobEndpointSinkMaker == nil {
-        makers.activityActivityJobEndpointSinkMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*activity.ActivityJobEndpointSink, error) { return activity.MakeActivityJobEndpointSink(ctx, env) }
+        makers.activityActivityJobEndpointSinkMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*activity.ActivityJobEndpointSink, error) { return activity.MakeActivityJobEndpointSink(ctx, env, nil) }
     }
     if makers.workflowFanoutWorkflowJobEndpointSinkMaker == nil {
-        makers.workflowFanoutWorkflowJobEndpointSinkMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*workflow.FanoutWorkflowJobEndpointSink, error) { return workflow.MakeFanoutWorkflowJobEndpointSink(ctx, env) }
+        makers.workflowFanoutWorkflowJobEndpointSinkMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*workflow.FanoutWorkflowJobEndpointSink, error) { return workflow.MakeFanoutWorkflowJobEndpointSink(ctx, env, nil) }
     }
     if makers.workflowWorkflowJobEndpointSinkMaker == nil {
-        makers.workflowWorkflowJobEndpointSinkMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*workflow.WorkflowJobEndpointSink, error) { return workflow.MakeWorkflowJobEndpointSink(ctx, env) }
+        makers.workflowWorkflowJobEndpointSinkMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*workflow.WorkflowJobEndpointSink, error) { return workflow.MakeWorkflowJobEndpointSink(ctx, env, nil) }
     }
 
 

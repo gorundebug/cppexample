@@ -49,8 +49,12 @@ struct CountOrderProcessed final {
   std::shared_ptr<State> state_;
 };
 
+struct CountOrderProcessedDependencies {};
+
 inline userver::engine::TaskWithResult<std::unique_ptr<CountOrderProcessed>> MakeCountOrderProcessed(
-    servicelib::Context context, servicelib::IServiceEnvironment& environment) {
+    servicelib::Context context, servicelib::IServiceEnvironment& environment,
+    const CountOrderProcessedDependencies* dependencies) {
+  (void)dependencies;
   return userver::utils::Async(
       "maker-MakeCountOrderProcessed", [context = std::move(context), &environment]() mutable {
   (void)context; (void)environment;

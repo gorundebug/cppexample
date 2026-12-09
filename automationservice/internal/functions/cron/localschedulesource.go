@@ -34,10 +34,10 @@ func (f *LocalScheduleSource) OnTrigger(
 }
 
 // MakeLocalScheduleSource constructs the endpoint function once during service startup.
+type LocalScheduleSourceDependencies struct{}
+
 func MakeLocalScheduleSource(
 	_ context.Context,
-	_ environment.ServiceEnvironment,
-
-) (*LocalScheduleSource, error) {
+	_ environment.ServiceEnvironment, _ *LocalScheduleSourceDependencies) (*LocalScheduleSource, error) {
 	return &LocalScheduleSource{}, nil
 }

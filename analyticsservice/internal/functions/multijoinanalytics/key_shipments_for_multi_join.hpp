@@ -38,8 +38,12 @@ struct KeyShipmentsForMultiJoin final {
   }
 };
 
+struct KeyShipmentsForMultiJoinDependencies {};
+
 inline userver::engine::TaskWithResult<std::unique_ptr<KeyShipmentsForMultiJoin>> MakeKeyShipmentsForMultiJoin(
-    servicelib::Context context, servicelib::IServiceEnvironment& environment) {
+    servicelib::Context context, servicelib::IServiceEnvironment& environment,
+    const KeyShipmentsForMultiJoinDependencies* dependencies) {
+  (void)dependencies;
   return userver::utils::Async(
       "make-key_shipments_for_multi_join", [context = std::move(context), &environment]() mutable {
         (void)context;

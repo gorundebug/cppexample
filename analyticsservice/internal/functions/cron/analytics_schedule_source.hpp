@@ -27,9 +27,13 @@ struct AnalyticsScheduleSource final {
   }
 };
 
+struct AnalyticsScheduleSourceDependencies {};
+
 inline userver::engine::TaskWithResult<std::unique_ptr<AnalyticsScheduleSource>> MakeAnalyticsScheduleSource(
     servicelib::Context context, servicelib::IServiceEnvironment& environment,
-    const auto& config) {
+    const auto& config,
+    const AnalyticsScheduleSourceDependencies* dependencies) {
+  (void)dependencies;
   (void)config;
   return userver::utils::Async(
       "maker-MakeAnalyticsScheduleSource", [context = std::move(context), &environment]() mutable {

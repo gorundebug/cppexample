@@ -62,9 +62,13 @@ struct SubstreamAnalyticsInputSource final
       State&) const noexcept {}
 };
 
+struct SubstreamAnalyticsInputSourceDependencies {};
+
 inline userver::engine::TaskWithResult<std::unique_ptr<SubstreamAnalyticsInputSource>> MakeSubstreamAnalyticsInputSource(
     servicelib::Context context, servicelib::IServiceEnvironment& environment,
-    const auto& config) {
+    const auto& config,
+    const SubstreamAnalyticsInputSourceDependencies* dependencies) {
+  (void)dependencies;
   (void)config;
   return userver::utils::Async(
       "make-substream_analytics_input_source", [context = std::move(context), &environment]() mutable {

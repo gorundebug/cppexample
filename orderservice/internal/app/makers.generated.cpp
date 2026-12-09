@@ -22,28 +22,28 @@ void ServiceMakers::initMakers(const userver::components::ComponentContext& comp
   (void)makers_; (void)components;
 
   map_order_item_result_to_order_state = [](servicelib::Context context, servicelib::IServiceEnvironment& environment) {
-    return functions::MakeMapOrderItemResultToOrderState(std::move(context), environment);
+    return functions::MakeMapOrderItemResultToOrderState(std::move(context), environment, nullptr);
   };
   map_to_order_processed = [](servicelib::Context context, servicelib::IServiceEnvironment& environment) {
-    return functions::MakeMapToOrderProcessed(std::move(context), environment);
+    return functions::MakeMapToOrderProcessed(std::move(context), environment, nullptr);
   };
   map_to_order_state = [](servicelib::Context context, servicelib::IServiceEnvironment& environment) {
-    return functions::MakeMapToOrderState(std::move(context), environment);
+    return functions::MakeMapToOrderState(std::move(context), environment, nullptr);
   };
   order_processed_endpoint_sink = [](servicelib::Context context, servicelib::IServiceEnvironment& environment, const servicelib::config::KafkaEndpointConfig& config) {
-    return functions::MakeOrderProcessedEndpointSink(std::move(context), environment, config);
+    return functions::MakeOrderProcessedEndpointSink(std::move(context), environment, config, nullptr);
   };
   process_order_item_sink = [](servicelib::Context context, servicelib::IServiceEnvironment& environment, const servicelib::config::GrpcEndpointConfig& config) {
-    return functions::MakeProcessOrderItemSink(std::move(context), environment, config);
+    return functions::MakeProcessOrderItemSink(std::move(context), environment, config, nullptr);
   };
   process_order_items = [](servicelib::Context context, servicelib::IServiceEnvironment& environment) {
-    return functions::MakeProcessOrderItems(std::move(context), environment);
+    return functions::MakeProcessOrderItems(std::move(context), environment, nullptr);
   };
   process_order_source = [](servicelib::Context context, servicelib::IServiceEnvironment& environment, const servicelib::config::HttpEndpointConfig& config) {
-    return functions::MakeProcessOrderSource(std::move(context), environment, config);
+    return functions::MakeProcessOrderSource(std::move(context), environment, config, nullptr);
   };
   soft_deadline = [](servicelib::Context context, servicelib::IServiceEnvironment& environment) {
-    return functions::MakeSoftDeadline(std::move(context), environment);
+    return functions::MakeSoftDeadline(std::move(context), environment, nullptr);
   };
 
   makers_.inventory_service_api_client = [&components](

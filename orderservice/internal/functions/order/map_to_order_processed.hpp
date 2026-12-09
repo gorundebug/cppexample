@@ -48,8 +48,12 @@ struct MapToOrderProcessed final {
   }
 };
 
+struct MapToOrderProcessedDependencies {};
+
 inline userver::engine::TaskWithResult<std::unique_ptr<MapToOrderProcessed>> MakeMapToOrderProcessed(
-    servicelib::Context context, servicelib::IServiceEnvironment& environment) {
+    servicelib::Context context, servicelib::IServiceEnvironment& environment,
+    const MapToOrderProcessedDependencies* dependencies) {
+  (void)dependencies;
   return userver::utils::Async(
       "maker-MakeMapToOrderProcessed", [context = std::move(context), &environment]() mutable {
   (void)context;

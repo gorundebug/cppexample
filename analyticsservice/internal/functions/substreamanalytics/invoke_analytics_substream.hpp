@@ -54,8 +54,12 @@ struct InvokeAnalyticsSubstream final {
   std::shared_ptr<servicelib::ISubStream<Event, Result>> substream_;
 };
 
+struct InvokeAnalyticsSubstreamDependencies {};
+
 inline userver::engine::TaskWithResult<std::unique_ptr<InvokeAnalyticsSubstream>> MakeInvokeAnalyticsSubstream(
-    servicelib::Context context, servicelib::IServiceEnvironment& environment) {
+    servicelib::Context context, servicelib::IServiceEnvironment& environment,
+    const InvokeAnalyticsSubstreamDependencies* dependencies) {
+  (void)dependencies;
   return userver::utils::Async(
       "make-invoke_analytics_substream", [context = std::move(context), &environment]() mutable {
         (void)context;

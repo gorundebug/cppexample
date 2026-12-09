@@ -27,6 +27,8 @@ func (ep *FanoutWorkflowJobEndpointSource) ConsumeMessage(ctx context.Context, s
 func (ep *FanoutWorkflowJobEndpointSource) EndRequest(_ context.Context, _ temporalsource.StreamContext[string, any, error], _ error, _ FanoutWorkflowJobEndpointSourceHandlerState) {
 }
 
-func MakeFanoutWorkflowJobEndpointSource(_ context.Context, _ environment.ServiceEnvironment) (*FanoutWorkflowJobEndpointSource, error) {
+type FanoutWorkflowJobEndpointSourceDependencies struct{}
+
+func MakeFanoutWorkflowJobEndpointSource(_ context.Context, _ environment.ServiceEnvironment, _ *FanoutWorkflowJobEndpointSourceDependencies) (*FanoutWorkflowJobEndpointSource, error) {
 	return &FanoutWorkflowJobEndpointSource{}, nil
 }

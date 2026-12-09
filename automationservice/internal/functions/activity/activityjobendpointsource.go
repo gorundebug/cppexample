@@ -27,6 +27,8 @@ func (ep *ActivityJobEndpointSource) ConsumeMessage(ctx context.Context, sc temp
 func (ep *ActivityJobEndpointSource) EndRequest(_ context.Context, _ temporalsource.StreamContext[string, string, error], _ error, _ ActivityJobEndpointSourceHandlerState) {
 }
 
-func MakeActivityJobEndpointSource(_ context.Context, _ environment.ServiceEnvironment) (*ActivityJobEndpointSource, error) {
+type ActivityJobEndpointSourceDependencies struct{}
+
+func MakeActivityJobEndpointSource(_ context.Context, _ environment.ServiceEnvironment, _ *ActivityJobEndpointSourceDependencies) (*ActivityJobEndpointSource, error) {
 	return &ActivityJobEndpointSource{}, nil
 }

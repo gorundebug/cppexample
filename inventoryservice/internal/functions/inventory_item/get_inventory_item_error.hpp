@@ -41,8 +41,12 @@ struct GetInventoryItemError final {
   }
 };
 
+struct GetInventoryItemErrorDependencies {};
+
 inline userver::engine::TaskWithResult<std::unique_ptr<GetInventoryItemError>> MakeGetInventoryItemError(
-    servicelib::Context context, servicelib::IServiceEnvironment& environment) {
+    servicelib::Context context, servicelib::IServiceEnvironment& environment,
+    const GetInventoryItemErrorDependencies* dependencies) {
+  (void)dependencies;
   return userver::utils::Async(
       "make-get_inventory_item_error", [context = std::move(context), &environment]() mutable {
         (void)context;

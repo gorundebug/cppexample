@@ -44,8 +44,12 @@ struct JoinOrderPaymentAnalytics final {
   }
 };
 
+struct JoinOrderPaymentAnalyticsDependencies {};
+
 inline userver::engine::TaskWithResult<std::unique_ptr<JoinOrderPaymentAnalytics>> MakeJoinOrderPaymentAnalytics(
-    servicelib::Context context, servicelib::IServiceEnvironment& environment) {
+    servicelib::Context context, servicelib::IServiceEnvironment& environment,
+    const JoinOrderPaymentAnalyticsDependencies* dependencies) {
+  (void)dependencies;
   return userver::utils::Async(
       "make-join_order_payment_analytics", [context = std::move(context), &environment]() mutable {
         (void)context;

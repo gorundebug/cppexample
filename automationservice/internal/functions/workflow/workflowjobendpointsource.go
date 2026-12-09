@@ -27,6 +27,8 @@ func (ep *WorkflowJobEndpointSource) ConsumeMessage(ctx context.Context, sc temp
 func (ep *WorkflowJobEndpointSource) EndRequest(_ context.Context, _ temporalsource.StreamContext[string, string, error], _ error, _ WorkflowJobEndpointSourceHandlerState) {
 }
 
-func MakeWorkflowJobEndpointSource(_ context.Context, _ environment.ServiceEnvironment) (*WorkflowJobEndpointSource, error) {
+type WorkflowJobEndpointSourceDependencies struct{}
+
+func MakeWorkflowJobEndpointSource(_ context.Context, _ environment.ServiceEnvironment, _ *WorkflowJobEndpointSourceDependencies) (*WorkflowJobEndpointSource, error) {
 	return &WorkflowJobEndpointSource{}, nil
 }

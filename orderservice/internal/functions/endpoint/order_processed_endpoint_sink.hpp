@@ -51,9 +51,13 @@ struct OrderProcessedEndpointSink final {
       State&) const noexcept {}
 };
 
+struct OrderProcessedEndpointSinkDependencies {};
+
 inline userver::engine::TaskWithResult<std::unique_ptr<OrderProcessedEndpointSink>> MakeOrderProcessedEndpointSink(
     servicelib::Context context, servicelib::IServiceEnvironment& environment,
-    const auto& config) {
+    const auto& config,
+    const OrderProcessedEndpointSinkDependencies* dependencies) {
+  (void)dependencies;
   (void)config;
   return userver::utils::Async(
       "maker-MakeOrderProcessedEndpointSink", [context = std::move(context), &environment]() mutable {

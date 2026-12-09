@@ -71,9 +71,13 @@ struct OrderProcessedEndpointSource final {
       State&) const noexcept {}
 };
 
+struct OrderProcessedEndpointSourceDependencies {};
+
 inline userver::engine::TaskWithResult<std::unique_ptr<OrderProcessedEndpointSource>> MakeOrderProcessedEndpointSource(
     servicelib::Context context, servicelib::IServiceEnvironment& environment,
-    const auto& config) {
+    const auto& config,
+    const OrderProcessedEndpointSourceDependencies* dependencies) {
+  (void)dependencies;
   (void)config;
   return userver::utils::Async(
       "maker-MakeOrderProcessedEndpointSource", [context = std::move(context), &environment]() mutable {

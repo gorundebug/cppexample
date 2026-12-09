@@ -27,6 +27,8 @@ func (ep *SequentialActivityAEndpointSource) ConsumeMessage(ctx context.Context,
 func (ep *SequentialActivityAEndpointSource) EndRequest(_ context.Context, _ temporalsource.StreamContext[string, string, error], _ error, _ SequentialActivityAEndpointSourceHandlerState) {
 }
 
-func MakeSequentialActivityAEndpointSource(_ context.Context, _ environment.ServiceEnvironment) (*SequentialActivityAEndpointSource, error) {
+type SequentialActivityAEndpointSourceDependencies struct{}
+
+func MakeSequentialActivityAEndpointSource(_ context.Context, _ environment.ServiceEnvironment, _ *SequentialActivityAEndpointSourceDependencies) (*SequentialActivityAEndpointSource, error) {
 	return &SequentialActivityAEndpointSource{}, nil
 }

@@ -64,9 +64,13 @@ struct AnalyticsPaymentsSource final
       State&) const noexcept {}
 };
 
+struct AnalyticsPaymentsSourceDependencies {};
+
 inline userver::engine::TaskWithResult<std::unique_ptr<AnalyticsPaymentsSource>> MakeAnalyticsPaymentsSource(
     servicelib::Context context, servicelib::IServiceEnvironment& environment,
-    const auto& config) {
+    const auto& config,
+    const AnalyticsPaymentsSourceDependencies* dependencies) {
+  (void)dependencies;
   (void)config;
   return userver::utils::Async(
       "make-analytics_payments_source", [context = std::move(context), &environment]() mutable {

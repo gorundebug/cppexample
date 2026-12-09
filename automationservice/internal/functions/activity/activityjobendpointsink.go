@@ -30,6 +30,8 @@ func (ep *ActivityJobEndpointSink) BeginRequest(ctx context.Context, _ runtime.S
 func (ep *ActivityJobEndpointSink) EndRequest(_ context.Context, _ runtime.Stream, _ error, _ ActivityJobEndpointSinkHandlerState) {
 }
 
-func MakeActivityJobEndpointSink(_ context.Context, _ environment.ServiceEnvironment) (*ActivityJobEndpointSink, error) {
+type ActivityJobEndpointSinkDependencies struct{}
+
+func MakeActivityJobEndpointSink(_ context.Context, _ environment.ServiceEnvironment, _ *ActivityJobEndpointSinkDependencies) (*ActivityJobEndpointSink, error) {
 	return &ActivityJobEndpointSink{}, nil
 }

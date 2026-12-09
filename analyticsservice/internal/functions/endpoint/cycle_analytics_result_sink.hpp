@@ -47,9 +47,13 @@ struct CycleAnalyticsResultSink final
       State&) const noexcept {}
 };
 
+struct CycleAnalyticsResultSinkDependencies {};
+
 inline userver::engine::TaskWithResult<std::unique_ptr<CycleAnalyticsResultSink>> MakeCycleAnalyticsResultSink(
     servicelib::Context context, servicelib::IServiceEnvironment& environment,
-    const auto& config) {
+    const auto& config,
+    const CycleAnalyticsResultSinkDependencies* dependencies) {
+  (void)dependencies;
   (void)config;
   return userver::utils::Async(
       "make-cycle_analytics_result_sink", [context = std::move(context), &environment]() mutable {

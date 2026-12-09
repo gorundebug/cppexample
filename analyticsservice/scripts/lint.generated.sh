@@ -14,7 +14,11 @@ exec docker compose -f docker-compose.cmake.generated.yml run --build --rm cpp-b
       -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
 
     mapfile -d "" sources < <(
-      find . -path ./build -prune -o -type f \
+      find . -type d \
+        \( -name build -o -name "cmake-build*" -o -name CMakeFiles -o -name _deps \
+           -o -name .dependencies -o -name .artifacts -o -name .private -o -name .git \
+           -o -name .cache -o -name .venv -o -name node_modules -o -name target -o -name dist \) \
+        -prune -o -type f \
         \( -name "*.cpp" -o -name "*.hpp" -o -name "*.h" \) -print0
     )
     if ((${#sources[@]})); then
@@ -22,7 +26,12 @@ exec docker compose -f docker-compose.cmake.generated.yml run --build --rm cpp-b
     fi
 
     mapfile -d "" translation_units < <(
-      find . -path ./build -prune -o -type f -name "*.cpp" -print0
+      find . -type d \
+        \( -name build -o -name "cmake-build*" -o -name CMakeFiles -o -name _deps \
+           -o -name .dependencies -o -name .artifacts -o -name .private -o -name .git \
+           -o -name .cache -o -name .venv -o -name node_modules -o -name target -o -name dist \) \
+        -prune -o -type f \
+        -name "*.cpp" -print0
     )
     for source in "${translation_units[@]}"; do
       clang-tidy -p /workspace/build "$source"

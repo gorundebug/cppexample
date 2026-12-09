@@ -284,9 +284,13 @@ struct ProcessOrderSource final {
   std::chrono::steady_clock::duration timeout_;
 };
 
+struct ProcessOrderSourceDependencies {};
+
 inline userver::engine::TaskWithResult<std::unique_ptr<ProcessOrderSource>> MakeProcessOrderSource(
     servicelib::Context context, servicelib::IServiceEnvironment& environment,
-    const auto& config) {
+    const auto& config,
+    const ProcessOrderSourceDependencies* dependencies) {
+  (void)dependencies;
   (void)config;
   return userver::utils::Async(
       "maker-MakeProcessOrderSource", [context = std::move(context), &environment]() mutable {

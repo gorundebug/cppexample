@@ -30,6 +30,8 @@ func (ep *SequentialActivityBEndpointSink) BeginRequest(ctx context.Context, _ r
 func (ep *SequentialActivityBEndpointSink) EndRequest(_ context.Context, _ runtime.Stream, _ error, _ SequentialActivityBEndpointSinkHandlerState) {
 }
 
-func MakeSequentialActivityBEndpointSink(_ context.Context, _ environment.ServiceEnvironment) (*SequentialActivityBEndpointSink, error) {
+type SequentialActivityBEndpointSinkDependencies struct{}
+
+func MakeSequentialActivityBEndpointSink(_ context.Context, _ environment.ServiceEnvironment, _ *SequentialActivityBEndpointSinkDependencies) (*SequentialActivityBEndpointSink, error) {
 	return &SequentialActivityBEndpointSink{}, nil
 }

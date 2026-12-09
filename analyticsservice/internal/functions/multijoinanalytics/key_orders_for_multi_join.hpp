@@ -38,8 +38,12 @@ struct KeyOrdersForMultiJoin final {
   }
 };
 
+struct KeyOrdersForMultiJoinDependencies {};
+
 inline userver::engine::TaskWithResult<std::unique_ptr<KeyOrdersForMultiJoin>> MakeKeyOrdersForMultiJoin(
-    servicelib::Context context, servicelib::IServiceEnvironment& environment) {
+    servicelib::Context context, servicelib::IServiceEnvironment& environment,
+    const KeyOrdersForMultiJoinDependencies* dependencies) {
+  (void)dependencies;
   return userver::utils::Async(
       "make-key_orders_for_multi_join", [context = std::move(context), &environment]() mutable {
         (void)context;

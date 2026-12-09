@@ -27,6 +27,8 @@ func (ep *SequentialActivityBEndpointSource) ConsumeMessage(ctx context.Context,
 func (ep *SequentialActivityBEndpointSource) EndRequest(_ context.Context, _ temporalsource.StreamContext[string, string, error], _ error, _ SequentialActivityBEndpointSourceHandlerState) {
 }
 
-func MakeSequentialActivityBEndpointSource(_ context.Context, _ environment.ServiceEnvironment) (*SequentialActivityBEndpointSource, error) {
+type SequentialActivityBEndpointSourceDependencies struct{}
+
+func MakeSequentialActivityBEndpointSource(_ context.Context, _ environment.ServiceEnvironment, _ *SequentialActivityBEndpointSourceDependencies) (*SequentialActivityBEndpointSource, error) {
 	return &SequentialActivityBEndpointSource{}, nil
 }

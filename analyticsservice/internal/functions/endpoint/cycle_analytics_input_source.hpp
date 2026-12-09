@@ -62,9 +62,13 @@ struct CycleAnalyticsInputSource final
       State&) const noexcept {}
 };
 
+struct CycleAnalyticsInputSourceDependencies {};
+
 inline userver::engine::TaskWithResult<std::unique_ptr<CycleAnalyticsInputSource>> MakeCycleAnalyticsInputSource(
     servicelib::Context context, servicelib::IServiceEnvironment& environment,
-    const auto& config) {
+    const auto& config,
+    const CycleAnalyticsInputSourceDependencies* dependencies) {
+  (void)dependencies;
   (void)config;
   return userver::utils::Async(
       "make-cycle_analytics_input_source", [context = std::move(context), &environment]() mutable {
