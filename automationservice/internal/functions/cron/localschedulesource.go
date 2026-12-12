@@ -4,15 +4,16 @@ import (
 	"context"
 
 	"github.com/gorundebug/servicelib/datasource"
+	datasourceendpoint "github.com/gorundebug/servicelib/datasource/cron"
 	"github.com/gorundebug/servicelib/runtime"
 	"github.com/gorundebug/servicelib/runtime/environment"
 )
 
-var _ runtime.ScheduleEndpointFunction[string] = (*LocalScheduleSource)(nil)
+var _ runtime.ScheduleEndpointFunction[LocalScheduleSourceHandlerState, string, any, error] = (*LocalScheduleSource)(nil)
 
 func MakeEndpointConsumerLocalScheduleSource[T, R, E any](
 	stream runtime.TypedInputStream[T, R, E],
-	function runtime.ScheduleEndpointFunction[T],
+	function runtime.ScheduleEndpointFunction[LocalScheduleSourceHandlerState, T, R, E],
 ) (runtime.Consumer[T], error) {
 	return datasource.GocronEndpointConsumer(stream, function)
 }
@@ -21,23 +22,52 @@ func MakeEndpointConsumerLocalScheduleSource[T, R, E any](
 // existing typed input stream.
 type LocalScheduleSource struct{}
 
-// // Create a job message identifying the local scheduled firing.
-func (f *LocalScheduleSource) OnTrigger(
+// LocalScheduleSourceHandlerState owns resources for one schedule invocation, never shared mutable state.
+type LocalScheduleSourceHandlerState struct{}
+
+// BeginRequest can read settings through the supplied stream configuration.
+// Acquire per-invocation resources here and release them in EndRequest.
+// A rejected BeginRequest must release resources acquired before its error.
+func (f *LocalScheduleSource) BeginRequest(
 	ctx context.Context,
-	trigger runtime.ScheduleTrigger,
-	out runtime.Collect[string],
-) {
-	// TODO: convert trigger to the input payload and emit it with out.Out.
-	_ = ctx
-	_ = trigger
-	_ = out
+	sc datasourceendpoint.StreamContext[string, any, error],
+) (context.Context, LocalScheduleSourceHandlerState, error) {
+	_ = sc
+	return ctx, LocalScheduleSourceHandlerState{}, nil
 }
 
-// MakeLocalScheduleSource constructs the endpoint function once during service startup.
+// Create a job message identifying the local scheduled firing.
+func (f *LocalScheduleSource) ConsumeMessage(
+	ctx context.Context,
+	sc datasourceendpoint.StreamContext[string, any, error],
+	state LocalScheduleSourceHandlerState,
+	trigger runtime.ScheduleTrigger,
+) error {
+	// Payload mapping is not implemented in this hybrid example.
+	_ = ctx
+	_ = sc
+	_ = trigger
+	return nil
+}
+
+// EndRequest follows the correlated result/error/cancellation when a result
+// is bound. Without a result it completes submission, NOT downstream work.
+func (f *LocalScheduleSource) EndRequest(
+	_ context.Context,
+	_ datasourceendpoint.StreamContext[string, any, error],
+	_ error,
+	_ LocalScheduleSourceHandlerState,
+) {
+}
+
+// LocalScheduleSourceDependencies contains additional application-owned capabilities.
 type LocalScheduleSourceDependencies struct{}
 
+// MakeLocalScheduleSource constructs the endpoint function once during service startup.
 func MakeLocalScheduleSource(
 	_ context.Context,
-	_ environment.ServiceEnvironment, _ *LocalScheduleSourceDependencies) (*LocalScheduleSource, error) {
+	_ environment.ServiceEnvironment,
+	_ *LocalScheduleSourceDependencies,
+) (*LocalScheduleSource, error) {
 	return &LocalScheduleSource{}, nil
 }
