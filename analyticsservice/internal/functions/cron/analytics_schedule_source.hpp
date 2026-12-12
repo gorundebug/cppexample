@@ -2,6 +2,7 @@
 
 #include <memory>
 #include <utility>
+#include <variant>
 
 #include <userver/engine/task/task_with_result.hpp>
 #include <userver/utils/async.hpp>
@@ -17,14 +18,22 @@
 namespace example::analytics_service::functions {
 
 struct AnalyticsScheduleSource final {
-  template <typename Output>
-  void operator()(servicelib::MessageContext context,
-                  const servicelib::ScheduleTrigger& trigger,
-                  Output&& out) const {
-    std::forward<Output>(out).out(
+  using State = std::monostate;
+
+  servicelib::BeginResult<State> beginRequest(
+      servicelib::MessageContext context, auto&) const {
+    return servicelib::BeginResult<State>{std::move(context), {}};
+  }
+
+  void consumeMessage(servicelib::MessageContext context,
+                  auto& sc, State&, const servicelib::ScheduleTrigger& trigger) const {
+    sc.collect(
         std::move(context),
         "analytics:" + trigger.scheduleId + ":" + trigger.triggerId);
   }
+
+  void endRequest(
+      servicelib::MessageContext, auto&, std::exception_ptr, State&) const {}
 };
 
 struct AnalyticsScheduleSourceDependencies {};
