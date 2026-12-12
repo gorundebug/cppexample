@@ -2,6 +2,7 @@ package activity
 
 import (
 	"context"
+	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 
 	temporalsource "github.com/gorundebug/servicelib/datasource/temporal"
 	"github.com/gorundebug/servicelib/runtime/environment"
@@ -29,6 +30,6 @@ func (ep *ActivityJobEndpointSource) EndRequest(_ context.Context, _ temporalsou
 
 type ActivityJobEndpointSourceDependencies struct{}
 
-func MakeActivityJobEndpointSource(_ context.Context, _ environment.ServiceEnvironment, _ *ActivityJobEndpointSourceDependencies) (*ActivityJobEndpointSource, error) {
+func MakeActivityJobEndpointSource(_ context.Context, _ *runtimecfg.TemporalEndpointConfig, _ environment.ServiceEnvironment, _ *ActivityJobEndpointSourceDependencies) (*ActivityJobEndpointSource, error) {
 	return &ActivityJobEndpointSource{}, nil
 }

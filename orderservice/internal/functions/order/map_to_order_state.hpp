@@ -45,8 +45,9 @@ struct MapToOrderState final {
 struct MapToOrderStateDependencies {};
 
 inline userver::engine::TaskWithResult<std::unique_ptr<MapToOrderState>> MakeMapToOrderState(
-    servicelib::Context context, servicelib::IServiceEnvironment& environment,
+    servicelib::Context context, const servicelib::config::MapStreamConfig& config, servicelib::IServiceEnvironment& environment,
     const MapToOrderStateDependencies* dependencies) {
+  (void)config;
   (void)dependencies;
   return userver::utils::Async(
       "maker-MakeMapToOrderState", [context = std::move(context), &environment]() mutable {

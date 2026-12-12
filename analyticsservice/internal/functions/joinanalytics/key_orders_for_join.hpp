@@ -41,8 +41,9 @@ struct KeyOrdersForJoin final {
 struct KeyOrdersForJoinDependencies {};
 
 inline userver::engine::TaskWithResult<std::unique_ptr<KeyOrdersForJoin>> MakeKeyOrdersForJoin(
-    servicelib::Context context, servicelib::IServiceEnvironment& environment,
+    servicelib::Context context, const servicelib::config::KeyByStreamConfig& config, servicelib::IServiceEnvironment& environment,
     const KeyOrdersForJoinDependencies* dependencies) {
+  (void)config;
   (void)dependencies;
   return userver::utils::Async(
       "make-key_orders_for_join", [context = std::move(context), &environment]() mutable {

@@ -52,8 +52,7 @@ struct JoinedAnalyticsSink final
 struct JoinedAnalyticsSinkDependencies {};
 
 inline userver::engine::TaskWithResult<std::unique_ptr<JoinedAnalyticsSink>> MakeJoinedAnalyticsSink(
-    servicelib::Context context, servicelib::IServiceEnvironment& environment,
-    const auto& config,
+    servicelib::Context context, const servicelib::config::CustomEndpointConfig& config, servicelib::IServiceEnvironment& environment,
     const JoinedAnalyticsSinkDependencies* dependencies) {
   (void)dependencies;
   (void)config;

@@ -34,6 +34,6 @@ func (f *ActivityPause) DelayError(_ context.Context, _ runtime.Stream, _ string
 // shared mutable state here without external synchronization.
 type ActivityPauseDependencies struct{}
 
-func MakeActivityPause(ctx context.Context, env environment.ServiceEnvironment, _ *ActivityPauseDependencies) (*ActivityPause, error) {
+func MakeActivityPause(ctx context.Context, cfg *runtimecfg.DelayStreamConfig, env environment.ServiceEnvironment, _ *ActivityPauseDependencies) (*ActivityPause, error) {
 	return &ActivityPause{}, nil
 }

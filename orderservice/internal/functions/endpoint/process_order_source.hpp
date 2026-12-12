@@ -287,8 +287,7 @@ struct ProcessOrderSource final {
 struct ProcessOrderSourceDependencies {};
 
 inline userver::engine::TaskWithResult<std::unique_ptr<ProcessOrderSource>> MakeProcessOrderSource(
-    servicelib::Context context, servicelib::IServiceEnvironment& environment,
-    const auto& config,
+    servicelib::Context context, const servicelib::config::HttpEndpointConfig& config, servicelib::IServiceEnvironment& environment,
     const ProcessOrderSourceDependencies* dependencies) {
   (void)dependencies;
   (void)config;

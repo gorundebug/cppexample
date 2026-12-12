@@ -2,6 +2,7 @@ package automation
 
 import (
 	"context"
+	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 
 	"github.com/gorundebug/servicelib/runtime"
 	"github.com/gorundebug/servicelib/runtime/environment"
@@ -23,6 +24,6 @@ func (f *ProcessFanoutActivityC) Map(_ context.Context, _ runtime.Stream, value 
 // shared mutable state here without external synchronization.
 type ProcessFanoutActivityCDependencies struct{}
 
-func MakeProcessFanoutActivityC(ctx context.Context, env environment.ServiceEnvironment, _ *ProcessFanoutActivityCDependencies) (*ProcessFanoutActivityC, error) {
+func MakeProcessFanoutActivityC(ctx context.Context, cfg *runtimecfg.MapStreamConfig, env environment.ServiceEnvironment, _ *ProcessFanoutActivityCDependencies) (*ProcessFanoutActivityC, error) {
 	return &ProcessFanoutActivityC{}, nil
 }

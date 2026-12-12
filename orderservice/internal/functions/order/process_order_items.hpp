@@ -40,8 +40,9 @@ struct ProcessOrderItems final {
 struct ProcessOrderItemsDependencies {};
 
 inline userver::engine::TaskWithResult<std::unique_ptr<ProcessOrderItems>> MakeProcessOrderItems(
-    servicelib::Context context, servicelib::IServiceEnvironment& environment,
+    servicelib::Context context, const servicelib::config::FlatMapStreamConfig& config, servicelib::IServiceEnvironment& environment,
     const ProcessOrderItemsDependencies* dependencies) {
+  (void)config;
   (void)dependencies;
   return userver::utils::Async(
       "maker-MakeProcessOrderItems", [context = std::move(context), &environment]() mutable {

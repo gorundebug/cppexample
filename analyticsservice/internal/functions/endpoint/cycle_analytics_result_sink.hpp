@@ -50,8 +50,7 @@ struct CycleAnalyticsResultSink final
 struct CycleAnalyticsResultSinkDependencies {};
 
 inline userver::engine::TaskWithResult<std::unique_ptr<CycleAnalyticsResultSink>> MakeCycleAnalyticsResultSink(
-    servicelib::Context context, servicelib::IServiceEnvironment& environment,
-    const auto& config,
+    servicelib::Context context, const servicelib::config::CustomEndpointConfig& config, servicelib::IServiceEnvironment& environment,
     const CycleAnalyticsResultSinkDependencies* dependencies) {
   (void)dependencies;
   (void)config;

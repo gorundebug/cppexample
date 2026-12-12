@@ -3,6 +3,7 @@ package activity
 import (
 	"context"
 	"fmt"
+	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 
 	"github.com/gorundebug/servicelib/datasource"
 	datasourceendpoint "github.com/gorundebug/servicelib/datasource/temporal"
@@ -64,7 +65,7 @@ type TemporalActivityScheduleSourceDependencies struct{}
 
 // MakeTemporalActivityScheduleSource constructs the endpoint function once during service startup.
 func MakeTemporalActivityScheduleSource(
-	_ context.Context,
+	_ context.Context, _ *runtimecfg.TemporalEndpointConfig,
 	_ environment.ServiceEnvironment,
 	_ *TemporalActivityScheduleSourceDependencies,
 ) (*TemporalActivityScheduleSource, error) {

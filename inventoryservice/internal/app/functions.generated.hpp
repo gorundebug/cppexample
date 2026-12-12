@@ -21,8 +21,8 @@ struct ServiceFunctions final {
   ServiceFunctions& operator=(ServiceFunctions&&) noexcept;
   void initFunctions(servicelib::Context context, const config::Config& cfg, servicelib::IServiceEnvironment& environment, ServiceMakers& makers);
   std::unique_ptr<functions::GetInventoryItemData> get_inventory_item_data;
-  std::unique_ptr<functions::GetInventoryItemError> get_inventory_item_error;
-  std::unique_ptr<functions::ProcessOrderItemSource> process_order_item_source;
+  std::unique_ptr<functions::GetInventoryItemError> map_inventory_item_error;
+  std::unique_ptr<functions::ProcessOrderItemSource> process_inventory_item;
 };
 
 }  // namespace example::inventory_service::app

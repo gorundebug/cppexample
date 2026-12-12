@@ -51,8 +51,7 @@ struct SubstreamAnalyticsResultSink final
 struct SubstreamAnalyticsResultSinkDependencies {};
 
 inline userver::engine::TaskWithResult<std::unique_ptr<SubstreamAnalyticsResultSink>> MakeSubstreamAnalyticsResultSink(
-    servicelib::Context context, servicelib::IServiceEnvironment& environment,
-    const auto& config,
+    servicelib::Context context, const servicelib::config::CustomEndpointConfig& config, servicelib::IServiceEnvironment& environment,
     const SubstreamAnalyticsResultSinkDependencies* dependencies) {
   (void)dependencies;
   (void)config;

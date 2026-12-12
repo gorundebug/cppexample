@@ -8,10 +8,10 @@
 #include <orderservice/internal/functions/order/map_order_item_result_to_order_state.hpp>
 #include <orderservice/internal/functions/order/map_to_order_processed.hpp>
 #include <orderservice/internal/functions/order/map_to_order_state.hpp>
-#include <orderservice/internal/functions/endpoint/order_processed_endpoint_sink.hpp>
+#include <orderservice/internal/functions/endpoint/process_order_source.hpp>
 #include <orderservice/internal/functions/endpoint/process_order_item_sink.hpp>
 #include <orderservice/internal/functions/order/process_order_items.hpp>
-#include <orderservice/internal/functions/endpoint/process_order_source.hpp>
+#include <orderservice/internal/functions/endpoint/order_processed_endpoint_sink.hpp>
 #include <orderservice/internal/functions/order/soft_deadline.hpp>
 
 namespace example::order_service::app {

@@ -42,8 +42,9 @@ struct BuildSubstreamAnalyticsResult final {
 struct BuildSubstreamAnalyticsResultDependencies {};
 
 inline userver::engine::TaskWithResult<std::unique_ptr<BuildSubstreamAnalyticsResult>> MakeBuildSubstreamAnalyticsResult(
-    servicelib::Context context, servicelib::IServiceEnvironment& environment,
+    servicelib::Context context, const servicelib::config::MapStreamConfig& config, servicelib::IServiceEnvironment& environment,
     const BuildSubstreamAnalyticsResultDependencies* dependencies) {
+  (void)config;
   (void)dependencies;
   return userver::utils::Async(
       "make-build_substream_analytics_result", [context = std::move(context), &environment]() mutable {

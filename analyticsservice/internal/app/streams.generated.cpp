@@ -12,24 +12,24 @@
 #include <analyticsservice/internal/functions/endpoint/analytics_shipments_source.hpp>
 #include <analyticsservice/internal/functions/substreamanalytics/build_substream_analytics_result.hpp>
 #include <analyticsservice/internal/functions/cycleanalytics/complete_cycle_analytics.hpp>
+#include <analyticsservice/internal/functions/endpoint/order_processed_endpoint_source.hpp>
 #include <analyticsservice/internal/functions/cycleanalytics/continue_cycle_analytics.hpp>
 #include <analyticsservice/internal/functions/analytics/count_order_processed.hpp>
 #include <analyticsservice/internal/functions/endpoint/cycle_analytics_input_source.hpp>
-#include <analyticsservice/internal/functions/endpoint/cycle_analytics_result_sink.hpp>
-#include <analyticsservice/internal/functions/endpoint/high_value_analytics_sink.hpp>
 #include <analyticsservice/internal/functions/substreamanalytics/invoke_analytics_substream.hpp>
 #include <analyticsservice/internal/functions/joinanalytics/join_order_payment_analytics.hpp>
-#include <analyticsservice/internal/functions/endpoint/joined_analytics_sink.hpp>
 #include <analyticsservice/internal/functions/joinanalytics/key_orders_for_join.hpp>
 #include <analyticsservice/internal/functions/multijoinanalytics/key_orders_for_multi_join.hpp>
 #include <analyticsservice/internal/functions/joinanalytics/key_payments_for_join.hpp>
 #include <analyticsservice/internal/functions/multijoinanalytics/key_payments_for_multi_join.hpp>
 #include <analyticsservice/internal/functions/multijoinanalytics/key_shipments_for_multi_join.hpp>
 #include <analyticsservice/internal/functions/multijoinanalytics/multi_join_analytics_events.hpp>
-#include <analyticsservice/internal/functions/endpoint/order_processed_endpoint_source.hpp>
 #include <analyticsservice/internal/functions/multijoinanalytics/route_analytics_result.hpp>
-#include <analyticsservice/internal/functions/endpoint/standard_analytics_sink.hpp>
 #include <analyticsservice/internal/functions/endpoint/substream_analytics_input_source.hpp>
+#include <analyticsservice/internal/functions/endpoint/cycle_analytics_result_sink.hpp>
+#include <analyticsservice/internal/functions/endpoint/high_value_analytics_sink.hpp>
+#include <analyticsservice/internal/functions/endpoint/joined_analytics_sink.hpp>
+#include <analyticsservice/internal/functions/endpoint/standard_analytics_sink.hpp>
 #include <analyticsservice/internal/functions/endpoint/substream_analytics_result_sink.hpp>
 
 namespace example::analytics_service::app {

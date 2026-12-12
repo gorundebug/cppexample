@@ -54,8 +54,7 @@ struct OrderProcessedEndpointSink final {
 struct OrderProcessedEndpointSinkDependencies {};
 
 inline userver::engine::TaskWithResult<std::unique_ptr<OrderProcessedEndpointSink>> MakeOrderProcessedEndpointSink(
-    servicelib::Context context, servicelib::IServiceEnvironment& environment,
-    const auto& config,
+    servicelib::Context context, const servicelib::config::KafkaEndpointConfig& config, servicelib::IServiceEnvironment& environment,
     const OrderProcessedEndpointSinkDependencies* dependencies) {
   (void)dependencies;
   (void)config;

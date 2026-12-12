@@ -2,6 +2,7 @@ package automation
 
 import (
 	"context"
+	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 
 	"github.com/gorundebug/servicelib/runtime"
 	"github.com/gorundebug/servicelib/runtime/environment"
@@ -23,6 +24,6 @@ func (f *ObserveActivityResult) Map(_ context.Context, _ runtime.Stream, value s
 // shared mutable state here without external synchronization.
 type ObserveActivityResultDependencies struct{}
 
-func MakeObserveActivityResult(ctx context.Context, env environment.ServiceEnvironment, _ *ObserveActivityResultDependencies) (*ObserveActivityResult, error) {
+func MakeObserveActivityResult(ctx context.Context, cfg *runtimecfg.MapStreamConfig, env environment.ServiceEnvironment, _ *ObserveActivityResultDependencies) (*ObserveActivityResult, error) {
 	return &ObserveActivityResult{}, nil
 }

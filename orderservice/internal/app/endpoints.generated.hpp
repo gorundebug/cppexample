@@ -47,9 +47,9 @@
 #include <orderservice/internal/types/order.hpp>
 #include <orderservice/internal/types/order_state.hpp>
 #include "orderservice/internal/app/streams.generated.hpp"
-#include <orderservice/internal/functions/endpoint/order_processed_endpoint_sink.hpp>
-#include <orderservice/internal/functions/endpoint/process_order_item_sink.hpp>
 #include <orderservice/internal/functions/endpoint/process_order_source.hpp>
+#include <orderservice/internal/functions/endpoint/process_order_item_sink.hpp>
+#include <orderservice/internal/functions/endpoint/order_processed_endpoint_sink.hpp>
 
 namespace example::order_service::app {
 class ServiceGenerated;

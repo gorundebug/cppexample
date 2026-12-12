@@ -72,8 +72,9 @@ struct SoftDeadline final {
 struct SoftDeadlineDependencies {};
 
 inline userver::engine::TaskWithResult<std::unique_ptr<SoftDeadline>> MakeSoftDeadline(
-    servicelib::Context context, servicelib::IServiceEnvironment& environment,
+    servicelib::Context context, const servicelib::config::DelayStreamConfig& config, servicelib::IServiceEnvironment& environment,
     const SoftDeadlineDependencies* dependencies) {
+  (void)config;
   (void)dependencies;
   return userver::utils::Async(
       "maker-MakeSoftDeadline", [context = std::move(context), &environment]() mutable {

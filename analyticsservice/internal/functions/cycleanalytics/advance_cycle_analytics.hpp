@@ -40,8 +40,9 @@ struct AdvanceCycleAnalytics final {
 struct AdvanceCycleAnalyticsDependencies {};
 
 inline userver::engine::TaskWithResult<std::unique_ptr<AdvanceCycleAnalytics>> MakeAdvanceCycleAnalytics(
-    servicelib::Context context, servicelib::IServiceEnvironment& environment,
+    servicelib::Context context, const servicelib::config::MapStreamConfig& config, servicelib::IServiceEnvironment& environment,
     const AdvanceCycleAnalyticsDependencies* dependencies) {
+  (void)config;
   (void)dependencies;
   return userver::utils::Async(
       "make-advance_cycle_analytics", [context = std::move(context), &environment]() mutable {

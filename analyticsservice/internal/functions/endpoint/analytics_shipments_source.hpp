@@ -67,8 +67,7 @@ struct AnalyticsShipmentsSource final
 struct AnalyticsShipmentsSourceDependencies {};
 
 inline userver::engine::TaskWithResult<std::unique_ptr<AnalyticsShipmentsSource>> MakeAnalyticsShipmentsSource(
-    servicelib::Context context, servicelib::IServiceEnvironment& environment,
-    const auto& config,
+    servicelib::Context context, const servicelib::config::CustomEndpointConfig& config, servicelib::IServiceEnvironment& environment,
     const AnalyticsShipmentsSourceDependencies* dependencies) {
   (void)dependencies;
   (void)config;

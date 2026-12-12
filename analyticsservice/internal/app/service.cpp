@@ -11,7 +11,7 @@ void Service::customMakersInit(servicelib::Context context) {
   (void)context;
   makers_.invoke_analytics_substream = [substream =
       getAnalyzeAnalyticsSubstreamSubStream()](
-      servicelib::Context, servicelib::IServiceEnvironment&) {
+      servicelib::Context, const servicelib::config::MapStreamConfig&, servicelib::IServiceEnvironment&) {
     return userver::utils::Async(
         "make-invoke-analytics-substream",
         [substream] {

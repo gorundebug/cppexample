@@ -16,32 +16,32 @@ void ServiceMakers::initMakers(const userver::components::ComponentContext& comp
   auto& makers_ = *this;
   (void)makers_; (void)components;
 
-  get_inventory_item_data = [](servicelib::Context context, servicelib::IServiceEnvironment& environment) {
+  get_inventory_item_data = [](servicelib::Context context, const servicelib::config::ProcessStreamConfig& config, servicelib::IServiceEnvironment& environment) {
     // A generated default injects no dependencies. The condition is a compile-time
     // constant, so an empty declaration costs nothing here.
     if (!std::is_empty_v<functions::GetInventoryItemDataDependencies>) {
       throw std::runtime_error(
           "get_inventory_item_data uses the generated default, but GetInventoryItemDataDependencies declares members that only application wiring can supply: install this maker, or remove the declared members");
     }
-    return functions::MakeGetInventoryItemData(std::move(context), environment, nullptr);
+    return functions::MakeGetInventoryItemData(std::move(context), config, environment, nullptr);
   };
-  get_inventory_item_error = [](servicelib::Context context, servicelib::IServiceEnvironment& environment) {
+  map_inventory_item_error = [](servicelib::Context context, const servicelib::config::MapStreamConfig& config, servicelib::IServiceEnvironment& environment) {
     // A generated default injects no dependencies. The condition is a compile-time
     // constant, so an empty declaration costs nothing here.
     if (!std::is_empty_v<functions::GetInventoryItemErrorDependencies>) {
       throw std::runtime_error(
-          "get_inventory_item_error uses the generated default, but GetInventoryItemErrorDependencies declares members that only application wiring can supply: install this maker, or remove the declared members");
+          "map_inventory_item_error uses the generated default, but GetInventoryItemErrorDependencies declares members that only application wiring can supply: install this maker, or remove the declared members");
     }
-    return functions::MakeGetInventoryItemError(std::move(context), environment, nullptr);
+    return functions::MakeGetInventoryItemError(std::move(context), config, environment, nullptr);
   };
-  process_order_item_source = [](servicelib::Context context, servicelib::IServiceEnvironment& environment, const servicelib::config::GrpcEndpointConfig& config) {
+  process_inventory_item = [](servicelib::Context context, const servicelib::config::GrpcEndpointConfig& config, servicelib::IServiceEnvironment& environment) {
     // A generated default injects no dependencies. The condition is a compile-time
     // constant, so an empty declaration costs nothing here.
     if (!std::is_empty_v<functions::ProcessOrderItemSourceDependencies>) {
       throw std::runtime_error(
-          "process_order_item_source uses the generated default, but ProcessOrderItemSourceDependencies declares members that only application wiring can supply: install this maker, or remove the declared members");
+          "process_inventory_item uses the generated default, but ProcessOrderItemSourceDependencies declares members that only application wiring can supply: install this maker, or remove the declared members");
     }
-    return functions::MakeProcessOrderItemSource(std::move(context), environment, config, nullptr);
+    return functions::MakeProcessOrderItemSource(std::move(context), config, environment, nullptr);
   };
 
 }

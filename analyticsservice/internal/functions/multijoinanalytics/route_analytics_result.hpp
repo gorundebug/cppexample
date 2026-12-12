@@ -36,8 +36,9 @@ struct RouteAnalyticsResult final {
 struct RouteAnalyticsResultDependencies {};
 
 inline userver::engine::TaskWithResult<std::unique_ptr<RouteAnalyticsResult>> MakeRouteAnalyticsResult(
-    servicelib::Context context, servicelib::IServiceEnvironment& environment,
+    servicelib::Context context, const servicelib::config::CaseStreamConfig& config, servicelib::IServiceEnvironment& environment,
     const RouteAnalyticsResultDependencies* dependencies) {
+  (void)config;
   (void)dependencies;
   return userver::utils::Async(
       "make-route_analytics_result", [context = std::move(context), &environment]() mutable {

@@ -2,6 +2,7 @@ package activity
 
 import (
 	"context"
+	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 
 	temporalsink "github.com/gorundebug/servicelib/datasink/temporal"
 	"github.com/gorundebug/servicelib/runtime"
@@ -32,6 +33,6 @@ func (ep *SequentialActivityBEndpointSink) EndRequest(_ context.Context, _ runti
 
 type SequentialActivityBEndpointSinkDependencies struct{}
 
-func MakeSequentialActivityBEndpointSink(_ context.Context, _ environment.ServiceEnvironment, _ *SequentialActivityBEndpointSinkDependencies) (*SequentialActivityBEndpointSink, error) {
+func MakeSequentialActivityBEndpointSink(_ context.Context, _ *runtimecfg.TemporalEndpointConfig, _ environment.ServiceEnvironment, _ *SequentialActivityBEndpointSinkDependencies) (*SequentialActivityBEndpointSink, error) {
 	return &SequentialActivityBEndpointSink{}, nil
 }

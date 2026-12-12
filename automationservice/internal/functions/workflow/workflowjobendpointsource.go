@@ -2,6 +2,7 @@ package workflow
 
 import (
 	"context"
+	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 
 	temporalsource "github.com/gorundebug/servicelib/datasource/temporal"
 	"github.com/gorundebug/servicelib/runtime/environment"
@@ -29,6 +30,6 @@ func (ep *WorkflowJobEndpointSource) EndRequest(_ context.Context, _ temporalsou
 
 type WorkflowJobEndpointSourceDependencies struct{}
 
-func MakeWorkflowJobEndpointSource(_ context.Context, _ environment.ServiceEnvironment, _ *WorkflowJobEndpointSourceDependencies) (*WorkflowJobEndpointSource, error) {
+func MakeWorkflowJobEndpointSource(_ context.Context, _ *runtimecfg.TemporalEndpointConfig, _ environment.ServiceEnvironment, _ *WorkflowJobEndpointSourceDependencies) (*WorkflowJobEndpointSource, error) {
 	return &WorkflowJobEndpointSource{}, nil
 }

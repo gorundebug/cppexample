@@ -88,8 +88,9 @@ struct GetInventoryItemData final {
 struct GetInventoryItemDataDependencies {};
 
 inline userver::engine::TaskWithResult<std::unique_ptr<GetInventoryItemData>> MakeGetInventoryItemData(
-    servicelib::Context context, servicelib::IServiceEnvironment& environment,
+    servicelib::Context context, const servicelib::config::ProcessStreamConfig& config, servicelib::IServiceEnvironment& environment,
     const GetInventoryItemDataDependencies* dependencies) {
+  (void)config;
   (void)dependencies;
   return userver::utils::Async(
       "maker-MakeGetInventoryItemData", [context = std::move(context), &environment]() mutable {

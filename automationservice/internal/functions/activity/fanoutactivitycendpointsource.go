@@ -2,6 +2,7 @@ package activity
 
 import (
 	"context"
+	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 
 	temporalsource "github.com/gorundebug/servicelib/datasource/temporal"
 	"github.com/gorundebug/servicelib/runtime/environment"
@@ -29,6 +30,6 @@ func (ep *FanoutActivityCEndpointSource) EndRequest(_ context.Context, _ tempora
 
 type FanoutActivityCEndpointSourceDependencies struct{}
 
-func MakeFanoutActivityCEndpointSource(_ context.Context, _ environment.ServiceEnvironment, _ *FanoutActivityCEndpointSourceDependencies) (*FanoutActivityCEndpointSource, error) {
+func MakeFanoutActivityCEndpointSource(_ context.Context, _ *runtimecfg.TemporalEndpointConfig, _ environment.ServiceEnvironment, _ *FanoutActivityCEndpointSourceDependencies) (*FanoutActivityCEndpointSource, error) {
 	return &FanoutActivityCEndpointSource{}, nil
 }

@@ -13,10 +13,10 @@
 #include <orderservice/internal/functions/order/map_order_item_result_to_order_state.hpp>
 #include <orderservice/internal/functions/order/map_to_order_processed.hpp>
 #include <orderservice/internal/functions/order/map_to_order_state.hpp>
-#include <orderservice/internal/functions/endpoint/order_processed_endpoint_sink.hpp>
+#include <orderservice/internal/functions/endpoint/process_order_source.hpp>
 #include <orderservice/internal/functions/endpoint/process_order_item_sink.hpp>
 #include <orderservice/internal/functions/order/process_order_items.hpp>
-#include <orderservice/internal/functions/endpoint/process_order_source.hpp>
+#include <orderservice/internal/functions/endpoint/order_processed_endpoint_sink.hpp>
 #include <orderservice/internal/functions/order/soft_deadline.hpp>
 
 namespace example::order_service::app {
@@ -43,17 +43,17 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
   if (!makers_.map_to_order_state) {
     throw std::logic_error("function maker MapToOrderState is not configured");
   }
-  if (!makers_.order_processed_endpoint_sink) {
-    throw std::logic_error("function maker OrderProcessedEndpointSink is not configured");
+  if (!makers_.process_order) {
+    throw std::logic_error("function maker ProcessOrderSource is not configured");
   }
-  if (!makers_.process_order_item_sink) {
+  if (!makers_.process_order_item) {
     throw std::logic_error("function maker ProcessOrderItemSink is not configured");
   }
   if (!makers_.process_order_items) {
     throw std::logic_error("function maker ProcessOrderItems is not configured");
   }
-  if (!makers_.process_order_source) {
-    throw std::logic_error("function maker ProcessOrderSource is not configured");
+  if (!makers_.publish_order_processed) {
+    throw std::logic_error("function maker OrderProcessedEndpointSink is not configured");
   }
   if (!makers_.soft_deadline) {
     throw std::logic_error("function maker SoftDeadline is not configured");
@@ -67,9 +67,9 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
   maker_tasks.reserve(8);
     maker_tasks.push_back(userver::utils::Async(
         "service-function-maker-map_order_item_result_to_order_state",
-        [&makers_, &functions_, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
+        [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.map_order_item_result_to_order_state(maker_context, environment);
+            auto maker_task = makers_.map_order_item_result_to_order_state(maker_context, cfg.streams.mapOrderItemResultToOrderState, environment);
             functions_.map_order_item_result_to_order_state = maker_task.Get();
             if (!functions_.map_order_item_result_to_order_state) throw std::logic_error("function maker MapOrderItemResultToOrderState returned null");
           } catch (...) {
@@ -81,9 +81,9 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
         }));
     maker_tasks.push_back(userver::utils::Async(
         "service-function-maker-map_to_order_processed",
-        [&makers_, &functions_, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
+        [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.map_to_order_processed(maker_context, environment);
+            auto maker_task = makers_.map_to_order_processed(maker_context, cfg.streams.mapToOrderProcessed, environment);
             functions_.map_to_order_processed = maker_task.Get();
             if (!functions_.map_to_order_processed) throw std::logic_error("function maker MapToOrderProcessed returned null");
           } catch (...) {
@@ -95,9 +95,9 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
         }));
     maker_tasks.push_back(userver::utils::Async(
         "service-function-maker-map_to_order_state",
-        [&makers_, &functions_, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
+        [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.map_to_order_state(maker_context, environment);
+            auto maker_task = makers_.map_to_order_state(maker_context, cfg.streams.mapToOrderState, environment);
             functions_.map_to_order_state = maker_task.Get();
             if (!functions_.map_to_order_state) throw std::logic_error("function maker MapToOrderState returned null");
           } catch (...) {
@@ -108,12 +108,12 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
           }
         }));
     maker_tasks.push_back(userver::utils::Async(
-        "service-function-maker-order_processed_endpoint_sink",
+        "service-function-maker-process_order",
         [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.order_processed_endpoint_sink(maker_context, environment, cfg.endpoints.orderProcessed);
-            functions_.order_processed_endpoint_sink = maker_task.Get();
-            if (!functions_.order_processed_endpoint_sink) throw std::logic_error("function maker OrderProcessedEndpointSink returned null");
+            auto maker_task = makers_.process_order(maker_context, cfg.endpoints.processOrder, environment);
+            functions_.process_order = maker_task.Get();
+            if (!functions_.process_order) throw std::logic_error("function maker ProcessOrderSource returned null");
           } catch (...) {
             maker_cancellation.request_stop();
             const std::lock_guard lock(maker_error_mutex);
@@ -122,12 +122,12 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
           }
         }));
     maker_tasks.push_back(userver::utils::Async(
-        "service-function-maker-process_order_item_sink",
+        "service-function-maker-process_order_item",
         [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.process_order_item_sink(maker_context, environment, cfg.endpoints.processOrderItem);
-            functions_.process_order_item_sink = maker_task.Get();
-            if (!functions_.process_order_item_sink) throw std::logic_error("function maker ProcessOrderItemSink returned null");
+            auto maker_task = makers_.process_order_item(maker_context, cfg.endpoints.processOrderItem, environment);
+            functions_.process_order_item = maker_task.Get();
+            if (!functions_.process_order_item) throw std::logic_error("function maker ProcessOrderItemSink returned null");
           } catch (...) {
             maker_cancellation.request_stop();
             const std::lock_guard lock(maker_error_mutex);
@@ -137,9 +137,9 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
         }));
     maker_tasks.push_back(userver::utils::Async(
         "service-function-maker-process_order_items",
-        [&makers_, &functions_, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
+        [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.process_order_items(maker_context, environment);
+            auto maker_task = makers_.process_order_items(maker_context, cfg.streams.processOrderItems, environment);
             functions_.process_order_items = maker_task.Get();
             if (!functions_.process_order_items) throw std::logic_error("function maker ProcessOrderItems returned null");
           } catch (...) {
@@ -150,12 +150,12 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
           }
         }));
     maker_tasks.push_back(userver::utils::Async(
-        "service-function-maker-process_order_source",
+        "service-function-maker-publish_order_processed",
         [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.process_order_source(maker_context, environment, cfg.endpoints.processOrder);
-            functions_.process_order_source = maker_task.Get();
-            if (!functions_.process_order_source) throw std::logic_error("function maker ProcessOrderSource returned null");
+            auto maker_task = makers_.publish_order_processed(maker_context, cfg.endpoints.orderProcessed, environment);
+            functions_.publish_order_processed = maker_task.Get();
+            if (!functions_.publish_order_processed) throw std::logic_error("function maker OrderProcessedEndpointSink returned null");
           } catch (...) {
             maker_cancellation.request_stop();
             const std::lock_guard lock(maker_error_mutex);
@@ -165,9 +165,9 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
         }));
     maker_tasks.push_back(userver::utils::Async(
         "service-function-maker-soft_deadline",
-        [&makers_, &functions_, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
+        [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.soft_deadline(maker_context, environment);
+            auto maker_task = makers_.soft_deadline(maker_context, cfg.streams.softDeadline, environment);
             functions_.soft_deadline = maker_task.Get();
             if (!functions_.soft_deadline) throw std::logic_error("function maker SoftDeadline returned null");
           } catch (...) {

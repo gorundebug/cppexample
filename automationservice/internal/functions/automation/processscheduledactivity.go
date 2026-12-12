@@ -2,6 +2,7 @@ package automation
 
 import (
 	"context"
+	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 
 	"github.com/gorundebug/servicelib/runtime"
 	"github.com/gorundebug/servicelib/runtime/environment"
@@ -23,6 +24,6 @@ func (f *ProcessScheduledActivity) Map(_ context.Context, _ runtime.Stream, valu
 // shared mutable state here without external synchronization.
 type ProcessScheduledActivityDependencies struct{}
 
-func MakeProcessScheduledActivity(ctx context.Context, env environment.ServiceEnvironment, _ *ProcessScheduledActivityDependencies) (*ProcessScheduledActivity, error) {
+func MakeProcessScheduledActivity(ctx context.Context, cfg *runtimecfg.MapStreamConfig, env environment.ServiceEnvironment, _ *ProcessScheduledActivityDependencies) (*ProcessScheduledActivity, error) {
 	return &ProcessScheduledActivity{}, nil
 }

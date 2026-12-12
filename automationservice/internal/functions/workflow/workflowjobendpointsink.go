@@ -2,6 +2,7 @@ package workflow
 
 import (
 	"context"
+	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 
 	temporalsink "github.com/gorundebug/servicelib/datasink/temporal"
 	"github.com/gorundebug/servicelib/runtime"
@@ -32,6 +33,6 @@ func (ep *WorkflowJobEndpointSink) EndRequest(_ context.Context, _ runtime.Strea
 
 type WorkflowJobEndpointSinkDependencies struct{}
 
-func MakeWorkflowJobEndpointSink(_ context.Context, _ environment.ServiceEnvironment, _ *WorkflowJobEndpointSinkDependencies) (*WorkflowJobEndpointSink, error) {
+func MakeWorkflowJobEndpointSink(_ context.Context, _ *runtimecfg.TemporalEndpointConfig, _ environment.ServiceEnvironment, _ *WorkflowJobEndpointSinkDependencies) (*WorkflowJobEndpointSink, error) {
 	return &WorkflowJobEndpointSink{}, nil
 }

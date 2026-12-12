@@ -11,10 +11,10 @@ namespace example::order_service::functions {
 class MapOrderItemResultToOrderState;
 class MapToOrderProcessed;
 class MapToOrderState;
-class OrderProcessedEndpointSink;
+class ProcessOrderSource;
 class ProcessOrderItemSink;
 class ProcessOrderItems;
-class ProcessOrderSource;
+class OrderProcessedEndpointSink;
 class SoftDeadline;
 }
 namespace example::order_service::app {
@@ -28,10 +28,10 @@ struct ServiceFunctions final {
   std::unique_ptr<functions::MapOrderItemResultToOrderState> map_order_item_result_to_order_state;
   std::unique_ptr<functions::MapToOrderProcessed> map_to_order_processed;
   std::unique_ptr<functions::MapToOrderState> map_to_order_state;
-  std::unique_ptr<functions::OrderProcessedEndpointSink> order_processed_endpoint_sink;
-  std::unique_ptr<functions::ProcessOrderItemSink> process_order_item_sink;
+  std::unique_ptr<functions::ProcessOrderSource> process_order;
+  std::unique_ptr<functions::ProcessOrderItemSink> process_order_item;
   std::unique_ptr<functions::ProcessOrderItems> process_order_items;
-  std::unique_ptr<functions::ProcessOrderSource> process_order_source;
+  std::unique_ptr<functions::OrderProcessedEndpointSink> publish_order_processed;
   std::unique_ptr<functions::SoftDeadline> soft_deadline;
 };
 

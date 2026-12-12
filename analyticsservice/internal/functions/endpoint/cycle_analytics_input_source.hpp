@@ -65,8 +65,7 @@ struct CycleAnalyticsInputSource final
 struct CycleAnalyticsInputSourceDependencies {};
 
 inline userver::engine::TaskWithResult<std::unique_ptr<CycleAnalyticsInputSource>> MakeCycleAnalyticsInputSource(
-    servicelib::Context context, servicelib::IServiceEnvironment& environment,
-    const auto& config,
+    servicelib::Context context, const servicelib::config::CustomEndpointConfig& config, servicelib::IServiceEnvironment& environment,
     const CycleAnalyticsInputSourceDependencies* dependencies) {
   (void)dependencies;
   (void)config;

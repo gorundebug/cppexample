@@ -37,8 +37,9 @@ struct CompleteCycleAnalytics final {
 struct CompleteCycleAnalyticsDependencies {};
 
 inline userver::engine::TaskWithResult<std::unique_ptr<CompleteCycleAnalytics>> MakeCompleteCycleAnalytics(
-    servicelib::Context context, servicelib::IServiceEnvironment& environment,
+    servicelib::Context context, const servicelib::config::FilterStreamConfig& config, servicelib::IServiceEnvironment& environment,
     const CompleteCycleAnalyticsDependencies* dependencies) {
+  (void)config;
   (void)dependencies;
   return userver::utils::Async(
       "make-complete_cycle_analytics", [context = std::move(context), &environment]() mutable {

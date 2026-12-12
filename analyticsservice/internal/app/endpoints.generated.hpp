@@ -47,13 +47,13 @@
 #include <analyticsservice/internal/functions/endpoint/analytics_payments_source.hpp>
 #include <analyticsservice/internal/functions/cron/analytics_schedule_source.hpp>
 #include <analyticsservice/internal/functions/endpoint/analytics_shipments_source.hpp>
+#include <analyticsservice/internal/functions/endpoint/order_processed_endpoint_source.hpp>
 #include <analyticsservice/internal/functions/endpoint/cycle_analytics_input_source.hpp>
+#include <analyticsservice/internal/functions/endpoint/substream_analytics_input_source.hpp>
 #include <analyticsservice/internal/functions/endpoint/cycle_analytics_result_sink.hpp>
 #include <analyticsservice/internal/functions/endpoint/high_value_analytics_sink.hpp>
 #include <analyticsservice/internal/functions/endpoint/joined_analytics_sink.hpp>
-#include <analyticsservice/internal/functions/endpoint/order_processed_endpoint_source.hpp>
 #include <analyticsservice/internal/functions/endpoint/standard_analytics_sink.hpp>
-#include <analyticsservice/internal/functions/endpoint/substream_analytics_input_source.hpp>
 #include <analyticsservice/internal/functions/endpoint/substream_analytics_result_sink.hpp>
 
 namespace example::analytics_service::app {

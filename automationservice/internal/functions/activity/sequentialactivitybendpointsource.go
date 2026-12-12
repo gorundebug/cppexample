@@ -2,6 +2,7 @@ package activity
 
 import (
 	"context"
+	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 
 	temporalsource "github.com/gorundebug/servicelib/datasource/temporal"
 	"github.com/gorundebug/servicelib/runtime/environment"
@@ -29,6 +30,6 @@ func (ep *SequentialActivityBEndpointSource) EndRequest(_ context.Context, _ tem
 
 type SequentialActivityBEndpointSourceDependencies struct{}
 
-func MakeSequentialActivityBEndpointSource(_ context.Context, _ environment.ServiceEnvironment, _ *SequentialActivityBEndpointSourceDependencies) (*SequentialActivityBEndpointSource, error) {
+func MakeSequentialActivityBEndpointSource(_ context.Context, _ *runtimecfg.TemporalEndpointConfig, _ environment.ServiceEnvironment, _ *SequentialActivityBEndpointSourceDependencies) (*SequentialActivityBEndpointSource, error) {
 	return &SequentialActivityBEndpointSource{}, nil
 }

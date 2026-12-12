@@ -2,6 +2,7 @@ package cron
 
 import (
 	"context"
+	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 
 	"github.com/gorundebug/servicelib/datasource"
 	datasourceendpoint "github.com/gorundebug/servicelib/datasource/cron"
@@ -65,7 +66,7 @@ type LocalScheduleSourceDependencies struct{}
 
 // MakeLocalScheduleSource constructs the endpoint function once during service startup.
 func MakeLocalScheduleSource(
-	_ context.Context,
+	_ context.Context, _ *runtimecfg.CronEndpointConfig,
 	_ environment.ServiceEnvironment,
 	_ *LocalScheduleSourceDependencies,
 ) (*LocalScheduleSource, error) {

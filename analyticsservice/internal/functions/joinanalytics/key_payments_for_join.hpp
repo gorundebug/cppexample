@@ -41,8 +41,9 @@ struct KeyPaymentsForJoin final {
 struct KeyPaymentsForJoinDependencies {};
 
 inline userver::engine::TaskWithResult<std::unique_ptr<KeyPaymentsForJoin>> MakeKeyPaymentsForJoin(
-    servicelib::Context context, servicelib::IServiceEnvironment& environment,
+    servicelib::Context context, const servicelib::config::KeyByStreamConfig& config, servicelib::IServiceEnvironment& environment,
     const KeyPaymentsForJoinDependencies* dependencies) {
+  (void)config;
   (void)dependencies;
   return userver::utils::Async(
       "make-key_payments_for_join", [context = std::move(context), &environment]() mutable {

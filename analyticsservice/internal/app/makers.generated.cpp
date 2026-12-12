@@ -14,24 +14,24 @@
 #include <analyticsservice/internal/functions/endpoint/analytics_shipments_source.hpp>
 #include <analyticsservice/internal/functions/substreamanalytics/build_substream_analytics_result.hpp>
 #include <analyticsservice/internal/functions/cycleanalytics/complete_cycle_analytics.hpp>
+#include <analyticsservice/internal/functions/endpoint/order_processed_endpoint_source.hpp>
 #include <analyticsservice/internal/functions/cycleanalytics/continue_cycle_analytics.hpp>
 #include <analyticsservice/internal/functions/analytics/count_order_processed.hpp>
 #include <analyticsservice/internal/functions/endpoint/cycle_analytics_input_source.hpp>
-#include <analyticsservice/internal/functions/endpoint/cycle_analytics_result_sink.hpp>
-#include <analyticsservice/internal/functions/endpoint/high_value_analytics_sink.hpp>
 #include <analyticsservice/internal/functions/substreamanalytics/invoke_analytics_substream.hpp>
 #include <analyticsservice/internal/functions/joinanalytics/join_order_payment_analytics.hpp>
-#include <analyticsservice/internal/functions/endpoint/joined_analytics_sink.hpp>
 #include <analyticsservice/internal/functions/joinanalytics/key_orders_for_join.hpp>
 #include <analyticsservice/internal/functions/multijoinanalytics/key_orders_for_multi_join.hpp>
 #include <analyticsservice/internal/functions/joinanalytics/key_payments_for_join.hpp>
 #include <analyticsservice/internal/functions/multijoinanalytics/key_payments_for_multi_join.hpp>
 #include <analyticsservice/internal/functions/multijoinanalytics/key_shipments_for_multi_join.hpp>
 #include <analyticsservice/internal/functions/multijoinanalytics/multi_join_analytics_events.hpp>
-#include <analyticsservice/internal/functions/endpoint/order_processed_endpoint_source.hpp>
 #include <analyticsservice/internal/functions/multijoinanalytics/route_analytics_result.hpp>
-#include <analyticsservice/internal/functions/endpoint/standard_analytics_sink.hpp>
 #include <analyticsservice/internal/functions/endpoint/substream_analytics_input_source.hpp>
+#include <analyticsservice/internal/functions/endpoint/cycle_analytics_result_sink.hpp>
+#include <analyticsservice/internal/functions/endpoint/high_value_analytics_sink.hpp>
+#include <analyticsservice/internal/functions/endpoint/joined_analytics_sink.hpp>
+#include <analyticsservice/internal/functions/endpoint/standard_analytics_sink.hpp>
 #include <analyticsservice/internal/functions/endpoint/substream_analytics_result_sink.hpp>
 
 namespace example::analytics_service::app {
@@ -39,239 +39,239 @@ void ServiceMakers::initMakers(const userver::components::ComponentContext& comp
   auto& makers_ = *this;
   (void)makers_; (void)components;
 
-  advance_cycle_analytics = [](servicelib::Context context, servicelib::IServiceEnvironment& environment) {
+  advance_cycle_analytics = [](servicelib::Context context, const servicelib::config::MapStreamConfig& config, servicelib::IServiceEnvironment& environment) {
     // A generated default injects no dependencies. The condition is a compile-time
     // constant, so an empty declaration costs nothing here.
     if (!std::is_empty_v<functions::AdvanceCycleAnalyticsDependencies>) {
       throw std::runtime_error(
           "advance_cycle_analytics uses the generated default, but AdvanceCycleAnalyticsDependencies declares members that only application wiring can supply: install this maker, or remove the declared members");
     }
-    return functions::MakeAdvanceCycleAnalytics(std::move(context), environment, nullptr);
+    return functions::MakeAdvanceCycleAnalytics(std::move(context), config, environment, nullptr);
   };
-  analytics_orders_source = [](servicelib::Context context, servicelib::IServiceEnvironment& environment, const servicelib::config::CustomEndpointConfig& config) {
+  analytics_orders = [](servicelib::Context context, const servicelib::config::CustomEndpointConfig& config, servicelib::IServiceEnvironment& environment) {
     // A generated default injects no dependencies. The condition is a compile-time
     // constant, so an empty declaration costs nothing here.
     if (!std::is_empty_v<functions::AnalyticsOrdersSourceDependencies>) {
       throw std::runtime_error(
-          "analytics_orders_source uses the generated default, but AnalyticsOrdersSourceDependencies declares members that only application wiring can supply: install this maker, or remove the declared members");
+          "analytics_orders uses the generated default, but AnalyticsOrdersSourceDependencies declares members that only application wiring can supply: install this maker, or remove the declared members");
     }
-    return functions::MakeAnalyticsOrdersSource(std::move(context), environment, config, nullptr);
+    return functions::MakeAnalyticsOrdersSource(std::move(context), config, environment, nullptr);
   };
-  analytics_payments_source = [](servicelib::Context context, servicelib::IServiceEnvironment& environment, const servicelib::config::CustomEndpointConfig& config) {
+  analytics_payments = [](servicelib::Context context, const servicelib::config::CustomEndpointConfig& config, servicelib::IServiceEnvironment& environment) {
     // A generated default injects no dependencies. The condition is a compile-time
     // constant, so an empty declaration costs nothing here.
     if (!std::is_empty_v<functions::AnalyticsPaymentsSourceDependencies>) {
       throw std::runtime_error(
-          "analytics_payments_source uses the generated default, but AnalyticsPaymentsSourceDependencies declares members that only application wiring can supply: install this maker, or remove the declared members");
+          "analytics_payments uses the generated default, but AnalyticsPaymentsSourceDependencies declares members that only application wiring can supply: install this maker, or remove the declared members");
     }
-    return functions::MakeAnalyticsPaymentsSource(std::move(context), environment, config, nullptr);
+    return functions::MakeAnalyticsPaymentsSource(std::move(context), config, environment, nullptr);
   };
-  analytics_schedule_source = [](servicelib::Context context, servicelib::IServiceEnvironment& environment, const servicelib::config::CronEndpointConfig& config) {
+  analytics_schedule = [](servicelib::Context context, const servicelib::config::CronEndpointConfig& config, servicelib::IServiceEnvironment& environment) {
     // A generated default injects no dependencies. The condition is a compile-time
     // constant, so an empty declaration costs nothing here.
     if (!std::is_empty_v<functions::AnalyticsScheduleSourceDependencies>) {
       throw std::runtime_error(
-          "analytics_schedule_source uses the generated default, but AnalyticsScheduleSourceDependencies declares members that only application wiring can supply: install this maker, or remove the declared members");
+          "analytics_schedule uses the generated default, but AnalyticsScheduleSourceDependencies declares members that only application wiring can supply: install this maker, or remove the declared members");
     }
-    return functions::MakeAnalyticsScheduleSource(std::move(context), environment, config, nullptr);
+    return functions::MakeAnalyticsScheduleSource(std::move(context), config, environment, nullptr);
   };
-  analytics_shipments_source = [](servicelib::Context context, servicelib::IServiceEnvironment& environment, const servicelib::config::CustomEndpointConfig& config) {
+  analytics_shipments = [](servicelib::Context context, const servicelib::config::CustomEndpointConfig& config, servicelib::IServiceEnvironment& environment) {
     // A generated default injects no dependencies. The condition is a compile-time
     // constant, so an empty declaration costs nothing here.
     if (!std::is_empty_v<functions::AnalyticsShipmentsSourceDependencies>) {
       throw std::runtime_error(
-          "analytics_shipments_source uses the generated default, but AnalyticsShipmentsSourceDependencies declares members that only application wiring can supply: install this maker, or remove the declared members");
+          "analytics_shipments uses the generated default, but AnalyticsShipmentsSourceDependencies declares members that only application wiring can supply: install this maker, or remove the declared members");
     }
-    return functions::MakeAnalyticsShipmentsSource(std::move(context), environment, config, nullptr);
+    return functions::MakeAnalyticsShipmentsSource(std::move(context), config, environment, nullptr);
   };
-  build_substream_analytics_result = [](servicelib::Context context, servicelib::IServiceEnvironment& environment) {
+  build_substream_analytics_result = [](servicelib::Context context, const servicelib::config::MapStreamConfig& config, servicelib::IServiceEnvironment& environment) {
     // A generated default injects no dependencies. The condition is a compile-time
     // constant, so an empty declaration costs nothing here.
     if (!std::is_empty_v<functions::BuildSubstreamAnalyticsResultDependencies>) {
       throw std::runtime_error(
           "build_substream_analytics_result uses the generated default, but BuildSubstreamAnalyticsResultDependencies declares members that only application wiring can supply: install this maker, or remove the declared members");
     }
-    return functions::MakeBuildSubstreamAnalyticsResult(std::move(context), environment, nullptr);
+    return functions::MakeBuildSubstreamAnalyticsResult(std::move(context), config, environment, nullptr);
   };
-  complete_cycle_analytics = [](servicelib::Context context, servicelib::IServiceEnvironment& environment) {
+  complete_cycle_analytics = [](servicelib::Context context, const servicelib::config::FilterStreamConfig& config, servicelib::IServiceEnvironment& environment) {
     // A generated default injects no dependencies. The condition is a compile-time
     // constant, so an empty declaration costs nothing here.
     if (!std::is_empty_v<functions::CompleteCycleAnalyticsDependencies>) {
       throw std::runtime_error(
           "complete_cycle_analytics uses the generated default, but CompleteCycleAnalyticsDependencies declares members that only application wiring can supply: install this maker, or remove the declared members");
     }
-    return functions::MakeCompleteCycleAnalytics(std::move(context), environment, nullptr);
+    return functions::MakeCompleteCycleAnalytics(std::move(context), config, environment, nullptr);
   };
-  continue_cycle_analytics = [](servicelib::Context context, servicelib::IServiceEnvironment& environment) {
+  consume_order_processed = [](servicelib::Context context, const servicelib::config::KafkaEndpointConfig& config, servicelib::IServiceEnvironment& environment) {
+    // A generated default injects no dependencies. The condition is a compile-time
+    // constant, so an empty declaration costs nothing here.
+    if (!std::is_empty_v<functions::OrderProcessedEndpointSourceDependencies>) {
+      throw std::runtime_error(
+          "consume_order_processed uses the generated default, but OrderProcessedEndpointSourceDependencies declares members that only application wiring can supply: install this maker, or remove the declared members");
+    }
+    return functions::MakeOrderProcessedEndpointSource(std::move(context), config, environment, nullptr);
+  };
+  continue_cycle_analytics = [](servicelib::Context context, const servicelib::config::FilterStreamConfig& config, servicelib::IServiceEnvironment& environment) {
     // A generated default injects no dependencies. The condition is a compile-time
     // constant, so an empty declaration costs nothing here.
     if (!std::is_empty_v<functions::ContinueCycleAnalyticsDependencies>) {
       throw std::runtime_error(
           "continue_cycle_analytics uses the generated default, but ContinueCycleAnalyticsDependencies declares members that only application wiring can supply: install this maker, or remove the declared members");
     }
-    return functions::MakeContinueCycleAnalytics(std::move(context), environment, nullptr);
+    return functions::MakeContinueCycleAnalytics(std::move(context), config, environment, nullptr);
   };
-  count_order_processed = [](servicelib::Context context, servicelib::IServiceEnvironment& environment) {
+  count_order_processed = [](servicelib::Context context, const servicelib::config::ProcessStreamConfig& config, servicelib::IServiceEnvironment& environment) {
     // A generated default injects no dependencies. The condition is a compile-time
     // constant, so an empty declaration costs nothing here.
     if (!std::is_empty_v<functions::CountOrderProcessedDependencies>) {
       throw std::runtime_error(
           "count_order_processed uses the generated default, but CountOrderProcessedDependencies declares members that only application wiring can supply: install this maker, or remove the declared members");
     }
-    return functions::MakeCountOrderProcessed(std::move(context), environment, nullptr);
+    return functions::MakeCountOrderProcessed(std::move(context), config, environment, nullptr);
   };
-  cycle_analytics_input_source = [](servicelib::Context context, servicelib::IServiceEnvironment& environment, const servicelib::config::CustomEndpointConfig& config) {
+  cycle_analytics_input = [](servicelib::Context context, const servicelib::config::CustomEndpointConfig& config, servicelib::IServiceEnvironment& environment) {
     // A generated default injects no dependencies. The condition is a compile-time
     // constant, so an empty declaration costs nothing here.
     if (!std::is_empty_v<functions::CycleAnalyticsInputSourceDependencies>) {
       throw std::runtime_error(
-          "cycle_analytics_input_source uses the generated default, but CycleAnalyticsInputSourceDependencies declares members that only application wiring can supply: install this maker, or remove the declared members");
+          "cycle_analytics_input uses the generated default, but CycleAnalyticsInputSourceDependencies declares members that only application wiring can supply: install this maker, or remove the declared members");
     }
-    return functions::MakeCycleAnalyticsInputSource(std::move(context), environment, config, nullptr);
+    return functions::MakeCycleAnalyticsInputSource(std::move(context), config, environment, nullptr);
   };
-  cycle_analytics_result_sink = [](servicelib::Context context, servicelib::IServiceEnvironment& environment, const servicelib::config::CustomEndpointConfig& config) {
-    // A generated default injects no dependencies. The condition is a compile-time
-    // constant, so an empty declaration costs nothing here.
-    if (!std::is_empty_v<functions::CycleAnalyticsResultSinkDependencies>) {
-      throw std::runtime_error(
-          "cycle_analytics_result_sink uses the generated default, but CycleAnalyticsResultSinkDependencies declares members that only application wiring can supply: install this maker, or remove the declared members");
-    }
-    return functions::MakeCycleAnalyticsResultSink(std::move(context), environment, config, nullptr);
-  };
-  high_value_analytics_sink = [](servicelib::Context context, servicelib::IServiceEnvironment& environment, const servicelib::config::CustomEndpointConfig& config) {
-    // A generated default injects no dependencies. The condition is a compile-time
-    // constant, so an empty declaration costs nothing here.
-    if (!std::is_empty_v<functions::HighValueAnalyticsSinkDependencies>) {
-      throw std::runtime_error(
-          "high_value_analytics_sink uses the generated default, but HighValueAnalyticsSinkDependencies declares members that only application wiring can supply: install this maker, or remove the declared members");
-    }
-    return functions::MakeHighValueAnalyticsSink(std::move(context), environment, config, nullptr);
-  };
-  invoke_analytics_substream = [](servicelib::Context context, servicelib::IServiceEnvironment& environment) {
+  invoke_analytics_substream = [](servicelib::Context context, const servicelib::config::MapStreamConfig& config, servicelib::IServiceEnvironment& environment) {
     // A generated default injects no dependencies. The condition is a compile-time
     // constant, so an empty declaration costs nothing here.
     if (!std::is_empty_v<functions::InvokeAnalyticsSubstreamDependencies>) {
       throw std::runtime_error(
           "invoke_analytics_substream uses the generated default, but InvokeAnalyticsSubstreamDependencies declares members that only application wiring can supply: install this maker, or remove the declared members");
     }
-    return functions::MakeInvokeAnalyticsSubstream(std::move(context), environment, nullptr);
+    return functions::MakeInvokeAnalyticsSubstream(std::move(context), config, environment, nullptr);
   };
-  join_order_payment_analytics = [](servicelib::Context context, servicelib::IServiceEnvironment& environment) {
+  join_order_payment_analytics = [](servicelib::Context context, const servicelib::config::JoinStreamConfig& config, servicelib::IServiceEnvironment& environment) {
     // A generated default injects no dependencies. The condition is a compile-time
     // constant, so an empty declaration costs nothing here.
     if (!std::is_empty_v<functions::JoinOrderPaymentAnalyticsDependencies>) {
       throw std::runtime_error(
           "join_order_payment_analytics uses the generated default, but JoinOrderPaymentAnalyticsDependencies declares members that only application wiring can supply: install this maker, or remove the declared members");
     }
-    return functions::MakeJoinOrderPaymentAnalytics(std::move(context), environment, nullptr);
+    return functions::MakeJoinOrderPaymentAnalytics(std::move(context), config, environment, nullptr);
   };
-  joined_analytics_sink = [](servicelib::Context context, servicelib::IServiceEnvironment& environment, const servicelib::config::CustomEndpointConfig& config) {
-    // A generated default injects no dependencies. The condition is a compile-time
-    // constant, so an empty declaration costs nothing here.
-    if (!std::is_empty_v<functions::JoinedAnalyticsSinkDependencies>) {
-      throw std::runtime_error(
-          "joined_analytics_sink uses the generated default, but JoinedAnalyticsSinkDependencies declares members that only application wiring can supply: install this maker, or remove the declared members");
-    }
-    return functions::MakeJoinedAnalyticsSink(std::move(context), environment, config, nullptr);
-  };
-  key_orders_for_join = [](servicelib::Context context, servicelib::IServiceEnvironment& environment) {
+  key_orders_for_join = [](servicelib::Context context, const servicelib::config::KeyByStreamConfig& config, servicelib::IServiceEnvironment& environment) {
     // A generated default injects no dependencies. The condition is a compile-time
     // constant, so an empty declaration costs nothing here.
     if (!std::is_empty_v<functions::KeyOrdersForJoinDependencies>) {
       throw std::runtime_error(
           "key_orders_for_join uses the generated default, but KeyOrdersForJoinDependencies declares members that only application wiring can supply: install this maker, or remove the declared members");
     }
-    return functions::MakeKeyOrdersForJoin(std::move(context), environment, nullptr);
+    return functions::MakeKeyOrdersForJoin(std::move(context), config, environment, nullptr);
   };
-  key_orders_for_multi_join = [](servicelib::Context context, servicelib::IServiceEnvironment& environment) {
+  key_orders_for_multi_join = [](servicelib::Context context, const servicelib::config::KeyByStreamConfig& config, servicelib::IServiceEnvironment& environment) {
     // A generated default injects no dependencies. The condition is a compile-time
     // constant, so an empty declaration costs nothing here.
     if (!std::is_empty_v<functions::KeyOrdersForMultiJoinDependencies>) {
       throw std::runtime_error(
           "key_orders_for_multi_join uses the generated default, but KeyOrdersForMultiJoinDependencies declares members that only application wiring can supply: install this maker, or remove the declared members");
     }
-    return functions::MakeKeyOrdersForMultiJoin(std::move(context), environment, nullptr);
+    return functions::MakeKeyOrdersForMultiJoin(std::move(context), config, environment, nullptr);
   };
-  key_payments_for_join = [](servicelib::Context context, servicelib::IServiceEnvironment& environment) {
+  key_payments_for_join = [](servicelib::Context context, const servicelib::config::KeyByStreamConfig& config, servicelib::IServiceEnvironment& environment) {
     // A generated default injects no dependencies. The condition is a compile-time
     // constant, so an empty declaration costs nothing here.
     if (!std::is_empty_v<functions::KeyPaymentsForJoinDependencies>) {
       throw std::runtime_error(
           "key_payments_for_join uses the generated default, but KeyPaymentsForJoinDependencies declares members that only application wiring can supply: install this maker, or remove the declared members");
     }
-    return functions::MakeKeyPaymentsForJoin(std::move(context), environment, nullptr);
+    return functions::MakeKeyPaymentsForJoin(std::move(context), config, environment, nullptr);
   };
-  key_payments_for_multi_join = [](servicelib::Context context, servicelib::IServiceEnvironment& environment) {
+  key_payments_for_multi_join = [](servicelib::Context context, const servicelib::config::KeyByStreamConfig& config, servicelib::IServiceEnvironment& environment) {
     // A generated default injects no dependencies. The condition is a compile-time
     // constant, so an empty declaration costs nothing here.
     if (!std::is_empty_v<functions::KeyPaymentsForMultiJoinDependencies>) {
       throw std::runtime_error(
           "key_payments_for_multi_join uses the generated default, but KeyPaymentsForMultiJoinDependencies declares members that only application wiring can supply: install this maker, or remove the declared members");
     }
-    return functions::MakeKeyPaymentsForMultiJoin(std::move(context), environment, nullptr);
+    return functions::MakeKeyPaymentsForMultiJoin(std::move(context), config, environment, nullptr);
   };
-  key_shipments_for_multi_join = [](servicelib::Context context, servicelib::IServiceEnvironment& environment) {
+  key_shipments_for_multi_join = [](servicelib::Context context, const servicelib::config::KeyByStreamConfig& config, servicelib::IServiceEnvironment& environment) {
     // A generated default injects no dependencies. The condition is a compile-time
     // constant, so an empty declaration costs nothing here.
     if (!std::is_empty_v<functions::KeyShipmentsForMultiJoinDependencies>) {
       throw std::runtime_error(
           "key_shipments_for_multi_join uses the generated default, but KeyShipmentsForMultiJoinDependencies declares members that only application wiring can supply: install this maker, or remove the declared members");
     }
-    return functions::MakeKeyShipmentsForMultiJoin(std::move(context), environment, nullptr);
+    return functions::MakeKeyShipmentsForMultiJoin(std::move(context), config, environment, nullptr);
   };
-  multi_join_analytics_events = [](servicelib::Context context, servicelib::IServiceEnvironment& environment) {
+  multi_join_analytics_events = [](servicelib::Context context, const servicelib::config::MultiJoinStreamConfig& config, servicelib::IServiceEnvironment& environment) {
     // A generated default injects no dependencies. The condition is a compile-time
     // constant, so an empty declaration costs nothing here.
     if (!std::is_empty_v<functions::MultiJoinAnalyticsEventsDependencies>) {
       throw std::runtime_error(
           "multi_join_analytics_events uses the generated default, but MultiJoinAnalyticsEventsDependencies declares members that only application wiring can supply: install this maker, or remove the declared members");
     }
-    return functions::MakeMultiJoinAnalyticsEvents(std::move(context), environment, nullptr);
+    return functions::MakeMultiJoinAnalyticsEvents(std::move(context), config, environment, nullptr);
   };
-  order_processed_endpoint_source = [](servicelib::Context context, servicelib::IServiceEnvironment& environment, const servicelib::config::KafkaEndpointConfig& config) {
-    // A generated default injects no dependencies. The condition is a compile-time
-    // constant, so an empty declaration costs nothing here.
-    if (!std::is_empty_v<functions::OrderProcessedEndpointSourceDependencies>) {
-      throw std::runtime_error(
-          "order_processed_endpoint_source uses the generated default, but OrderProcessedEndpointSourceDependencies declares members that only application wiring can supply: install this maker, or remove the declared members");
-    }
-    return functions::MakeOrderProcessedEndpointSource(std::move(context), environment, config, nullptr);
-  };
-  route_analytics_result = [](servicelib::Context context, servicelib::IServiceEnvironment& environment) {
+  route_analytics_result = [](servicelib::Context context, const servicelib::config::CaseStreamConfig& config, servicelib::IServiceEnvironment& environment) {
     // A generated default injects no dependencies. The condition is a compile-time
     // constant, so an empty declaration costs nothing here.
     if (!std::is_empty_v<functions::RouteAnalyticsResultDependencies>) {
       throw std::runtime_error(
           "route_analytics_result uses the generated default, but RouteAnalyticsResultDependencies declares members that only application wiring can supply: install this maker, or remove the declared members");
     }
-    return functions::MakeRouteAnalyticsResult(std::move(context), environment, nullptr);
+    return functions::MakeRouteAnalyticsResult(std::move(context), config, environment, nullptr);
   };
-  standard_analytics_sink = [](servicelib::Context context, servicelib::IServiceEnvironment& environment, const servicelib::config::CustomEndpointConfig& config) {
-    // A generated default injects no dependencies. The condition is a compile-time
-    // constant, so an empty declaration costs nothing here.
-    if (!std::is_empty_v<functions::StandardAnalyticsSinkDependencies>) {
-      throw std::runtime_error(
-          "standard_analytics_sink uses the generated default, but StandardAnalyticsSinkDependencies declares members that only application wiring can supply: install this maker, or remove the declared members");
-    }
-    return functions::MakeStandardAnalyticsSink(std::move(context), environment, config, nullptr);
-  };
-  substream_analytics_input_source = [](servicelib::Context context, servicelib::IServiceEnvironment& environment, const servicelib::config::CustomEndpointConfig& config) {
+  substream_analytics_input = [](servicelib::Context context, const servicelib::config::CustomEndpointConfig& config, servicelib::IServiceEnvironment& environment) {
     // A generated default injects no dependencies. The condition is a compile-time
     // constant, so an empty declaration costs nothing here.
     if (!std::is_empty_v<functions::SubstreamAnalyticsInputSourceDependencies>) {
       throw std::runtime_error(
-          "substream_analytics_input_source uses the generated default, but SubstreamAnalyticsInputSourceDependencies declares members that only application wiring can supply: install this maker, or remove the declared members");
+          "substream_analytics_input uses the generated default, but SubstreamAnalyticsInputSourceDependencies declares members that only application wiring can supply: install this maker, or remove the declared members");
     }
-    return functions::MakeSubstreamAnalyticsInputSource(std::move(context), environment, config, nullptr);
+    return functions::MakeSubstreamAnalyticsInputSource(std::move(context), config, environment, nullptr);
   };
-  substream_analytics_result_sink = [](servicelib::Context context, servicelib::IServiceEnvironment& environment, const servicelib::config::CustomEndpointConfig& config) {
+  write_cycle_analytics = [](servicelib::Context context, const servicelib::config::CustomEndpointConfig& config, servicelib::IServiceEnvironment& environment) {
+    // A generated default injects no dependencies. The condition is a compile-time
+    // constant, so an empty declaration costs nothing here.
+    if (!std::is_empty_v<functions::CycleAnalyticsResultSinkDependencies>) {
+      throw std::runtime_error(
+          "write_cycle_analytics uses the generated default, but CycleAnalyticsResultSinkDependencies declares members that only application wiring can supply: install this maker, or remove the declared members");
+    }
+    return functions::MakeCycleAnalyticsResultSink(std::move(context), config, environment, nullptr);
+  };
+  write_high_value_analytics = [](servicelib::Context context, const servicelib::config::CustomEndpointConfig& config, servicelib::IServiceEnvironment& environment) {
+    // A generated default injects no dependencies. The condition is a compile-time
+    // constant, so an empty declaration costs nothing here.
+    if (!std::is_empty_v<functions::HighValueAnalyticsSinkDependencies>) {
+      throw std::runtime_error(
+          "write_high_value_analytics uses the generated default, but HighValueAnalyticsSinkDependencies declares members that only application wiring can supply: install this maker, or remove the declared members");
+    }
+    return functions::MakeHighValueAnalyticsSink(std::move(context), config, environment, nullptr);
+  };
+  write_joined_analytics = [](servicelib::Context context, const servicelib::config::CustomEndpointConfig& config, servicelib::IServiceEnvironment& environment) {
+    // A generated default injects no dependencies. The condition is a compile-time
+    // constant, so an empty declaration costs nothing here.
+    if (!std::is_empty_v<functions::JoinedAnalyticsSinkDependencies>) {
+      throw std::runtime_error(
+          "write_joined_analytics uses the generated default, but JoinedAnalyticsSinkDependencies declares members that only application wiring can supply: install this maker, or remove the declared members");
+    }
+    return functions::MakeJoinedAnalyticsSink(std::move(context), config, environment, nullptr);
+  };
+  write_standard_analytics = [](servicelib::Context context, const servicelib::config::CustomEndpointConfig& config, servicelib::IServiceEnvironment& environment) {
+    // A generated default injects no dependencies. The condition is a compile-time
+    // constant, so an empty declaration costs nothing here.
+    if (!std::is_empty_v<functions::StandardAnalyticsSinkDependencies>) {
+      throw std::runtime_error(
+          "write_standard_analytics uses the generated default, but StandardAnalyticsSinkDependencies declares members that only application wiring can supply: install this maker, or remove the declared members");
+    }
+    return functions::MakeStandardAnalyticsSink(std::move(context), config, environment, nullptr);
+  };
+  write_substream_analytics = [](servicelib::Context context, const servicelib::config::CustomEndpointConfig& config, servicelib::IServiceEnvironment& environment) {
     // A generated default injects no dependencies. The condition is a compile-time
     // constant, so an empty declaration costs nothing here.
     if (!std::is_empty_v<functions::SubstreamAnalyticsResultSinkDependencies>) {
       throw std::runtime_error(
-          "substream_analytics_result_sink uses the generated default, but SubstreamAnalyticsResultSinkDependencies declares members that only application wiring can supply: install this maker, or remove the declared members");
+          "write_substream_analytics uses the generated default, but SubstreamAnalyticsResultSinkDependencies declares members that only application wiring can supply: install this maker, or remove the declared members");
     }
-    return functions::MakeSubstreamAnalyticsResultSink(std::move(context), environment, config, nullptr);
+    return functions::MakeSubstreamAnalyticsResultSink(std::move(context), config, environment, nullptr);
   };
 
 }

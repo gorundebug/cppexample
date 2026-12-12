@@ -2,6 +2,7 @@ package automation
 
 import (
 	"context"
+	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 
 	"github.com/gorundebug/servicelib/runtime"
 	"github.com/gorundebug/servicelib/runtime/environment"
@@ -23,6 +24,6 @@ func (f *ProcessSequentialActivityB) Map(_ context.Context, _ runtime.Stream, va
 // shared mutable state here without external synchronization.
 type ProcessSequentialActivityBDependencies struct{}
 
-func MakeProcessSequentialActivityB(ctx context.Context, env environment.ServiceEnvironment, _ *ProcessSequentialActivityBDependencies) (*ProcessSequentialActivityB, error) {
+func MakeProcessSequentialActivityB(ctx context.Context, cfg *runtimecfg.MapStreamConfig, env environment.ServiceEnvironment, _ *ProcessSequentialActivityBDependencies) (*ProcessSequentialActivityB, error) {
 	return &ProcessSequentialActivityB{}, nil
 }

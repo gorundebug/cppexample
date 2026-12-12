@@ -34,6 +34,6 @@ func (f *WorkflowPause) DelayError(_ context.Context, _ runtime.Stream, _ string
 // shared mutable state here without external synchronization.
 type WorkflowPauseDependencies struct{}
 
-func MakeWorkflowPause(ctx context.Context, env environment.ServiceEnvironment, _ *WorkflowPauseDependencies) (*WorkflowPause, error) {
+func MakeWorkflowPause(ctx context.Context, cfg *runtimecfg.DelayStreamConfig, env environment.ServiceEnvironment, _ *WorkflowPauseDependencies) (*WorkflowPause, error) {
 	return &WorkflowPause{}, nil
 }

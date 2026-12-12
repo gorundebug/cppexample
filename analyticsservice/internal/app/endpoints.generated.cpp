@@ -27,7 +27,7 @@ void ServiceEndpoints::initDataSinks(const config::Config& cfg, ServiceGenerated
   endpoints_.write_cycle_analytics =
       std::make_shared<WriteCycleAnalyticsCustomSinkEndpoint>(
           streams_.write_cycle_analytics.get(),
-          *functions_.cycle_analytics_result_sink);
+          *functions_.write_cycle_analytics);
   bindings_.write_cycle_analytics.consume =
       [endpoint = endpoints_.write_cycle_analytics.get()](
           servicelib::MessageContext context, const example::analytics_service::types::AnalyticsEvent& value) {
@@ -38,7 +38,7 @@ void ServiceEndpoints::initDataSinks(const config::Config& cfg, ServiceGenerated
   endpoints_.write_joined_analytics =
       std::make_shared<WriteJoinedAnalyticsCustomSinkEndpoint>(
           streams_.write_joined_analytics.get(),
-          *functions_.joined_analytics_sink);
+          *functions_.write_joined_analytics);
   bindings_.write_joined_analytics.consume =
       [endpoint = endpoints_.write_joined_analytics.get()](
           servicelib::MessageContext context, const example::analytics_service::types::AnalyticsResult& value) {
@@ -49,7 +49,7 @@ void ServiceEndpoints::initDataSinks(const config::Config& cfg, ServiceGenerated
   endpoints_.write_high_value_analytics =
       std::make_shared<WriteHighValueAnalyticsCustomSinkEndpoint>(
           streams_.write_high_value_analytics.get(),
-          *functions_.high_value_analytics_sink);
+          *functions_.write_high_value_analytics);
   bindings_.write_high_value_analytics.consume =
       [endpoint = endpoints_.write_high_value_analytics.get()](
           servicelib::MessageContext context, const example::analytics_service::types::AnalyticsResult& value) {
@@ -60,7 +60,7 @@ void ServiceEndpoints::initDataSinks(const config::Config& cfg, ServiceGenerated
   endpoints_.write_standard_analytics =
       std::make_shared<WriteStandardAnalyticsCustomSinkEndpoint>(
           streams_.write_standard_analytics.get(),
-          *functions_.standard_analytics_sink);
+          *functions_.write_standard_analytics);
   bindings_.write_standard_analytics.consume =
       [endpoint = endpoints_.write_standard_analytics.get()](
           servicelib::MessageContext context, const example::analytics_service::types::AnalyticsResult& value) {
@@ -71,7 +71,7 @@ void ServiceEndpoints::initDataSinks(const config::Config& cfg, ServiceGenerated
   endpoints_.write_substream_analytics =
       std::make_shared<WriteSubstreamAnalyticsCustomSinkEndpoint>(
           streams_.write_substream_analytics.get(),
-          *functions_.substream_analytics_result_sink);
+          *functions_.write_substream_analytics);
   bindings_.write_substream_analytics.consume =
       [endpoint = endpoints_.write_substream_analytics.get()](
           servicelib::MessageContext context, const example::analytics_service::types::AnalyticsResult& value) {
@@ -105,42 +105,42 @@ void ServiceEndpoints::initDataSources(const config::Config& cfg, ServiceGenerat
           service.getTracing() != nullptr);
   endpoints_.consume_order_processed = ConsumeOrderProcessedKafkaSourceEndpoint::make(
       service, *streams_.consume_order_processed, connectors_.consume_order_processed_consumer->client,
-      *functions_.order_processed_endpoint_source);
+      *functions_.consume_order_processed);
   service.registerDataSource(endpoints_.consume_order_processed);
 
 
 
   endpoints_.analytics_orders = AnalyticsOrdersCustomSourceEndpoint::make(
       service, *streams_.analytics_orders,
-      *functions_.analytics_orders_source,
-      *functions_.analytics_orders_source);
+      *functions_.analytics_orders,
+      *functions_.analytics_orders);
   service.registerDataSource(endpoints_.analytics_orders);
   endpoints_.analytics_payments = AnalyticsPaymentsCustomSourceEndpoint::make(
       service, *streams_.analytics_payments,
-      *functions_.analytics_payments_source,
-      *functions_.analytics_payments_source);
+      *functions_.analytics_payments,
+      *functions_.analytics_payments);
   service.registerDataSource(endpoints_.analytics_payments);
   endpoints_.analytics_shipments = AnalyticsShipmentsCustomSourceEndpoint::make(
       service, *streams_.analytics_shipments,
-      *functions_.analytics_shipments_source,
-      *functions_.analytics_shipments_source);
+      *functions_.analytics_shipments,
+      *functions_.analytics_shipments);
   service.registerDataSource(endpoints_.analytics_shipments);
   endpoints_.cycle_analytics_input = CycleAnalyticsInputCustomSourceEndpoint::make(
       service, *streams_.cycle_analytics_input,
-      *functions_.cycle_analytics_input_source,
-      *functions_.cycle_analytics_input_source);
+      *functions_.cycle_analytics_input,
+      *functions_.cycle_analytics_input);
   service.registerDataSource(endpoints_.cycle_analytics_input);
   endpoints_.substream_analytics_input = SubstreamAnalyticsInputCustomSourceEndpoint::make(
       service, *streams_.substream_analytics_input,
-      *functions_.substream_analytics_input_source,
-      *functions_.substream_analytics_input_source);
+      *functions_.substream_analytics_input,
+      *functions_.substream_analytics_input);
   service.registerDataSource(endpoints_.substream_analytics_input);
   connectors_.local_cron_cron_source =
       servicelib::datasource::cron::LibcronDataSource::make(
           service, cfg.dataConnectors.localCron.id);
   endpoints_.analytics_schedule =
       servicelib::datasource::cron::Endpoint::make(
-          service, *streams_.analytics_schedule, *functions_.analytics_schedule_source);
+          service, *streams_.analytics_schedule, *functions_.analytics_schedule);
   connectors_.local_cron_cron_source->addEndpoint(endpoints_.analytics_schedule);
   service.registerDataSource(connectors_.local_cron_cron_source);
 }

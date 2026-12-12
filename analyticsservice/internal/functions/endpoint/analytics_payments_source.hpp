@@ -67,8 +67,7 @@ struct AnalyticsPaymentsSource final
 struct AnalyticsPaymentsSourceDependencies {};
 
 inline userver::engine::TaskWithResult<std::unique_ptr<AnalyticsPaymentsSource>> MakeAnalyticsPaymentsSource(
-    servicelib::Context context, servicelib::IServiceEnvironment& environment,
-    const auto& config,
+    servicelib::Context context, const servicelib::config::CustomEndpointConfig& config, servicelib::IServiceEnvironment& environment,
     const AnalyticsPaymentsSourceDependencies* dependencies) {
   (void)dependencies;
   (void)config;

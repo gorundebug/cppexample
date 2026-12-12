@@ -17,24 +17,24 @@
 #include <analyticsservice/internal/functions/endpoint/analytics_shipments_source.hpp>
 #include <analyticsservice/internal/functions/substreamanalytics/build_substream_analytics_result.hpp>
 #include <analyticsservice/internal/functions/cycleanalytics/complete_cycle_analytics.hpp>
+#include <analyticsservice/internal/functions/endpoint/order_processed_endpoint_source.hpp>
 #include <analyticsservice/internal/functions/cycleanalytics/continue_cycle_analytics.hpp>
 #include <analyticsservice/internal/functions/analytics/count_order_processed.hpp>
 #include <analyticsservice/internal/functions/endpoint/cycle_analytics_input_source.hpp>
-#include <analyticsservice/internal/functions/endpoint/cycle_analytics_result_sink.hpp>
-#include <analyticsservice/internal/functions/endpoint/high_value_analytics_sink.hpp>
 #include <analyticsservice/internal/functions/substreamanalytics/invoke_analytics_substream.hpp>
 #include <analyticsservice/internal/functions/joinanalytics/join_order_payment_analytics.hpp>
-#include <analyticsservice/internal/functions/endpoint/joined_analytics_sink.hpp>
 #include <analyticsservice/internal/functions/joinanalytics/key_orders_for_join.hpp>
 #include <analyticsservice/internal/functions/multijoinanalytics/key_orders_for_multi_join.hpp>
 #include <analyticsservice/internal/functions/joinanalytics/key_payments_for_join.hpp>
 #include <analyticsservice/internal/functions/multijoinanalytics/key_payments_for_multi_join.hpp>
 #include <analyticsservice/internal/functions/multijoinanalytics/key_shipments_for_multi_join.hpp>
 #include <analyticsservice/internal/functions/multijoinanalytics/multi_join_analytics_events.hpp>
-#include <analyticsservice/internal/functions/endpoint/order_processed_endpoint_source.hpp>
 #include <analyticsservice/internal/functions/multijoinanalytics/route_analytics_result.hpp>
-#include <analyticsservice/internal/functions/endpoint/standard_analytics_sink.hpp>
 #include <analyticsservice/internal/functions/endpoint/substream_analytics_input_source.hpp>
+#include <analyticsservice/internal/functions/endpoint/cycle_analytics_result_sink.hpp>
+#include <analyticsservice/internal/functions/endpoint/high_value_analytics_sink.hpp>
+#include <analyticsservice/internal/functions/endpoint/joined_analytics_sink.hpp>
+#include <analyticsservice/internal/functions/endpoint/standard_analytics_sink.hpp>
 #include <analyticsservice/internal/functions/endpoint/substream_analytics_result_sink.hpp>
 
 namespace example::analytics_service::app {
@@ -55,16 +55,16 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
   if (!makers_.advance_cycle_analytics) {
     throw std::logic_error("function maker AdvanceCycleAnalytics is not configured");
   }
-  if (!makers_.analytics_orders_source) {
+  if (!makers_.analytics_orders) {
     throw std::logic_error("function maker AnalyticsOrdersSource is not configured");
   }
-  if (!makers_.analytics_payments_source) {
+  if (!makers_.analytics_payments) {
     throw std::logic_error("function maker AnalyticsPaymentsSource is not configured");
   }
-  if (!makers_.analytics_schedule_source) {
+  if (!makers_.analytics_schedule) {
     throw std::logic_error("function maker AnalyticsScheduleSource is not configured");
   }
-  if (!makers_.analytics_shipments_source) {
+  if (!makers_.analytics_shipments) {
     throw std::logic_error("function maker AnalyticsShipmentsSource is not configured");
   }
   if (!makers_.build_substream_analytics_result) {
@@ -73,29 +73,23 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
   if (!makers_.complete_cycle_analytics) {
     throw std::logic_error("function maker CompleteCycleAnalytics is not configured");
   }
+  if (!makers_.consume_order_processed) {
+    throw std::logic_error("function maker OrderProcessedEndpointSource is not configured");
+  }
   if (!makers_.continue_cycle_analytics) {
     throw std::logic_error("function maker ContinueCycleAnalytics is not configured");
   }
   if (!makers_.count_order_processed) {
     throw std::logic_error("function maker CountOrderProcessed is not configured");
   }
-  if (!makers_.cycle_analytics_input_source) {
+  if (!makers_.cycle_analytics_input) {
     throw std::logic_error("function maker CycleAnalyticsInputSource is not configured");
-  }
-  if (!makers_.cycle_analytics_result_sink) {
-    throw std::logic_error("function maker CycleAnalyticsResultSink is not configured");
-  }
-  if (!makers_.high_value_analytics_sink) {
-    throw std::logic_error("function maker HighValueAnalyticsSink is not configured");
   }
   if (!makers_.invoke_analytics_substream) {
     throw std::logic_error("function maker InvokeAnalyticsSubstream is not configured");
   }
   if (!makers_.join_order_payment_analytics) {
     throw std::logic_error("function maker JoinOrderPaymentAnalytics is not configured");
-  }
-  if (!makers_.joined_analytics_sink) {
-    throw std::logic_error("function maker JoinedAnalyticsSink is not configured");
   }
   if (!makers_.key_orders_for_join) {
     throw std::logic_error("function maker KeyOrdersForJoin is not configured");
@@ -115,19 +109,25 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
   if (!makers_.multi_join_analytics_events) {
     throw std::logic_error("function maker MultiJoinAnalyticsEvents is not configured");
   }
-  if (!makers_.order_processed_endpoint_source) {
-    throw std::logic_error("function maker OrderProcessedEndpointSource is not configured");
-  }
   if (!makers_.route_analytics_result) {
     throw std::logic_error("function maker RouteAnalyticsResult is not configured");
   }
-  if (!makers_.standard_analytics_sink) {
-    throw std::logic_error("function maker StandardAnalyticsSink is not configured");
-  }
-  if (!makers_.substream_analytics_input_source) {
+  if (!makers_.substream_analytics_input) {
     throw std::logic_error("function maker SubstreamAnalyticsInputSource is not configured");
   }
-  if (!makers_.substream_analytics_result_sink) {
+  if (!makers_.write_cycle_analytics) {
+    throw std::logic_error("function maker CycleAnalyticsResultSink is not configured");
+  }
+  if (!makers_.write_high_value_analytics) {
+    throw std::logic_error("function maker HighValueAnalyticsSink is not configured");
+  }
+  if (!makers_.write_joined_analytics) {
+    throw std::logic_error("function maker JoinedAnalyticsSink is not configured");
+  }
+  if (!makers_.write_standard_analytics) {
+    throw std::logic_error("function maker StandardAnalyticsSink is not configured");
+  }
+  if (!makers_.write_substream_analytics) {
     throw std::logic_error("function maker SubstreamAnalyticsResultSink is not configured");
   }
   std::stop_source maker_cancellation;
@@ -139,9 +139,9 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
   maker_tasks.reserve(26);
     maker_tasks.push_back(userver::utils::Async(
         "service-function-maker-advance_cycle_analytics",
-        [&makers_, &functions_, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
+        [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.advance_cycle_analytics(maker_context, environment);
+            auto maker_task = makers_.advance_cycle_analytics(maker_context, cfg.streams.advanceCycleAnalytics, environment);
             functions_.advance_cycle_analytics = maker_task.Get();
             if (!functions_.advance_cycle_analytics) throw std::logic_error("function maker AdvanceCycleAnalytics returned null");
           } catch (...) {
@@ -152,12 +152,12 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
           }
         }));
     maker_tasks.push_back(userver::utils::Async(
-        "service-function-maker-analytics_orders_source",
+        "service-function-maker-analytics_orders",
         [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.analytics_orders_source(maker_context, environment, cfg.endpoints.analyticsOrders);
-            functions_.analytics_orders_source = maker_task.Get();
-            if (!functions_.analytics_orders_source) throw std::logic_error("function maker AnalyticsOrdersSource returned null");
+            auto maker_task = makers_.analytics_orders(maker_context, cfg.endpoints.analyticsOrders, environment);
+            functions_.analytics_orders = maker_task.Get();
+            if (!functions_.analytics_orders) throw std::logic_error("function maker AnalyticsOrdersSource returned null");
           } catch (...) {
             maker_cancellation.request_stop();
             const std::lock_guard lock(maker_error_mutex);
@@ -166,12 +166,12 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
           }
         }));
     maker_tasks.push_back(userver::utils::Async(
-        "service-function-maker-analytics_payments_source",
+        "service-function-maker-analytics_payments",
         [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.analytics_payments_source(maker_context, environment, cfg.endpoints.analyticsPayments);
-            functions_.analytics_payments_source = maker_task.Get();
-            if (!functions_.analytics_payments_source) throw std::logic_error("function maker AnalyticsPaymentsSource returned null");
+            auto maker_task = makers_.analytics_payments(maker_context, cfg.endpoints.analyticsPayments, environment);
+            functions_.analytics_payments = maker_task.Get();
+            if (!functions_.analytics_payments) throw std::logic_error("function maker AnalyticsPaymentsSource returned null");
           } catch (...) {
             maker_cancellation.request_stop();
             const std::lock_guard lock(maker_error_mutex);
@@ -180,12 +180,12 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
           }
         }));
     maker_tasks.push_back(userver::utils::Async(
-        "service-function-maker-analytics_schedule_source",
+        "service-function-maker-analytics_schedule",
         [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.analytics_schedule_source(maker_context, environment, cfg.endpoints.analyticsSchedule);
-            functions_.analytics_schedule_source = maker_task.Get();
-            if (!functions_.analytics_schedule_source) throw std::logic_error("function maker AnalyticsScheduleSource returned null");
+            auto maker_task = makers_.analytics_schedule(maker_context, cfg.endpoints.analyticsSchedule, environment);
+            functions_.analytics_schedule = maker_task.Get();
+            if (!functions_.analytics_schedule) throw std::logic_error("function maker AnalyticsScheduleSource returned null");
           } catch (...) {
             maker_cancellation.request_stop();
             const std::lock_guard lock(maker_error_mutex);
@@ -194,12 +194,12 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
           }
         }));
     maker_tasks.push_back(userver::utils::Async(
-        "service-function-maker-analytics_shipments_source",
+        "service-function-maker-analytics_shipments",
         [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.analytics_shipments_source(maker_context, environment, cfg.endpoints.analyticsShipments);
-            functions_.analytics_shipments_source = maker_task.Get();
-            if (!functions_.analytics_shipments_source) throw std::logic_error("function maker AnalyticsShipmentsSource returned null");
+            auto maker_task = makers_.analytics_shipments(maker_context, cfg.endpoints.analyticsShipments, environment);
+            functions_.analytics_shipments = maker_task.Get();
+            if (!functions_.analytics_shipments) throw std::logic_error("function maker AnalyticsShipmentsSource returned null");
           } catch (...) {
             maker_cancellation.request_stop();
             const std::lock_guard lock(maker_error_mutex);
@@ -209,9 +209,9 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
         }));
     maker_tasks.push_back(userver::utils::Async(
         "service-function-maker-build_substream_analytics_result",
-        [&makers_, &functions_, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
+        [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.build_substream_analytics_result(maker_context, environment);
+            auto maker_task = makers_.build_substream_analytics_result(maker_context, cfg.streams.buildSubstreamAnalyticsResult, environment);
             functions_.build_substream_analytics_result = maker_task.Get();
             if (!functions_.build_substream_analytics_result) throw std::logic_error("function maker BuildSubstreamAnalyticsResult returned null");
           } catch (...) {
@@ -223,9 +223,9 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
         }));
     maker_tasks.push_back(userver::utils::Async(
         "service-function-maker-complete_cycle_analytics",
-        [&makers_, &functions_, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
+        [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.complete_cycle_analytics(maker_context, environment);
+            auto maker_task = makers_.complete_cycle_analytics(maker_context, cfg.streams.completeCycleAnalytics, environment);
             functions_.complete_cycle_analytics = maker_task.Get();
             if (!functions_.complete_cycle_analytics) throw std::logic_error("function maker CompleteCycleAnalytics returned null");
           } catch (...) {
@@ -236,10 +236,24 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
           }
         }));
     maker_tasks.push_back(userver::utils::Async(
-        "service-function-maker-continue_cycle_analytics",
-        [&makers_, &functions_, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
+        "service-function-maker-consume_order_processed",
+        [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.continue_cycle_analytics(maker_context, environment);
+            auto maker_task = makers_.consume_order_processed(maker_context, cfg.endpoints.orderProcessed, environment);
+            functions_.consume_order_processed = maker_task.Get();
+            if (!functions_.consume_order_processed) throw std::logic_error("function maker OrderProcessedEndpointSource returned null");
+          } catch (...) {
+            maker_cancellation.request_stop();
+            const std::lock_guard lock(maker_error_mutex);
+            if (!first_maker_error) first_maker_error = std::current_exception();
+            throw;
+          }
+        }));
+    maker_tasks.push_back(userver::utils::Async(
+        "service-function-maker-continue_cycle_analytics",
+        [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
+          try {
+            auto maker_task = makers_.continue_cycle_analytics(maker_context, cfg.streams.continueCycleAnalytics, environment);
             functions_.continue_cycle_analytics = maker_task.Get();
             if (!functions_.continue_cycle_analytics) throw std::logic_error("function maker ContinueCycleAnalytics returned null");
           } catch (...) {
@@ -251,9 +265,9 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
         }));
     maker_tasks.push_back(userver::utils::Async(
         "service-function-maker-count_order_processed",
-        [&makers_, &functions_, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
+        [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.count_order_processed(maker_context, environment);
+            auto maker_task = makers_.count_order_processed(maker_context, cfg.streams.countOrderProcessed, environment);
             functions_.count_order_processed = maker_task.Get();
             if (!functions_.count_order_processed) throw std::logic_error("function maker CountOrderProcessed returned null");
           } catch (...) {
@@ -264,40 +278,12 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
           }
         }));
     maker_tasks.push_back(userver::utils::Async(
-        "service-function-maker-cycle_analytics_input_source",
+        "service-function-maker-cycle_analytics_input",
         [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.cycle_analytics_input_source(maker_context, environment, cfg.endpoints.cycleAnalyticsInput);
-            functions_.cycle_analytics_input_source = maker_task.Get();
-            if (!functions_.cycle_analytics_input_source) throw std::logic_error("function maker CycleAnalyticsInputSource returned null");
-          } catch (...) {
-            maker_cancellation.request_stop();
-            const std::lock_guard lock(maker_error_mutex);
-            if (!first_maker_error) first_maker_error = std::current_exception();
-            throw;
-          }
-        }));
-    maker_tasks.push_back(userver::utils::Async(
-        "service-function-maker-cycle_analytics_result_sink",
-        [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
-          try {
-            auto maker_task = makers_.cycle_analytics_result_sink(maker_context, environment, cfg.endpoints.cycleAnalyticsResult);
-            functions_.cycle_analytics_result_sink = maker_task.Get();
-            if (!functions_.cycle_analytics_result_sink) throw std::logic_error("function maker CycleAnalyticsResultSink returned null");
-          } catch (...) {
-            maker_cancellation.request_stop();
-            const std::lock_guard lock(maker_error_mutex);
-            if (!first_maker_error) first_maker_error = std::current_exception();
-            throw;
-          }
-        }));
-    maker_tasks.push_back(userver::utils::Async(
-        "service-function-maker-high_value_analytics_sink",
-        [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
-          try {
-            auto maker_task = makers_.high_value_analytics_sink(maker_context, environment, cfg.endpoints.highValueAnalytics);
-            functions_.high_value_analytics_sink = maker_task.Get();
-            if (!functions_.high_value_analytics_sink) throw std::logic_error("function maker HighValueAnalyticsSink returned null");
+            auto maker_task = makers_.cycle_analytics_input(maker_context, cfg.endpoints.cycleAnalyticsInput, environment);
+            functions_.cycle_analytics_input = maker_task.Get();
+            if (!functions_.cycle_analytics_input) throw std::logic_error("function maker CycleAnalyticsInputSource returned null");
           } catch (...) {
             maker_cancellation.request_stop();
             const std::lock_guard lock(maker_error_mutex);
@@ -307,9 +293,9 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
         }));
     maker_tasks.push_back(userver::utils::Async(
         "service-function-maker-invoke_analytics_substream",
-        [&makers_, &functions_, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
+        [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.invoke_analytics_substream(maker_context, environment);
+            auto maker_task = makers_.invoke_analytics_substream(maker_context, cfg.streams.invokeAnalyticsSubstream, environment);
             functions_.invoke_analytics_substream = maker_task.Get();
             if (!functions_.invoke_analytics_substream) throw std::logic_error("function maker InvokeAnalyticsSubstream returned null");
           } catch (...) {
@@ -321,9 +307,9 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
         }));
     maker_tasks.push_back(userver::utils::Async(
         "service-function-maker-join_order_payment_analytics",
-        [&makers_, &functions_, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
+        [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.join_order_payment_analytics(maker_context, environment);
+            auto maker_task = makers_.join_order_payment_analytics(maker_context, cfg.streams.joinOrderPaymentAnalytics, environment);
             functions_.join_order_payment_analytics = maker_task.Get();
             if (!functions_.join_order_payment_analytics) throw std::logic_error("function maker JoinOrderPaymentAnalytics returned null");
           } catch (...) {
@@ -334,24 +320,10 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
           }
         }));
     maker_tasks.push_back(userver::utils::Async(
-        "service-function-maker-joined_analytics_sink",
+        "service-function-maker-key_orders_for_join",
         [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.joined_analytics_sink(maker_context, environment, cfg.endpoints.joinedAnalytics);
-            functions_.joined_analytics_sink = maker_task.Get();
-            if (!functions_.joined_analytics_sink) throw std::logic_error("function maker JoinedAnalyticsSink returned null");
-          } catch (...) {
-            maker_cancellation.request_stop();
-            const std::lock_guard lock(maker_error_mutex);
-            if (!first_maker_error) first_maker_error = std::current_exception();
-            throw;
-          }
-        }));
-    maker_tasks.push_back(userver::utils::Async(
-        "service-function-maker-key_orders_for_join",
-        [&makers_, &functions_, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
-          try {
-            auto maker_task = makers_.key_orders_for_join(maker_context, environment);
+            auto maker_task = makers_.key_orders_for_join(maker_context, cfg.streams.keyOrdersForJoin, environment);
             functions_.key_orders_for_join = maker_task.Get();
             if (!functions_.key_orders_for_join) throw std::logic_error("function maker KeyOrdersForJoin returned null");
           } catch (...) {
@@ -363,9 +335,9 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
         }));
     maker_tasks.push_back(userver::utils::Async(
         "service-function-maker-key_orders_for_multi_join",
-        [&makers_, &functions_, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
+        [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.key_orders_for_multi_join(maker_context, environment);
+            auto maker_task = makers_.key_orders_for_multi_join(maker_context, cfg.streams.keyOrdersForMultiJoin, environment);
             functions_.key_orders_for_multi_join = maker_task.Get();
             if (!functions_.key_orders_for_multi_join) throw std::logic_error("function maker KeyOrdersForMultiJoin returned null");
           } catch (...) {
@@ -377,9 +349,9 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
         }));
     maker_tasks.push_back(userver::utils::Async(
         "service-function-maker-key_payments_for_join",
-        [&makers_, &functions_, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
+        [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.key_payments_for_join(maker_context, environment);
+            auto maker_task = makers_.key_payments_for_join(maker_context, cfg.streams.keyPaymentsForJoin, environment);
             functions_.key_payments_for_join = maker_task.Get();
             if (!functions_.key_payments_for_join) throw std::logic_error("function maker KeyPaymentsForJoin returned null");
           } catch (...) {
@@ -391,9 +363,9 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
         }));
     maker_tasks.push_back(userver::utils::Async(
         "service-function-maker-key_payments_for_multi_join",
-        [&makers_, &functions_, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
+        [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.key_payments_for_multi_join(maker_context, environment);
+            auto maker_task = makers_.key_payments_for_multi_join(maker_context, cfg.streams.keyPaymentsForMultiJoin, environment);
             functions_.key_payments_for_multi_join = maker_task.Get();
             if (!functions_.key_payments_for_multi_join) throw std::logic_error("function maker KeyPaymentsForMultiJoin returned null");
           } catch (...) {
@@ -405,9 +377,9 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
         }));
     maker_tasks.push_back(userver::utils::Async(
         "service-function-maker-key_shipments_for_multi_join",
-        [&makers_, &functions_, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
+        [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.key_shipments_for_multi_join(maker_context, environment);
+            auto maker_task = makers_.key_shipments_for_multi_join(maker_context, cfg.streams.keyShipmentsForMultiJoin, environment);
             functions_.key_shipments_for_multi_join = maker_task.Get();
             if (!functions_.key_shipments_for_multi_join) throw std::logic_error("function maker KeyShipmentsForMultiJoin returned null");
           } catch (...) {
@@ -419,9 +391,9 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
         }));
     maker_tasks.push_back(userver::utils::Async(
         "service-function-maker-multi_join_analytics_events",
-        [&makers_, &functions_, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
+        [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.multi_join_analytics_events(maker_context, environment);
+            auto maker_task = makers_.multi_join_analytics_events(maker_context, cfg.streams.multiJoinAnalyticsEvents, environment);
             functions_.multi_join_analytics_events = maker_task.Get();
             if (!functions_.multi_join_analytics_events) throw std::logic_error("function maker MultiJoinAnalyticsEvents returned null");
           } catch (...) {
@@ -432,24 +404,10 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
           }
         }));
     maker_tasks.push_back(userver::utils::Async(
-        "service-function-maker-order_processed_endpoint_source",
+        "service-function-maker-route_analytics_result",
         [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.order_processed_endpoint_source(maker_context, environment, cfg.endpoints.orderProcessed);
-            functions_.order_processed_endpoint_source = maker_task.Get();
-            if (!functions_.order_processed_endpoint_source) throw std::logic_error("function maker OrderProcessedEndpointSource returned null");
-          } catch (...) {
-            maker_cancellation.request_stop();
-            const std::lock_guard lock(maker_error_mutex);
-            if (!first_maker_error) first_maker_error = std::current_exception();
-            throw;
-          }
-        }));
-    maker_tasks.push_back(userver::utils::Async(
-        "service-function-maker-route_analytics_result",
-        [&makers_, &functions_, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
-          try {
-            auto maker_task = makers_.route_analytics_result(maker_context, environment);
+            auto maker_task = makers_.route_analytics_result(maker_context, cfg.streams.routeAnalyticsResult, environment);
             functions_.route_analytics_result = maker_task.Get();
             if (!functions_.route_analytics_result) throw std::logic_error("function maker RouteAnalyticsResult returned null");
           } catch (...) {
@@ -460,12 +418,12 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
           }
         }));
     maker_tasks.push_back(userver::utils::Async(
-        "service-function-maker-standard_analytics_sink",
+        "service-function-maker-substream_analytics_input",
         [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.standard_analytics_sink(maker_context, environment, cfg.endpoints.standardAnalytics);
-            functions_.standard_analytics_sink = maker_task.Get();
-            if (!functions_.standard_analytics_sink) throw std::logic_error("function maker StandardAnalyticsSink returned null");
+            auto maker_task = makers_.substream_analytics_input(maker_context, cfg.endpoints.substreamAnalyticsInput, environment);
+            functions_.substream_analytics_input = maker_task.Get();
+            if (!functions_.substream_analytics_input) throw std::logic_error("function maker SubstreamAnalyticsInputSource returned null");
           } catch (...) {
             maker_cancellation.request_stop();
             const std::lock_guard lock(maker_error_mutex);
@@ -474,12 +432,12 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
           }
         }));
     maker_tasks.push_back(userver::utils::Async(
-        "service-function-maker-substream_analytics_input_source",
+        "service-function-maker-write_cycle_analytics",
         [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.substream_analytics_input_source(maker_context, environment, cfg.endpoints.substreamAnalyticsInput);
-            functions_.substream_analytics_input_source = maker_task.Get();
-            if (!functions_.substream_analytics_input_source) throw std::logic_error("function maker SubstreamAnalyticsInputSource returned null");
+            auto maker_task = makers_.write_cycle_analytics(maker_context, cfg.endpoints.cycleAnalyticsResult, environment);
+            functions_.write_cycle_analytics = maker_task.Get();
+            if (!functions_.write_cycle_analytics) throw std::logic_error("function maker CycleAnalyticsResultSink returned null");
           } catch (...) {
             maker_cancellation.request_stop();
             const std::lock_guard lock(maker_error_mutex);
@@ -488,12 +446,54 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
           }
         }));
     maker_tasks.push_back(userver::utils::Async(
-        "service-function-maker-substream_analytics_result_sink",
+        "service-function-maker-write_high_value_analytics",
         [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.substream_analytics_result_sink(maker_context, environment, cfg.endpoints.substreamAnalyticsResult);
-            functions_.substream_analytics_result_sink = maker_task.Get();
-            if (!functions_.substream_analytics_result_sink) throw std::logic_error("function maker SubstreamAnalyticsResultSink returned null");
+            auto maker_task = makers_.write_high_value_analytics(maker_context, cfg.endpoints.highValueAnalytics, environment);
+            functions_.write_high_value_analytics = maker_task.Get();
+            if (!functions_.write_high_value_analytics) throw std::logic_error("function maker HighValueAnalyticsSink returned null");
+          } catch (...) {
+            maker_cancellation.request_stop();
+            const std::lock_guard lock(maker_error_mutex);
+            if (!first_maker_error) first_maker_error = std::current_exception();
+            throw;
+          }
+        }));
+    maker_tasks.push_back(userver::utils::Async(
+        "service-function-maker-write_joined_analytics",
+        [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
+          try {
+            auto maker_task = makers_.write_joined_analytics(maker_context, cfg.endpoints.joinedAnalytics, environment);
+            functions_.write_joined_analytics = maker_task.Get();
+            if (!functions_.write_joined_analytics) throw std::logic_error("function maker JoinedAnalyticsSink returned null");
+          } catch (...) {
+            maker_cancellation.request_stop();
+            const std::lock_guard lock(maker_error_mutex);
+            if (!first_maker_error) first_maker_error = std::current_exception();
+            throw;
+          }
+        }));
+    maker_tasks.push_back(userver::utils::Async(
+        "service-function-maker-write_standard_analytics",
+        [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
+          try {
+            auto maker_task = makers_.write_standard_analytics(maker_context, cfg.endpoints.standardAnalytics, environment);
+            functions_.write_standard_analytics = maker_task.Get();
+            if (!functions_.write_standard_analytics) throw std::logic_error("function maker StandardAnalyticsSink returned null");
+          } catch (...) {
+            maker_cancellation.request_stop();
+            const std::lock_guard lock(maker_error_mutex);
+            if (!first_maker_error) first_maker_error = std::current_exception();
+            throw;
+          }
+        }));
+    maker_tasks.push_back(userver::utils::Async(
+        "service-function-maker-write_substream_analytics",
+        [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
+          try {
+            auto maker_task = makers_.write_substream_analytics(maker_context, cfg.endpoints.substreamAnalyticsResult, environment);
+            functions_.write_substream_analytics = maker_task.Get();
+            if (!functions_.write_substream_analytics) throw std::logic_error("function maker SubstreamAnalyticsResultSink returned null");
           } catch (...) {
             maker_cancellation.request_stop();
             const std::lock_guard lock(maker_error_mutex);

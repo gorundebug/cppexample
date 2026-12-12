@@ -39,8 +39,7 @@ struct AnalyticsScheduleSource final {
 struct AnalyticsScheduleSourceDependencies {};
 
 inline userver::engine::TaskWithResult<std::unique_ptr<AnalyticsScheduleSource>> MakeAnalyticsScheduleSource(
-    servicelib::Context context, servicelib::IServiceEnvironment& environment,
-    const auto& config,
+    servicelib::Context context, const servicelib::config::CronEndpointConfig& config, servicelib::IServiceEnvironment& environment,
     const AnalyticsScheduleSourceDependencies* dependencies) {
   (void)dependencies;
   (void)config;

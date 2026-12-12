@@ -32,10 +32,10 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
   if (!makers_.get_inventory_item_data) {
     throw std::logic_error("function maker GetInventoryItemData is not configured");
   }
-  if (!makers_.get_inventory_item_error) {
+  if (!makers_.map_inventory_item_error) {
     throw std::logic_error("function maker GetInventoryItemError is not configured");
   }
-  if (!makers_.process_order_item_source) {
+  if (!makers_.process_inventory_item) {
     throw std::logic_error("function maker ProcessOrderItemSource is not configured");
   }
   std::stop_source maker_cancellation;
@@ -47,9 +47,9 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
   maker_tasks.reserve(3);
     maker_tasks.push_back(userver::utils::Async(
         "service-function-maker-get_inventory_item_data",
-        [&makers_, &functions_, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
+        [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.get_inventory_item_data(maker_context, environment);
+            auto maker_task = makers_.get_inventory_item_data(maker_context, cfg.streams.getInventoryItemData, environment);
             functions_.get_inventory_item_data = maker_task.Get();
             if (!functions_.get_inventory_item_data) throw std::logic_error("function maker GetInventoryItemData returned null");
           } catch (...) {
@@ -60,12 +60,12 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
           }
         }));
     maker_tasks.push_back(userver::utils::Async(
-        "service-function-maker-get_inventory_item_error",
-        [&makers_, &functions_, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
+        "service-function-maker-map_inventory_item_error",
+        [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.get_inventory_item_error(maker_context, environment);
-            functions_.get_inventory_item_error = maker_task.Get();
-            if (!functions_.get_inventory_item_error) throw std::logic_error("function maker GetInventoryItemError returned null");
+            auto maker_task = makers_.map_inventory_item_error(maker_context, cfg.streams.mapInventoryItemError, environment);
+            functions_.map_inventory_item_error = maker_task.Get();
+            if (!functions_.map_inventory_item_error) throw std::logic_error("function maker GetInventoryItemError returned null");
           } catch (...) {
             maker_cancellation.request_stop();
             const std::lock_guard lock(maker_error_mutex);
@@ -74,12 +74,12 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
           }
         }));
     maker_tasks.push_back(userver::utils::Async(
-        "service-function-maker-process_order_item_source",
+        "service-function-maker-process_inventory_item",
         [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.process_order_item_source(maker_context, environment, cfg.endpoints.processOrderItem);
-            functions_.process_order_item_source = maker_task.Get();
-            if (!functions_.process_order_item_source) throw std::logic_error("function maker ProcessOrderItemSource returned null");
+            auto maker_task = makers_.process_inventory_item(maker_context, cfg.endpoints.processOrderItem, environment);
+            functions_.process_inventory_item = maker_task.Get();
+            if (!functions_.process_inventory_item) throw std::logic_error("function maker ProcessOrderItemSource returned null");
           } catch (...) {
             maker_cancellation.request_stop();
             const std::lock_guard lock(maker_error_mutex);

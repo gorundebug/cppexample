@@ -51,8 +51,7 @@ struct StandardAnalyticsSink final
 struct StandardAnalyticsSinkDependencies {};
 
 inline userver::engine::TaskWithResult<std::unique_ptr<StandardAnalyticsSink>> MakeStandardAnalyticsSink(
-    servicelib::Context context, servicelib::IServiceEnvironment& environment,
-    const auto& config,
+    servicelib::Context context, const servicelib::config::CustomEndpointConfig& config, servicelib::IServiceEnvironment& environment,
     const StandardAnalyticsSinkDependencies* dependencies) {
   (void)dependencies;
   (void)config;
