@@ -16,8 +16,8 @@ if [[ -n "${DEPENDENCY_PROXY_DIR:-}" ]]; then
   export DEPENDENCY_APACHE_ARCHIVE_URL="${dependency_proxy_base}/apache-archive"
   export DEPENDENCY_CONAN_REMOTE_URL="${dependency_proxy_base}/conan-proxy"
   export DEPENDENCY_CONAN_UPLOAD_URL="${dependency_proxy_base}/conan-hosted"
-  export DEPENDENCY_CONAN_PUBLISH=1
-  export DEPENDENCY_CONAN_CREDENTIAL_FILE="${DEPENDENCY_PROXY_DIR%/}/conan.publisher.credential"
+  export DEPENDENCY_CONAN_PUBLISH=${DEPENDENCY_CONAN_PUBLISH:-1}
+  export DEPENDENCY_CONAN_CREDENTIAL_FILE="${DEPENDENCY_CONAN_CREDENTIAL_FILE:-${DEPENDENCY_PROXY_DIR%/}/conan.publisher.credential}"
   export PIP_INDEX_URL="${dependency_proxy_base}/pypi-proxy/simple"
   export PIP_TRUSTED_HOST="${dependency_proxy_docker_host}"
   export DEPENDENCY_APT_UBUNTU_ARCHIVE_URL="${dependency_proxy_base}/apt-ubuntu-archive"

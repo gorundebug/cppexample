@@ -23,8 +23,8 @@ func (ep *FanoutActivityCEndpointSink) GetMessageID(ctx context.Context, _ runti
 	return ""
 }
 
-func (ep *FanoutActivityCEndpointSink) BeginRequest(ctx context.Context, _ runtime.Stream) (context.Context, FanoutActivityCEndpointSinkHandlerState) {
-	return ctx, FanoutActivityCEndpointSinkHandlerState{}
+func (ep *FanoutActivityCEndpointSink) BeginRequest(ctx context.Context, _ runtime.Stream) (context.Context, FanoutActivityCEndpointSinkHandlerState, error) {
+	return ctx, FanoutActivityCEndpointSinkHandlerState{}, nil
 }
 
 func (ep *FanoutActivityCEndpointSink) EndRequest(_ context.Context, _ runtime.Stream, _ error, _ FanoutActivityCEndpointSinkHandlerState) {

@@ -23,8 +23,8 @@ func (ep *ActivityJobEndpointSink) GetMessageID(ctx context.Context, _ runtime.S
 	return ""
 }
 
-func (ep *ActivityJobEndpointSink) BeginRequest(ctx context.Context, _ runtime.Stream) (context.Context, ActivityJobEndpointSinkHandlerState) {
-	return ctx, ActivityJobEndpointSinkHandlerState{}
+func (ep *ActivityJobEndpointSink) BeginRequest(ctx context.Context, _ runtime.Stream) (context.Context, ActivityJobEndpointSinkHandlerState, error) {
+	return ctx, ActivityJobEndpointSinkHandlerState{}, nil
 }
 
 func (ep *ActivityJobEndpointSink) EndRequest(_ context.Context, _ runtime.Stream, _ error, _ ActivityJobEndpointSinkHandlerState) {

@@ -2,128 +2,124 @@
 package app
 
 import (
-"github.com/gorundebug/servicelib/runtime"
-    datasink "github.com/gorundebug/servicelib/datasink"
-    datasinktemporal "github.com/gorundebug/servicelib/datasink/temporal"
-    datasource "github.com/gorundebug/servicelib/datasource"
+	datasink "github.com/gorundebug/servicelib/datasink"
+	datasinktemporal "github.com/gorundebug/servicelib/datasink/temporal"
+	datasource "github.com/gorundebug/servicelib/datasource"
+	"github.com/gorundebug/servicelib/runtime"
 
-    activity "github.com/gorundebug/cppexample-automationservice/internal/functions/activity"
-    cron "github.com/gorundebug/cppexample-automationservice/internal/functions/cron"
+	activity "github.com/gorundebug/cppexample-automationservice/internal/functions/activity"
+	cron "github.com/gorundebug/cppexample-automationservice/internal/functions/cron"
 )
 
 type serviceHandlers struct {
-
 }
 
 // Each Sink has its own optional typed submission policy. Set these through
 // customMakersInit; the same initialization runs in isolated Workflow graphs.
 type serviceTemporalSubmissionOptions struct {
+	callFanOutActivityAFanOutActivityA datasinktemporal.SubmissionOptionsProvider[string]
 
-    callFanOutActivityAFanOutActivityA datasinktemporal.SubmissionOptionsProvider[string]
+	callFanOutActivityBFanOutActivityB datasinktemporal.SubmissionOptionsProvider[string]
 
-    callFanOutActivityBFanOutActivityB datasinktemporal.SubmissionOptionsProvider[string]
+	callFanOutActivityCFanOutActivityC datasinktemporal.SubmissionOptionsProvider[string]
 
-    callFanOutActivityCFanOutActivityC datasinktemporal.SubmissionOptionsProvider[string]
+	callSequentialActivityASequentialActivityA datasinktemporal.SubmissionOptionsProvider[string]
 
-    callSequentialActivityASequentialActivityA datasinktemporal.SubmissionOptionsProvider[string]
+	callSequentialActivityBSequentialActivityB datasinktemporal.SubmissionOptionsProvider[string]
 
-    callSequentialActivityBSequentialActivityB datasinktemporal.SubmissionOptionsProvider[string]
+	submitActivityJobActivityJob datasinktemporal.SubmissionOptionsProvider[string]
 
-    submitActivityJobActivityJob datasinktemporal.SubmissionOptionsProvider[string]
+	submitFanOutWorkflowJobFanOutWorkflowJob datasinktemporal.SubmissionOptionsProvider[string]
 
-    submitFanOutWorkflowJobFanOutWorkflowJob datasinktemporal.SubmissionOptionsProvider[string]
-
-    submitWorkflowJobWorkflowJob datasinktemporal.SubmissionOptionsProvider[string]
-
+	submitWorkflowJobWorkflowJob datasinktemporal.SubmissionOptionsProvider[string]
 }
 
 type serviceEndpoints struct {
-    handlers serviceHandlers
+	handlers serviceHandlers
 
-    activityJob runtime.Consumer[string]
-    fanOutActivityA runtime.Consumer[string]
-    fanOutActivityB runtime.Consumer[string]
-    fanOutActivityC runtime.Consumer[string]
-    fanOutWorkflowJob runtime.Consumer[string]
-    sequentialActivityA runtime.Consumer[string]
-    sequentialActivityB runtime.Consumer[string]
-    workflowJob runtime.Consumer[string]
-    localSchedule runtime.Consumer[string]
-    temporalActivitySchedule runtime.Consumer[string]
-    temporalWorkflowSchedule runtime.Consumer[string]
+	activityJob              runtime.Consumer[string]
+	fanOutActivityA          runtime.Consumer[string]
+	fanOutActivityB          runtime.Consumer[string]
+	fanOutActivityC          runtime.Consumer[string]
+	fanOutWorkflowJob        runtime.Consumer[string]
+	sequentialActivityA      runtime.Consumer[string]
+	sequentialActivityB      runtime.Consumer[string]
+	workflowJob              runtime.Consumer[string]
+	localSchedule            runtime.Consumer[string]
+	temporalActivitySchedule runtime.Consumer[string]
+	temporalWorkflowSchedule runtime.Consumer[string]
 
-    callFanOutActivityAFanOutActivityA runtime.Consumer[string]
-    callFanOutActivityBFanOutActivityB runtime.Consumer[string]
-    callFanOutActivityCFanOutActivityC runtime.Consumer[string]
-    callSequentialActivityASequentialActivityA runtime.Consumer[string]
-    callSequentialActivityBSequentialActivityB runtime.Consumer[string]
-    submitActivityJobActivityJob runtime.Consumer[string]
-    submitFanOutWorkflowJobFanOutWorkflowJob runtime.Consumer[string]
-    submitWorkflowJobWorkflowJob runtime.Consumer[string]
-
+	callFanOutActivityAFanOutActivityA         runtime.Consumer[string]
+	callFanOutActivityBFanOutActivityB         runtime.Consumer[string]
+	callFanOutActivityCFanOutActivityC         runtime.Consumer[string]
+	callSequentialActivityASequentialActivityA runtime.Consumer[string]
+	callSequentialActivityBSequentialActivityB runtime.Consumer[string]
+	submitActivityJobActivityJob               runtime.Consumer[string]
+	submitFanOutWorkflowJobFanOutWorkflowJob   runtime.Consumer[string]
+	submitWorkflowJobWorkflowJob               runtime.Consumer[string]
 }
 
 func (endpoints *serviceEndpoints) initEndpoints(s *Service) error {
-    var err error
+	var err error
 
-    if endpoints.activityJob, err = datasource.TemporalEndpointConsumerWithHandler(s.streams.consumeActivityJob, s.functions.activityActivityJobEndpointSource); err != nil {
-        return err
-    }
-    if endpoints.fanOutActivityA, err = datasource.TemporalEndpointConsumerWithHandler(s.streams.consumeFanOutActivityA, s.functions.activityFanoutActivityAEndpointSource); err != nil {
-        return err
-    }
-    if endpoints.fanOutActivityB, err = datasource.TemporalEndpointConsumerWithHandler(s.streams.consumeFanOutActivityB, s.functions.activityFanoutActivityBEndpointSource); err != nil {
-        return err
-    }
-    if endpoints.fanOutActivityC, err = datasource.TemporalEndpointConsumerWithHandler(s.streams.consumeFanOutActivityC, s.functions.activityFanoutActivityCEndpointSource); err != nil {
-        return err
-    }
-    if endpoints.fanOutWorkflowJob, err = datasource.TemporalWorkflowEndpointConsumerWithHandler(s.streams.consumeFanOutWorkflowJob, s.functions.workflowFanoutWorkflowJobEndpointSource, temporalWorkflowFanOutWorkflowJob); err != nil {
-        return err
-    }
-    if endpoints.sequentialActivityA, err = datasource.TemporalEndpointConsumerWithHandler(s.streams.consumeSequentialActivityA, s.functions.activitySequentialActivityAEndpointSource); err != nil {
-        return err
-    }
-    if endpoints.sequentialActivityB, err = datasource.TemporalEndpointConsumerWithHandler(s.streams.consumeSequentialActivityB, s.functions.activitySequentialActivityBEndpointSource); err != nil {
-        return err
-    }
-    if endpoints.workflowJob, err = datasource.TemporalWorkflowEndpointConsumerWithHandler(s.streams.consumeWorkflowJob, s.functions.workflowWorkflowJobEndpointSource, temporalWorkflowWorkflowJob); err != nil {
-        return err
-    }
-    if endpoints.localSchedule, err = cron.MakeEndpointConsumerLocalScheduleSource(s.streams.localSchedule, s.functions.cronLocalScheduleSource); err != nil {
-        return err
-    }
-    if endpoints.temporalActivitySchedule, err = activity.MakeEndpointConsumerTemporalActivityScheduleSource(s.streams.temporalActivitySchedule, s.functions.activityTemporalActivityScheduleSource); err != nil {
-        return err
-    }
-    if endpoints.temporalWorkflowSchedule, err = datasource.TemporalScheduleWorkflowEndpointConsumer(s.streams.temporalWorkflowSchedule, s.functions.workflowTemporalWorkflowScheduleSource, temporalWorkflowTemporalWorkflowSchedule); err != nil {
-        return err
-    }
+	if endpoints.activityJob, err = datasource.TemporalEndpointConsumerWithHandler(s.streams.consumeActivityJob, s.functions.activityActivityJobEndpointSource); err != nil {
+		return err
+	}
+	if endpoints.fanOutActivityA, err = datasource.TemporalEndpointConsumerWithHandler(s.streams.consumeFanOutActivityA, s.functions.activityFanoutActivityAEndpointSource); err != nil {
+		return err
+	}
+	if endpoints.fanOutActivityB, err = datasource.TemporalEndpointConsumerWithHandler(s.streams.consumeFanOutActivityB, s.functions.activityFanoutActivityBEndpointSource); err != nil {
+		return err
+	}
+	if endpoints.fanOutActivityC, err = datasource.TemporalEndpointConsumerWithHandler(s.streams.consumeFanOutActivityC, s.functions.activityFanoutActivityCEndpointSource); err != nil {
+		return err
+	}
+	if endpoints.fanOutWorkflowJob, err = datasource.TemporalWorkflowEndpointConsumerWithHandler(s.streams.consumeFanOutWorkflowJob, s.functions.workflowFanoutWorkflowJobEndpointSource, temporalWorkflowFanOutWorkflowJob); err != nil {
+		return err
+	}
+	if endpoints.sequentialActivityA, err = datasource.TemporalEndpointConsumerWithHandler(s.streams.consumeSequentialActivityA, s.functions.activitySequentialActivityAEndpointSource); err != nil {
+		return err
+	}
+	if endpoints.sequentialActivityB, err = datasource.TemporalEndpointConsumerWithHandler(s.streams.consumeSequentialActivityB, s.functions.activitySequentialActivityBEndpointSource); err != nil {
+		return err
+	}
+	if endpoints.workflowJob, err = datasource.TemporalWorkflowEndpointConsumerWithHandler(s.streams.consumeWorkflowJob, s.functions.workflowWorkflowJobEndpointSource, temporalWorkflowWorkflowJob); err != nil {
+		return err
+	}
+	if endpoints.localSchedule, err = cron.MakeEndpointConsumerLocalScheduleSource(s.streams.localSchedule, s.functions.cronLocalScheduleSource); err != nil {
+		return err
+	}
+	if endpoints.temporalActivitySchedule, err = activity.MakeEndpointConsumerTemporalActivityScheduleSource(s.streams.temporalActivitySchedule, s.functions.activityTemporalActivityScheduleSource); err != nil {
+		return err
+	}
+	if endpoints.temporalWorkflowSchedule, err = datasource.TemporalScheduleWorkflowEndpointConsumer(s.streams.temporalWorkflowSchedule, s.functions.workflowTemporalWorkflowScheduleSource, temporalWorkflowTemporalWorkflowSchedule); err != nil {
+		return err
+	}
 
-    if endpoints.callFanOutActivityAFanOutActivityA, err = datasink.TemporalEndpointConsumerWithResultAndHandlerAndOptions(s.streams.callFanOutActivityA, s.functions.activityFanoutActivityAEndpointSink, s.makers.temporalSubmissionOptions.callFanOutActivityAFanOutActivityA); err != nil {
-        return err
-    }
-    if endpoints.callFanOutActivityBFanOutActivityB, err = datasink.TemporalEndpointConsumerWithResultAndHandlerAndOptions(s.streams.callFanOutActivityB, s.functions.activityFanoutActivityBEndpointSink, s.makers.temporalSubmissionOptions.callFanOutActivityBFanOutActivityB); err != nil {
-        return err
-    }
-    if endpoints.callFanOutActivityCFanOutActivityC, err = datasink.TemporalEndpointConsumerWithResultAndHandlerAndOptions(s.streams.callFanOutActivityC, s.functions.activityFanoutActivityCEndpointSink, s.makers.temporalSubmissionOptions.callFanOutActivityCFanOutActivityC); err != nil {
-        return err
-    }
-    if endpoints.callSequentialActivityASequentialActivityA, err = datasink.TemporalEndpointConsumerWithResultAndHandlerAndOptions(s.streams.callSequentialActivityA, s.functions.activitySequentialActivityAEndpointSink, s.makers.temporalSubmissionOptions.callSequentialActivityASequentialActivityA); err != nil {
-        return err
-    }
-    if endpoints.callSequentialActivityBSequentialActivityB, err = datasink.TemporalEndpointConsumerWithResultAndHandlerAndOptions(s.streams.callSequentialActivityB, s.functions.activitySequentialActivityBEndpointSink, s.makers.temporalSubmissionOptions.callSequentialActivityBSequentialActivityB); err != nil {
-        return err
-    }
-    if endpoints.submitActivityJobActivityJob, err = datasink.TemporalEndpointConsumerWithResultAndHandlerAndOptions(s.streams.submitActivityJob, s.functions.activityActivityJobEndpointSink, s.makers.temporalSubmissionOptions.submitActivityJobActivityJob); err != nil {
-        return err
-    }
-    if endpoints.submitFanOutWorkflowJobFanOutWorkflowJob, err = datasink.TemporalEndpointConsumerWithHandlerAndOptions(s.streams.submitFanOutWorkflowJob, s.functions.workflowFanoutWorkflowJobEndpointSink, s.makers.temporalSubmissionOptions.submitFanOutWorkflowJobFanOutWorkflowJob); err != nil {
-        return err
-    }
-    if endpoints.submitWorkflowJobWorkflowJob, err = datasink.TemporalEndpointConsumerWithResultAndHandlerAndOptions(s.streams.submitWorkflowJob, s.functions.workflowWorkflowJobEndpointSink, s.makers.temporalSubmissionOptions.submitWorkflowJobWorkflowJob); err != nil {
-        return err
-    }
+	if endpoints.callFanOutActivityAFanOutActivityA, err = datasink.TemporalEndpointConsumerWithResultAndHandlerAndOptions(s.streams.callFanOutActivityA, s.functions.activityFanoutActivityAEndpointSink, s.makers.temporalSubmissionOptions.callFanOutActivityAFanOutActivityA); err != nil {
+		return err
+	}
+	if endpoints.callFanOutActivityBFanOutActivityB, err = datasink.TemporalEndpointConsumerWithResultAndHandlerAndOptions(s.streams.callFanOutActivityB, s.functions.activityFanoutActivityBEndpointSink, s.makers.temporalSubmissionOptions.callFanOutActivityBFanOutActivityB); err != nil {
+		return err
+	}
+	if endpoints.callFanOutActivityCFanOutActivityC, err = datasink.TemporalEndpointConsumerWithResultAndHandlerAndOptions(s.streams.callFanOutActivityC, s.functions.activityFanoutActivityCEndpointSink, s.makers.temporalSubmissionOptions.callFanOutActivityCFanOutActivityC); err != nil {
+		return err
+	}
+	if endpoints.callSequentialActivityASequentialActivityA, err = datasink.TemporalEndpointConsumerWithResultAndHandlerAndOptions(s.streams.callSequentialActivityA, s.functions.activitySequentialActivityAEndpointSink, s.makers.temporalSubmissionOptions.callSequentialActivityASequentialActivityA); err != nil {
+		return err
+	}
+	if endpoints.callSequentialActivityBSequentialActivityB, err = datasink.TemporalEndpointConsumerWithResultAndHandlerAndOptions(s.streams.callSequentialActivityB, s.functions.activitySequentialActivityBEndpointSink, s.makers.temporalSubmissionOptions.callSequentialActivityBSequentialActivityB); err != nil {
+		return err
+	}
+	if endpoints.submitActivityJobActivityJob, err = datasink.TemporalEndpointConsumerWithResultAndHandlerAndOptions(s.streams.submitActivityJob, s.functions.activityActivityJobEndpointSink, s.makers.temporalSubmissionOptions.submitActivityJobActivityJob); err != nil {
+		return err
+	}
+	if endpoints.submitFanOutWorkflowJobFanOutWorkflowJob, err = datasink.TemporalEndpointConsumerWithHandlerAndOptions(s.streams.submitFanOutWorkflowJob, s.functions.workflowFanoutWorkflowJobEndpointSink, s.makers.temporalSubmissionOptions.submitFanOutWorkflowJobFanOutWorkflowJob); err != nil {
+		return err
+	}
+	if endpoints.submitWorkflowJobWorkflowJob, err = datasink.TemporalEndpointConsumerWithResultAndHandlerAndOptions(s.streams.submitWorkflowJob, s.functions.workflowWorkflowJobEndpointSink, s.makers.temporalSubmissionOptions.submitWorkflowJobWorkflowJob); err != nil {
+		return err
+	}
 
-    return err
+	return err
 }

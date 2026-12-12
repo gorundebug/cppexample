@@ -23,8 +23,8 @@ func (ep *SequentialActivityAEndpointSink) GetMessageID(ctx context.Context, _ r
 	return ""
 }
 
-func (ep *SequentialActivityAEndpointSink) BeginRequest(ctx context.Context, _ runtime.Stream) (context.Context, SequentialActivityAEndpointSinkHandlerState) {
-	return ctx, SequentialActivityAEndpointSinkHandlerState{}
+func (ep *SequentialActivityAEndpointSink) BeginRequest(ctx context.Context, _ runtime.Stream) (context.Context, SequentialActivityAEndpointSinkHandlerState, error) {
+	return ctx, SequentialActivityAEndpointSinkHandlerState{}, nil
 }
 
 func (ep *SequentialActivityAEndpointSink) EndRequest(_ context.Context, _ runtime.Stream, _ error, _ SequentialActivityAEndpointSinkHandlerState) {

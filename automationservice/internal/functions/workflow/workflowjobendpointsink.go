@@ -23,8 +23,8 @@ func (ep *WorkflowJobEndpointSink) GetMessageID(ctx context.Context, _ runtime.S
 	return ""
 }
 
-func (ep *WorkflowJobEndpointSink) BeginRequest(ctx context.Context, _ runtime.Stream) (context.Context, WorkflowJobEndpointSinkHandlerState) {
-	return ctx, WorkflowJobEndpointSinkHandlerState{}
+func (ep *WorkflowJobEndpointSink) BeginRequest(ctx context.Context, _ runtime.Stream) (context.Context, WorkflowJobEndpointSinkHandlerState, error) {
+	return ctx, WorkflowJobEndpointSinkHandlerState{}, nil
 }
 
 func (ep *WorkflowJobEndpointSink) EndRequest(_ context.Context, _ runtime.Stream, _ error, _ WorkflowJobEndpointSinkHandlerState) {
