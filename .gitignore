@@ -15,6 +15,10 @@ compile_commands.json
 report.*.json
 Heap.*.heapsnapshot
 
+# Dependency proxy state (including mirror credentials), never source input.
+/git-mirror/
+/nexus/
+
 # Go
 *.test
 *.out
