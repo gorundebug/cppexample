@@ -26,7 +26,7 @@ namespace example::analytics_service::functions {
 // when the generated stream graph binds it to an operator.
 struct ContinueCycleAnalytics final {
   bool operator()(servicelib::MessageContext context,
-                                       servicelib::StreamBase& stream,
+                                       servicelib::IStream& stream,
                                        const example::analytics_service::types::AnalyticsEvent& value) const {
     (void)context;
     (void)stream;

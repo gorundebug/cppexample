@@ -25,7 +25,7 @@ namespace example::analytics_service::functions {
 // when the generated stream graph binds it to an operator.
 struct RouteAnalyticsResult final {
   std::size_t operator()(servicelib::MessageContext context,
-                                            servicelib::StreamBase& stream,
+                                            servicelib::IStream& stream,
                                             const example::analytics_service::types::AnalyticsResult& value) const {
     (void)context;
     (void)stream;

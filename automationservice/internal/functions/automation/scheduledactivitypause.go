@@ -2,6 +2,7 @@ package automation
 
 import (
 	"context"
+	"sync/atomic"
 	"time"
 
 	"github.com/gorundebug/servicelib/runtime"
@@ -13,27 +14,33 @@ import (
 var _ transformation.DelayFunction[string] = (*ScheduledActivityPause)(nil)
 
 // ScheduledActivityPause
-type ScheduledActivityPause struct{}
+type ScheduledActivityPause struct {
+	durationMillis atomic.Int64
+}
 
-func (f *ScheduledActivityPause) Duration(_ context.Context, stream runtime.Stream, value string) time.Duration {
+func (f *ScheduledActivityPause) Duration(_ context.Context, _ runtime.Stream, value string) time.Duration {
 	//TODO: Need to be implemented
 	// Apply the ordinary local Delay inside an Activity started by Temporal Schedule.
 
-	// Runtime invariant: Delay streams always have *runtimecfg.DelayStreamConfig.
-	// Therefore the type assertion cannot fail.
-	cfg := stream.GetConfig().(*runtimecfg.DelayStreamConfig)
-	return time.Duration(cfg.Duration) * time.Millisecond
+	return time.Duration(f.durationMillis.Load()) * time.Millisecond
 }
 
 func (f *ScheduledActivityPause) DelayError(_ context.Context, _ runtime.Stream, _ string, _ error, _ runtime.Collect[string]) {
 	//TODO: Need to be implemented — decide whether to re-emit the value or drop it
 }
 
-// MakeScheduledActivityPause is instantiated once at application startup via its maker function.
-// Fields of this struct are not protected by any synchronization — do not use
-// shared mutable state here without external synchronization.
+// MakeScheduledActivityPause creates a separate instance for each node at application startup.
+// Duration updates are synchronized with concurrent requests.
 type ScheduledActivityPauseDependencies struct{}
 
 func MakeScheduledActivityPause(ctx context.Context, cfg *runtimecfg.DelayStreamConfig, env environment.ServiceEnvironment, _ *ScheduledActivityPauseDependencies) (*ScheduledActivityPause, error) {
-	return &ScheduledActivityPause{}, nil
+	f := &ScheduledActivityPause{}
+	f.durationMillis.Store(int64(cfg.Duration))
+	streamID := cfg.ID
+	env.RegisterConfigListener(func(snapshot *runtimecfg.RuntimeConfig) {
+		if updated, ok := snapshot.GetStreamConfigByID(streamID).(*runtimecfg.DelayStreamConfig); ok {
+			f.durationMillis.Store(int64(updated.Duration))
+		}
+	})
+	return f, nil
 }

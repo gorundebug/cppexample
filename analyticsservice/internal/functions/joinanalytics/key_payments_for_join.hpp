@@ -28,7 +28,7 @@ namespace example::analytics_service::functions {
 struct KeyPaymentsForJoin final {
   template <typename Output>
   void operator()(servicelib::MessageContext context,
-                  servicelib::StreamBase& stream,
+                  servicelib::IStream& stream,
                   const example::analytics_service::types::AnalyticsEvent& value,
                   Output&& out) const {
     (void)stream;

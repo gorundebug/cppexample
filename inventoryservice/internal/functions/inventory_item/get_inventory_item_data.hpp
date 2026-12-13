@@ -13,6 +13,7 @@
 #include <userver/utils/async.hpp>
 
 #include <servicelib/runtime/context.hpp>
+#include <servicelib/runtime/base.hpp>
 #include <servicelib/runtime/config/stream_types.hpp>
 #include <servicelib/runtime/environment/environment.hpp>
 
@@ -37,7 +38,7 @@ struct GetInventoryItemData final {
 
   template <typename Output, typename ErrorOutput>
   void operator()(servicelib::MessageContext context,
-                  servicelib::StreamBase& stream,
+                  servicelib::IStream& stream,
                   const example::model::types::OrderItem& value,
                   Output&& out,
                   ErrorOutput&& errors) const {

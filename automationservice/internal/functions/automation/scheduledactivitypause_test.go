@@ -15,7 +15,7 @@ func TestScheduledActivityPause_Duration(t *testing.T) {
 	f := &ScheduledActivityPause{}
 	var value string
 	// TODO: populate value with meaningful test data.
-	// Note: if your implementation accesses stream.GetConfig(), pass a mock runtime.Stream instead of nil.
+	// Initialize configuration through Make; deliver reloads through a test environment listener.
 	result := f.Duration(context.Background(), nil, value)
 	assert.GreaterOrEqual(t, result, time.Duration(0))
 }

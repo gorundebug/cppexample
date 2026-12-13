@@ -2,7 +2,7 @@
 
 #include <algorithm>
 #include <memory>
-#include <optional>
+#include <atomic>
 #include <chrono>
 #include <cstddef>
 #include <stdexcept>
@@ -26,17 +26,18 @@ namespace example::order_service::functions {
 // User-owned callable. Its operator is checked by servicelib::StreamFunction
 // when the generated stream graph binds it to an operator.
 struct SoftDeadline final {
-  SoftDeadline() = default;
+  SoftDeadline() : SoftDeadline(std::chrono::steady_clock::duration::zero()) {}
 
   explicit SoftDeadline(std::chrono::steady_clock::duration margin)
-      : margin_(margin) {}
+      : margin_(std::make_shared<std::atomic<std::chrono::steady_clock::duration::rep>>(margin.count())) {}
 
   std::chrono::steady_clock::duration operator()(
       servicelib::MessageContext context,
-      servicelib::StreamBase& stream,
+      servicelib::IStream& stream,
       const example::order_service::types::Order& value) const {
     (void)value;
-    const auto margin = margin_.has_value() ? *margin_ : configuredMargin(stream);
+    (void)stream;
+    const auto margin = std::chrono::steady_clock::duration{margin_->load(std::memory_order_relaxed)};
     if (!context.deadline()) {
       return margin;
     }
@@ -45,28 +46,17 @@ struct SoftDeadline final {
     return std::max(remaining, std::chrono::steady_clock::duration::zero());
   }
 
- private:
-  static std::chrono::steady_clock::duration configuredMargin(
-      const servicelib::StreamBase& stream) {
-    const auto* environment = stream.getEnv();
-    if (!environment) {
-      throw std::logic_error("SoftDeadline requires a stream environment");
-    }
-    const auto runtime = environment->getRuntimeConfigSnapshot();
-    if (!runtime) {
-      throw std::logic_error("SoftDeadline requires runtime configuration");
-    }
-    const auto config = runtime->GetStreamConfigByID(
-        static_cast<int>(stream.getConfigId()));
-    const auto* delay = config
-        ? config->As<servicelib::config::DelayStreamConfig>() : nullptr;
-    if (!delay) {
-      throw std::logic_error("SoftDeadline requires a Delay stream configuration");
-    }
-    return std::chrono::milliseconds{delay->duration};
+  void observe(servicelib::IServiceEnvironment& environment, int id) {
+    environment.registerConfigListener([state = margin_, id](auto snapshot) {
+      const auto cfg = snapshot->GetStreamConfigByID(id);
+      if (const auto* delay = cfg ? cfg->template As<servicelib::config::DelayStreamConfig>() : nullptr) {
+        state->store(std::chrono::duration_cast<std::chrono::steady_clock::duration>(
+            std::chrono::milliseconds{delay->duration}).count(), std::memory_order_relaxed);
+      }
+    });
   }
-
-  std::optional<std::chrono::steady_clock::duration> margin_;
+ private:
+  std::shared_ptr<std::atomic<std::chrono::steady_clock::duration::rep>> margin_;
 };
 
 struct SoftDeadlineDependencies {};
@@ -77,9 +67,11 @@ inline userver::engine::TaskWithResult<std::unique_ptr<SoftDeadline>> MakeSoftDe
   (void)config;
   (void)dependencies;
   return userver::utils::Async(
-      "maker-MakeSoftDeadline", [context = std::move(context), &environment]() mutable {
+      "maker-MakeSoftDeadline", [context = std::move(context), config, &environment]() mutable {
   (void)context; (void)environment;
-  return std::make_unique<SoftDeadline>();
+  auto result = std::make_unique<SoftDeadline>(std::chrono::milliseconds{config.duration});
+  result->observe(environment, config.id);
+  return result;
       });
 }
 

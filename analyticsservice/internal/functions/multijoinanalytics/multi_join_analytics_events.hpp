@@ -28,7 +28,7 @@ namespace example::analytics_service::functions {
 struct MultiJoinAnalyticsEvents final {
   template <typename Values, typename Output>
   bool operator()(servicelib::MessageContext context,
-                  servicelib::StreamBase& stream,
+                  servicelib::IStream& stream,
                   std::string& key,
                   Values& values,
                   Output&& out) const {
