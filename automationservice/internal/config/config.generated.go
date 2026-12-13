@@ -3546,8 +3546,9 @@ func MakeConfig() *Config {
                 From: callSequentialActivityAStreamID,
                 To: callSequentialActivityBStreamID,
                 CallSemantics: &cfg.CallSemanticsGroup{
-                    FunctionCall: &cfg.FunctionCallSemanticsConfig{
-                        
+                    PriorityTaskPool: &cfg.PriorityTaskPoolCallSemanticsConfig{
+                        PoolName: "Default Pool",
+                        Priority: 2,
                     },
                     },
                 },
@@ -3555,8 +3556,8 @@ func MakeConfig() *Config {
                 From: callSequentialActivityBStreamID,
                 To: processWorkflowJobStreamID,
                 CallSemantics: &cfg.CallSemanticsGroup{
-                    FunctionCall: &cfg.FunctionCallSemanticsConfig{
-                        
+                    TaskPool: &cfg.TaskPoolCallSemanticsConfig{
+                        PoolName: "Default Pool",
                     },
                     },
                 },
@@ -3600,8 +3601,8 @@ func MakeConfig() *Config {
                 From: consumeFanOutWorkflowJobStreamID,
                 To: callFanOutActivityAStreamID,
                 CallSemantics: &cfg.CallSemanticsGroup{
-                    FunctionCall: &cfg.FunctionCallSemanticsConfig{
-                        
+                    TaskPool: &cfg.TaskPoolCallSemanticsConfig{
+                        PoolName: "Default Pool",
                     },
                     },
                 },
@@ -3636,8 +3637,9 @@ func MakeConfig() *Config {
                 From: splitActivityAResultStreamID,
                 To: callFanOutActivityBStreamID,
                 CallSemantics: &cfg.CallSemanticsGroup{
-                    FunctionCall: &cfg.FunctionCallSemanticsConfig{
-                        
+                    PriorityTaskPool: &cfg.PriorityTaskPoolCallSemanticsConfig{
+                        PoolName: "Default Pool",
+                        Priority: 2,
                     },
                     },
                 },
@@ -3645,8 +3647,9 @@ func MakeConfig() *Config {
                 From: splitActivityAResultStreamID,
                 To: callFanOutActivityCStreamID,
                 CallSemantics: &cfg.CallSemanticsGroup{
-                    FunctionCall: &cfg.FunctionCallSemanticsConfig{
-                        
+                    PriorityTaskPool: &cfg.PriorityTaskPoolCallSemanticsConfig{
+                        PoolName: "Default Pool",
+                        Priority: 7,
                     },
                     },
                 },
@@ -3654,8 +3657,8 @@ func MakeConfig() *Config {
                 From: workflowPauseStreamID,
                 To: callSequentialActivityAStreamID,
                 CallSemantics: &cfg.CallSemanticsGroup{
-                    FunctionCall: &cfg.FunctionCallSemanticsConfig{
-                        
+                    TaskPool: &cfg.TaskPoolCallSemanticsConfig{
+                        PoolName: "Default Pool",
                     },
                     },
                 },
