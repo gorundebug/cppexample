@@ -42,6 +42,7 @@ void ServiceGenerated::start(servicelib::Context context) {
   lifecycle_context_ = context;
   try {
 
+    this->initializeServiceIdentity();
     serviceInit(context);
     initMakers();
     customMakersInit(context);
