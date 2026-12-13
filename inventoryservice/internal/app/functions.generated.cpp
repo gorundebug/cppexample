@@ -49,7 +49,7 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
         "service-function-maker-get_inventory_item_data",
         [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.get_inventory_item_data(maker_context, cfg.streams.getInventoryItemData, environment);
+            auto maker_task = makers_.get_inventory_item_data(maker_context, cfg.streams.getInventoryItemData, environment.configListenerEnvironment("stream", cfg.streams.getInventoryItemData.id, cfg.streams.getInventoryItemData.name));
             functions_.get_inventory_item_data = maker_task.Get();
             if (!functions_.get_inventory_item_data) throw std::logic_error("function maker GetInventoryItemData returned null");
           } catch (...) {
@@ -63,7 +63,7 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
         "service-function-maker-map_inventory_item_error",
         [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.map_inventory_item_error(maker_context, cfg.streams.mapInventoryItemError, environment);
+            auto maker_task = makers_.map_inventory_item_error(maker_context, cfg.streams.mapInventoryItemError, environment.configListenerEnvironment("stream", cfg.streams.mapInventoryItemError.id, cfg.streams.mapInventoryItemError.name));
             functions_.map_inventory_item_error = maker_task.Get();
             if (!functions_.map_inventory_item_error) throw std::logic_error("function maker GetInventoryItemError returned null");
           } catch (...) {
@@ -77,7 +77,7 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
         "service-function-maker-process_inventory_item",
         [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.process_inventory_item(maker_context, cfg.endpoints.processOrderItem, environment);
+            auto maker_task = makers_.process_inventory_item(maker_context, cfg.endpoints.processOrderItem, environment.configListenerEnvironment("endpoint", cfg.endpoints.processOrderItem.id, cfg.endpoints.processOrderItem.name));
             functions_.process_inventory_item = maker_task.Get();
             if (!functions_.process_inventory_item) throw std::logic_error("function maker ProcessOrderItemSource returned null");
           } catch (...) {

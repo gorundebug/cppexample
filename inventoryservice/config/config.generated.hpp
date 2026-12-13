@@ -72,6 +72,8 @@ class Config final : public servicelib::config::IConfig {
   } types;
 
   CustomConfig custom;
+  servicelib::config::PropertiesReader properties;
+  servicelib::config::PropertiesReader Properties() const override { return properties; }
 
   std::vector<const servicelib::config::ServiceConfig*> GetServices()
       const override {
@@ -303,13 +305,12 @@ inline void ApplyCustomProperties(
     const userver::formats::yaml::Value& value, T& config) {
   if (!value.IsObject()) return;
   const auto parsed = value.As<T>();
-  for (const auto& [name, property] : parsed.properties) {
-    config.properties.insert_or_assign(name, property);
-  }
+  config.properties.Merge(parsed.properties);
 }
 
 inline void ApplyConfig(const userver::formats::yaml::Value& value,
                         Config& config) {
+servicelib::config::detail::ParseRemainingProperties(value, {"services", "streams", "dataConnectors", "endpoints", "pools", "links", "modules", "types"}, config.properties);
   {
     const auto object = value["pools"]["inventoryPriorityWorkers"];
     if (const auto field = object["executorsCount"]; !field.IsMissing()) {

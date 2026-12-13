@@ -47,12 +47,18 @@ struct SoftDeadline final {
   }
 
   void observe(servicelib::IServiceEnvironment& environment, int id) {
-    environment.registerConfigListener([state = margin_, id](auto snapshot) {
+    auto parse = [id](auto snapshot) {
       const auto cfg = snapshot->GetStreamConfigByID(id);
-      if (const auto* delay = cfg ? cfg->template As<servicelib::config::DelayStreamConfig>() : nullptr) {
-        state->store(std::chrono::duration_cast<std::chrono::steady_clock::duration>(
-            std::chrono::milliseconds{delay->duration}).count(), std::memory_order_relaxed);
-      }
+      const auto* delay = cfg ? cfg->template As<servicelib::config::DelayStreamConfig>() : nullptr;
+      if (!delay) throw std::invalid_argument("delay stream missing or changed type");
+      return std::chrono::duration_cast<std::chrono::steady_clock::duration>(std::chrono::milliseconds{delay->duration}).count();
+    };
+    environment.registerConfigListener({
+      [parse](auto snapshot) -> std::optional<std::string> {
+        try { (void)parse(snapshot); return std::nullopt; }
+        catch (const std::exception& error) { return error.what(); }
+      },
+      [state = margin_, parse](auto snapshot) { state->store(parse(snapshot), std::memory_order_relaxed); }
     });
   }
  private:

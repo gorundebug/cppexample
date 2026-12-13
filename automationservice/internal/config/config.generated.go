@@ -82,119 +82,133 @@ const (
 
 type Config struct{
     Services struct {
-        AutomationService cfg.ServiceConfig `yaml:"automationService" mapstructure:"automationService"`
-    } `yaml:"services" mapstructure:"services"`
+        AutomationService cfg.ServiceConfig `yaml:"automationService" mapstructure:"automationService" json:"automationService"`
+    } `yaml:"services" mapstructure:"services" json:"services"`
 
     Streams struct {
     
-        ActivityPause cfg.DelayStreamConfig `yaml:"activityPause" mapstructure:"activityPause"`
-        CallFanOutActivityA cfg.SinkStreamConfig `yaml:"callFanOutActivityA" mapstructure:"callFanOutActivityA"`
-        CallFanOutActivityB cfg.SinkStreamConfig `yaml:"callFanOutActivityB" mapstructure:"callFanOutActivityB"`
-        CallFanOutActivityC cfg.SinkStreamConfig `yaml:"callFanOutActivityC" mapstructure:"callFanOutActivityC"`
-        CallSequentialActivityA cfg.SinkStreamConfig `yaml:"callSequentialActivityA" mapstructure:"callSequentialActivityA"`
-        CallSequentialActivityB cfg.SinkStreamConfig `yaml:"callSequentialActivityB" mapstructure:"callSequentialActivityB"`
-        ConsumeActivityJob cfg.InputStreamConfig `yaml:"consumeActivityJob" mapstructure:"consumeActivityJob"`
-        ConsumeFanOutActivityA cfg.InputStreamConfig `yaml:"consumeFanOutActivityA" mapstructure:"consumeFanOutActivityA"`
-        ConsumeFanOutActivityB cfg.InputStreamConfig `yaml:"consumeFanOutActivityB" mapstructure:"consumeFanOutActivityB"`
-        ConsumeFanOutActivityC cfg.InputStreamConfig `yaml:"consumeFanOutActivityC" mapstructure:"consumeFanOutActivityC"`
-        ConsumeFanOutWorkflowJob cfg.InputStreamConfig `yaml:"consumeFanOutWorkflowJob" mapstructure:"consumeFanOutWorkflowJob"`
-        ConsumeSequentialActivityA cfg.InputStreamConfig `yaml:"consumeSequentialActivityA" mapstructure:"consumeSequentialActivityA"`
-        ConsumeSequentialActivityB cfg.InputStreamConfig `yaml:"consumeSequentialActivityB" mapstructure:"consumeSequentialActivityB"`
-        ConsumeWorkflowJob cfg.InputStreamConfig `yaml:"consumeWorkflowJob" mapstructure:"consumeWorkflowJob"`
-        LocalSchedule cfg.InputStreamConfig `yaml:"localSchedule" mapstructure:"localSchedule"`
-        ObserveActivityResult cfg.MapStreamConfig `yaml:"observeActivityResult" mapstructure:"observeActivityResult"`
-        ObserveFanOutActivityB cfg.MapStreamConfig `yaml:"observeFanOutActivityB" mapstructure:"observeFanOutActivityB"`
-        ObserveFanOutActivityC cfg.MapStreamConfig `yaml:"observeFanOutActivityC" mapstructure:"observeFanOutActivityC"`
-        ObserveWorkflowResult cfg.MapStreamConfig `yaml:"observeWorkflowResult" mapstructure:"observeWorkflowResult"`
-        ProcessActivityJob cfg.MapStreamConfig `yaml:"processActivityJob" mapstructure:"processActivityJob"`
-        ProcessFanOutActivityA cfg.MapStreamConfig `yaml:"processFanOutActivityA" mapstructure:"processFanOutActivityA"`
-        ProcessFanOutActivityB cfg.MapStreamConfig `yaml:"processFanOutActivityB" mapstructure:"processFanOutActivityB"`
-        ProcessFanOutActivityC cfg.MapStreamConfig `yaml:"processFanOutActivityC" mapstructure:"processFanOutActivityC"`
-        ProcessScheduledActivity cfg.MapStreamConfig `yaml:"processScheduledActivity" mapstructure:"processScheduledActivity"`
-        ProcessScheduledWorkflow cfg.MapStreamConfig `yaml:"processScheduledWorkflow" mapstructure:"processScheduledWorkflow"`
-        ProcessSequentialActivityA cfg.MapStreamConfig `yaml:"processSequentialActivityA" mapstructure:"processSequentialActivityA"`
-        ProcessSequentialActivityB cfg.MapStreamConfig `yaml:"processSequentialActivityB" mapstructure:"processSequentialActivityB"`
-        ProcessWorkflowJob cfg.MapStreamConfig `yaml:"processWorkflowJob" mapstructure:"processWorkflowJob"`
-        ScheduledActivityPause cfg.DelayStreamConfig `yaml:"scheduledActivityPause" mapstructure:"scheduledActivityPause"`
-        ScheduledWorkflowPause cfg.DelayStreamConfig `yaml:"scheduledWorkflowPause" mapstructure:"scheduledWorkflowPause"`
-        SplitActivityAResult cfg.SplitStreamConfig `yaml:"splitActivityAResult" mapstructure:"splitActivityAResult"`
-        SplitOnDemandJobs cfg.SplitStreamConfig `yaml:"splitOnDemandJobs" mapstructure:"splitOnDemandJobs"`
-        SubmitActivityJob cfg.SinkStreamConfig `yaml:"submitActivityJob" mapstructure:"submitActivityJob"`
-        SubmitFanOutWorkflowJob cfg.SinkStreamConfig `yaml:"submitFanOutWorkflowJob" mapstructure:"submitFanOutWorkflowJob"`
-        SubmitWorkflowJob cfg.SinkStreamConfig `yaml:"submitWorkflowJob" mapstructure:"submitWorkflowJob"`
-        TemporalActivitySchedule cfg.InputStreamConfig `yaml:"temporalActivitySchedule" mapstructure:"temporalActivitySchedule"`
-        TemporalWorkflowSchedule cfg.InputStreamConfig `yaml:"temporalWorkflowSchedule" mapstructure:"temporalWorkflowSchedule"`
-        WorkflowPause cfg.DelayStreamConfig `yaml:"workflowPause" mapstructure:"workflowPause"`
-    } `yaml:"streams" mapstructure:"streams"`
+        ActivityPause cfg.DelayStreamConfig `yaml:"activityPause" mapstructure:"activityPause" json:"activityPause"`
+        CallFanOutActivityA cfg.SinkStreamConfig `yaml:"callFanOutActivityA" mapstructure:"callFanOutActivityA" json:"callFanOutActivityA"`
+        CallFanOutActivityB cfg.SinkStreamConfig `yaml:"callFanOutActivityB" mapstructure:"callFanOutActivityB" json:"callFanOutActivityB"`
+        CallFanOutActivityC cfg.SinkStreamConfig `yaml:"callFanOutActivityC" mapstructure:"callFanOutActivityC" json:"callFanOutActivityC"`
+        CallSequentialActivityA cfg.SinkStreamConfig `yaml:"callSequentialActivityA" mapstructure:"callSequentialActivityA" json:"callSequentialActivityA"`
+        CallSequentialActivityB cfg.SinkStreamConfig `yaml:"callSequentialActivityB" mapstructure:"callSequentialActivityB" json:"callSequentialActivityB"`
+        ConsumeActivityJob cfg.InputStreamConfig `yaml:"consumeActivityJob" mapstructure:"consumeActivityJob" json:"consumeActivityJob"`
+        ConsumeFanOutActivityA cfg.InputStreamConfig `yaml:"consumeFanOutActivityA" mapstructure:"consumeFanOutActivityA" json:"consumeFanOutActivityA"`
+        ConsumeFanOutActivityB cfg.InputStreamConfig `yaml:"consumeFanOutActivityB" mapstructure:"consumeFanOutActivityB" json:"consumeFanOutActivityB"`
+        ConsumeFanOutActivityC cfg.InputStreamConfig `yaml:"consumeFanOutActivityC" mapstructure:"consumeFanOutActivityC" json:"consumeFanOutActivityC"`
+        ConsumeFanOutWorkflowJob cfg.InputStreamConfig `yaml:"consumeFanOutWorkflowJob" mapstructure:"consumeFanOutWorkflowJob" json:"consumeFanOutWorkflowJob"`
+        ConsumeSequentialActivityA cfg.InputStreamConfig `yaml:"consumeSequentialActivityA" mapstructure:"consumeSequentialActivityA" json:"consumeSequentialActivityA"`
+        ConsumeSequentialActivityB cfg.InputStreamConfig `yaml:"consumeSequentialActivityB" mapstructure:"consumeSequentialActivityB" json:"consumeSequentialActivityB"`
+        ConsumeWorkflowJob cfg.InputStreamConfig `yaml:"consumeWorkflowJob" mapstructure:"consumeWorkflowJob" json:"consumeWorkflowJob"`
+        LocalSchedule cfg.InputStreamConfig `yaml:"localSchedule" mapstructure:"localSchedule" json:"localSchedule"`
+        ObserveActivityResult cfg.MapStreamConfig `yaml:"observeActivityResult" mapstructure:"observeActivityResult" json:"observeActivityResult"`
+        ObserveFanOutActivityB cfg.MapStreamConfig `yaml:"observeFanOutActivityB" mapstructure:"observeFanOutActivityB" json:"observeFanOutActivityB"`
+        ObserveFanOutActivityC cfg.MapStreamConfig `yaml:"observeFanOutActivityC" mapstructure:"observeFanOutActivityC" json:"observeFanOutActivityC"`
+        ObserveWorkflowResult cfg.MapStreamConfig `yaml:"observeWorkflowResult" mapstructure:"observeWorkflowResult" json:"observeWorkflowResult"`
+        ProcessActivityJob cfg.MapStreamConfig `yaml:"processActivityJob" mapstructure:"processActivityJob" json:"processActivityJob"`
+        ProcessFanOutActivityA cfg.MapStreamConfig `yaml:"processFanOutActivityA" mapstructure:"processFanOutActivityA" json:"processFanOutActivityA"`
+        ProcessFanOutActivityB cfg.MapStreamConfig `yaml:"processFanOutActivityB" mapstructure:"processFanOutActivityB" json:"processFanOutActivityB"`
+        ProcessFanOutActivityC cfg.MapStreamConfig `yaml:"processFanOutActivityC" mapstructure:"processFanOutActivityC" json:"processFanOutActivityC"`
+        ProcessScheduledActivity cfg.MapStreamConfig `yaml:"processScheduledActivity" mapstructure:"processScheduledActivity" json:"processScheduledActivity"`
+        ProcessScheduledWorkflow cfg.MapStreamConfig `yaml:"processScheduledWorkflow" mapstructure:"processScheduledWorkflow" json:"processScheduledWorkflow"`
+        ProcessSequentialActivityA cfg.MapStreamConfig `yaml:"processSequentialActivityA" mapstructure:"processSequentialActivityA" json:"processSequentialActivityA"`
+        ProcessSequentialActivityB cfg.MapStreamConfig `yaml:"processSequentialActivityB" mapstructure:"processSequentialActivityB" json:"processSequentialActivityB"`
+        ProcessWorkflowJob cfg.MapStreamConfig `yaml:"processWorkflowJob" mapstructure:"processWorkflowJob" json:"processWorkflowJob"`
+        ScheduledActivityPause cfg.DelayStreamConfig `yaml:"scheduledActivityPause" mapstructure:"scheduledActivityPause" json:"scheduledActivityPause"`
+        ScheduledWorkflowPause cfg.DelayStreamConfig `yaml:"scheduledWorkflowPause" mapstructure:"scheduledWorkflowPause" json:"scheduledWorkflowPause"`
+        SplitActivityAResult cfg.SplitStreamConfig `yaml:"splitActivityAResult" mapstructure:"splitActivityAResult" json:"splitActivityAResult"`
+        SplitOnDemandJobs cfg.SplitStreamConfig `yaml:"splitOnDemandJobs" mapstructure:"splitOnDemandJobs" json:"splitOnDemandJobs"`
+        SubmitActivityJob cfg.SinkStreamConfig `yaml:"submitActivityJob" mapstructure:"submitActivityJob" json:"submitActivityJob"`
+        SubmitFanOutWorkflowJob cfg.SinkStreamConfig `yaml:"submitFanOutWorkflowJob" mapstructure:"submitFanOutWorkflowJob" json:"submitFanOutWorkflowJob"`
+        SubmitWorkflowJob cfg.SinkStreamConfig `yaml:"submitWorkflowJob" mapstructure:"submitWorkflowJob" json:"submitWorkflowJob"`
+        TemporalActivitySchedule cfg.InputStreamConfig `yaml:"temporalActivitySchedule" mapstructure:"temporalActivitySchedule" json:"temporalActivitySchedule"`
+        TemporalWorkflowSchedule cfg.InputStreamConfig `yaml:"temporalWorkflowSchedule" mapstructure:"temporalWorkflowSchedule" json:"temporalWorkflowSchedule"`
+        WorkflowPause cfg.DelayStreamConfig `yaml:"workflowPause" mapstructure:"workflowPause" json:"workflowPause"`
+    } `yaml:"streams" mapstructure:"streams" json:"streams"`
 
     DataConnectors struct {
     
-        LocalCron cfg.CronDataConnectorConfig `yaml:"localCron" mapstructure:"localCron"`
-        Temporal cfg.TemporalDataConnectorConfig `yaml:"temporal" mapstructure:"temporal"`
-    } `yaml:"dataConnectors" mapstructure:"dataConnectors"`
+        LocalCron cfg.CronDataConnectorConfig `yaml:"localCron" mapstructure:"localCron" json:"localCron"`
+        Temporal cfg.TemporalDataConnectorConfig `yaml:"temporal" mapstructure:"temporal" json:"temporal"`
+    } `yaml:"dataConnectors" mapstructure:"dataConnectors" json:"dataConnectors"`
 
     Endpoints struct {
         
-        ActivityJob cfg.TemporalEndpointConfig `yaml:"activityJob" mapstructure:"activityJob"`
+        ActivityJob cfg.TemporalEndpointConfig `yaml:"activityJob" mapstructure:"activityJob" json:"activityJob"`
         
-        FanOutActivityA cfg.TemporalEndpointConfig `yaml:"fanOutActivityA" mapstructure:"fanOutActivityA"`
+        FanOutActivityA cfg.TemporalEndpointConfig `yaml:"fanOutActivityA" mapstructure:"fanOutActivityA" json:"fanOutActivityA"`
         
-        FanOutActivityB cfg.TemporalEndpointConfig `yaml:"fanOutActivityB" mapstructure:"fanOutActivityB"`
+        FanOutActivityB cfg.TemporalEndpointConfig `yaml:"fanOutActivityB" mapstructure:"fanOutActivityB" json:"fanOutActivityB"`
         
-        FanOutActivityC cfg.TemporalEndpointConfig `yaml:"fanOutActivityC" mapstructure:"fanOutActivityC"`
+        FanOutActivityC cfg.TemporalEndpointConfig `yaml:"fanOutActivityC" mapstructure:"fanOutActivityC" json:"fanOutActivityC"`
         
-        FanOutWorkflowJob cfg.TemporalEndpointConfig `yaml:"fanOutWorkflowJob" mapstructure:"fanOutWorkflowJob"`
+        FanOutWorkflowJob cfg.TemporalEndpointConfig `yaml:"fanOutWorkflowJob" mapstructure:"fanOutWorkflowJob" json:"fanOutWorkflowJob"`
         
-        LocalSchedule cfg.CronEndpointConfig `yaml:"localSchedule" mapstructure:"localSchedule"`
+        LocalSchedule cfg.CronEndpointConfig `yaml:"localSchedule" mapstructure:"localSchedule" json:"localSchedule"`
         
-        SequentialActivityA cfg.TemporalEndpointConfig `yaml:"sequentialActivityA" mapstructure:"sequentialActivityA"`
+        SequentialActivityA cfg.TemporalEndpointConfig `yaml:"sequentialActivityA" mapstructure:"sequentialActivityA" json:"sequentialActivityA"`
         
-        SequentialActivityB cfg.TemporalEndpointConfig `yaml:"sequentialActivityB" mapstructure:"sequentialActivityB"`
+        SequentialActivityB cfg.TemporalEndpointConfig `yaml:"sequentialActivityB" mapstructure:"sequentialActivityB" json:"sequentialActivityB"`
         
-        TemporalActivitySchedule cfg.TemporalEndpointConfig `yaml:"temporalActivitySchedule" mapstructure:"temporalActivitySchedule"`
+        TemporalActivitySchedule cfg.TemporalEndpointConfig `yaml:"temporalActivitySchedule" mapstructure:"temporalActivitySchedule" json:"temporalActivitySchedule"`
         
-        TemporalWorkflowSchedule cfg.TemporalEndpointConfig `yaml:"temporalWorkflowSchedule" mapstructure:"temporalWorkflowSchedule"`
+        TemporalWorkflowSchedule cfg.TemporalEndpointConfig `yaml:"temporalWorkflowSchedule" mapstructure:"temporalWorkflowSchedule" json:"temporalWorkflowSchedule"`
         
-        WorkflowJob cfg.TemporalEndpointConfig `yaml:"workflowJob" mapstructure:"workflowJob"`
-    } `yaml:"endpoints" mapstructure:"endpoints"`
+        WorkflowJob cfg.TemporalEndpointConfig `yaml:"workflowJob" mapstructure:"workflowJob" json:"workflowJob"`
+    } `yaml:"endpoints" mapstructure:"endpoints" json:"endpoints"`
 
     Pools struct {
-        DefaultPool cfg.PoolConfig `yaml:"defaultPool" mapstructure:"defaultPool"`
-    } `yaml:"pools" mapstructure:"pools"`
+        DefaultPool cfg.PoolConfig `yaml:"defaultPool" mapstructure:"defaultPool" json:"defaultPool"`
+    } `yaml:"pools" mapstructure:"pools" json:"pools"`
 
     Links struct{
-        CallSequentialActivityAToCallSequentialActivityB cfg.LinkConfig `yaml:"callSequentialActivityAToCallSequentialActivityB" mapstructure:"callSequentialActivityAToCallSequentialActivityB"`
-        CallSequentialActivityBToProcessWorkflowJob cfg.LinkConfig `yaml:"callSequentialActivityBToProcessWorkflowJob" mapstructure:"callSequentialActivityBToProcessWorkflowJob"`
-        ConsumeActivityJobToActivityPause cfg.LinkConfig `yaml:"consumeActivityJobToActivityPause" mapstructure:"consumeActivityJobToActivityPause"`
-        ConsumeFanOutActivityAToProcessFanOutActivityA cfg.LinkConfig `yaml:"consumeFanOutActivityAToProcessFanOutActivityA" mapstructure:"consumeFanOutActivityAToProcessFanOutActivityA"`
-        ConsumeFanOutActivityBToProcessFanOutActivityB cfg.LinkConfig `yaml:"consumeFanOutActivityBToProcessFanOutActivityB" mapstructure:"consumeFanOutActivityBToProcessFanOutActivityB"`
-        ConsumeFanOutActivityCToProcessFanOutActivityC cfg.LinkConfig `yaml:"consumeFanOutActivityCToProcessFanOutActivityC" mapstructure:"consumeFanOutActivityCToProcessFanOutActivityC"`
-        ConsumeFanOutWorkflowJobToCallFanOutActivityA cfg.LinkConfig `yaml:"consumeFanOutWorkflowJobToCallFanOutActivityA" mapstructure:"consumeFanOutWorkflowJobToCallFanOutActivityA"`
-        ConsumeSequentialActivityAToProcessSequentialActivityA cfg.LinkConfig `yaml:"consumeSequentialActivityAToProcessSequentialActivityA" mapstructure:"consumeSequentialActivityAToProcessSequentialActivityA"`
-        ConsumeSequentialActivityBToProcessSequentialActivityB cfg.LinkConfig `yaml:"consumeSequentialActivityBToProcessSequentialActivityB" mapstructure:"consumeSequentialActivityBToProcessSequentialActivityB"`
-        ConsumeWorkflowJobToWorkflowPause cfg.LinkConfig `yaml:"consumeWorkflowJobToWorkflowPause" mapstructure:"consumeWorkflowJobToWorkflowPause"`
-        SplitActivityAResultToCallFanOutActivityB cfg.LinkConfig `yaml:"splitActivityAResultToCallFanOutActivityB" mapstructure:"splitActivityAResultToCallFanOutActivityB"`
-        SplitActivityAResultToCallFanOutActivityC cfg.LinkConfig `yaml:"splitActivityAResultToCallFanOutActivityC" mapstructure:"splitActivityAResultToCallFanOutActivityC"`
-        WorkflowPauseToCallSequentialActivityA cfg.LinkConfig `yaml:"workflowPauseToCallSequentialActivityA" mapstructure:"workflowPauseToCallSequentialActivityA"`
-    } `yaml:"links" mapstructure:"links"`
+        CallSequentialActivityAToCallSequentialActivityB cfg.LinkConfig `yaml:"callSequentialActivityAToCallSequentialActivityB" mapstructure:"callSequentialActivityAToCallSequentialActivityB" json:"callSequentialActivityAToCallSequentialActivityB"`
+        CallSequentialActivityBToProcessWorkflowJob cfg.LinkConfig `yaml:"callSequentialActivityBToProcessWorkflowJob" mapstructure:"callSequentialActivityBToProcessWorkflowJob" json:"callSequentialActivityBToProcessWorkflowJob"`
+        ConsumeActivityJobToActivityPause cfg.LinkConfig `yaml:"consumeActivityJobToActivityPause" mapstructure:"consumeActivityJobToActivityPause" json:"consumeActivityJobToActivityPause"`
+        ConsumeFanOutActivityAToProcessFanOutActivityA cfg.LinkConfig `yaml:"consumeFanOutActivityAToProcessFanOutActivityA" mapstructure:"consumeFanOutActivityAToProcessFanOutActivityA" json:"consumeFanOutActivityAToProcessFanOutActivityA"`
+        ConsumeFanOutActivityBToProcessFanOutActivityB cfg.LinkConfig `yaml:"consumeFanOutActivityBToProcessFanOutActivityB" mapstructure:"consumeFanOutActivityBToProcessFanOutActivityB" json:"consumeFanOutActivityBToProcessFanOutActivityB"`
+        ConsumeFanOutActivityCToProcessFanOutActivityC cfg.LinkConfig `yaml:"consumeFanOutActivityCToProcessFanOutActivityC" mapstructure:"consumeFanOutActivityCToProcessFanOutActivityC" json:"consumeFanOutActivityCToProcessFanOutActivityC"`
+        ConsumeFanOutWorkflowJobToCallFanOutActivityA cfg.LinkConfig `yaml:"consumeFanOutWorkflowJobToCallFanOutActivityA" mapstructure:"consumeFanOutWorkflowJobToCallFanOutActivityA" json:"consumeFanOutWorkflowJobToCallFanOutActivityA"`
+        ConsumeSequentialActivityAToProcessSequentialActivityA cfg.LinkConfig `yaml:"consumeSequentialActivityAToProcessSequentialActivityA" mapstructure:"consumeSequentialActivityAToProcessSequentialActivityA" json:"consumeSequentialActivityAToProcessSequentialActivityA"`
+        ConsumeSequentialActivityBToProcessSequentialActivityB cfg.LinkConfig `yaml:"consumeSequentialActivityBToProcessSequentialActivityB" mapstructure:"consumeSequentialActivityBToProcessSequentialActivityB" json:"consumeSequentialActivityBToProcessSequentialActivityB"`
+        ConsumeWorkflowJobToWorkflowPause cfg.LinkConfig `yaml:"consumeWorkflowJobToWorkflowPause" mapstructure:"consumeWorkflowJobToWorkflowPause" json:"consumeWorkflowJobToWorkflowPause"`
+        SplitActivityAResultToCallFanOutActivityB cfg.LinkConfig `yaml:"splitActivityAResultToCallFanOutActivityB" mapstructure:"splitActivityAResultToCallFanOutActivityB" json:"splitActivityAResultToCallFanOutActivityB"`
+        SplitActivityAResultToCallFanOutActivityC cfg.LinkConfig `yaml:"splitActivityAResultToCallFanOutActivityC" mapstructure:"splitActivityAResultToCallFanOutActivityC" json:"splitActivityAResultToCallFanOutActivityC"`
+        WorkflowPauseToCallSequentialActivityA cfg.LinkConfig `yaml:"workflowPauseToCallSequentialActivityA" mapstructure:"workflowPauseToCallSequentialActivityA" json:"workflowPauseToCallSequentialActivityA"`
+    } `yaml:"links" mapstructure:"links" json:"links"`
 
     Modules struct {
-        InventoryServiceApi cfg.ModuleConfig `yaml:"inventoryServiceApi" mapstructure:"inventoryServiceApi"`
-        Model cfg.ModuleConfig `yaml:"model" mapstructure:"model"`
-        OrderServiceApi cfg.ModuleConfig `yaml:"orderServiceApi" mapstructure:"orderServiceApi"`
-    } `yaml:"modules" mapstructure:"modules"`
+        InventoryServiceApi cfg.ModuleConfig `yaml:"inventoryServiceApi" mapstructure:"inventoryServiceApi" json:"inventoryServiceApi"`
+        Model cfg.ModuleConfig `yaml:"model" mapstructure:"model" json:"model"`
+        OrderServiceApi cfg.ModuleConfig `yaml:"orderServiceApi" mapstructure:"orderServiceApi" json:"orderServiceApi"`
+    } `yaml:"modules" mapstructure:"modules" json:"modules"`
 
     Types struct {
     
-        AutomationJob cfg.TypeConfig `yaml:"automationJob" mapstructure:"automationJob"`
-    } `yaml:"types" mapstructure:"types"`
+        AutomationJob cfg.TypeConfig `yaml:"automationJob" mapstructure:"automationJob" json:"automationJob"`
+    } `yaml:"types" mapstructure:"types" json:"types"`
 
-    Custom     CustomConfig             `yaml:",inline" mapstructure:",squash"`
-    Properties map[string]interface{}   `yaml:",inline" mapstructure:",remain"`
+    Custom     CustomConfig             `yaml:",inline" mapstructure:",squash" json:"custom"`
+    cfg.PropertyHolder `yaml:"-" mapstructure:"-" json:"-"`
 }
 
-func (c *Config) GetProperty(name string) interface{} {
-    return c.Properties[name]
+func (c *Config) UnmarshalJSON(data []byte) error {
+    type fields Config
+    return cfg.DecodeConfigurationJSON(data, (*fields)(c))
+}
+func (c Config) MarshalJSON() ([]byte, error) {
+    type fields Config
+    return cfg.EncodeConfigurationJSON(fields(c), c.Properties())
+}
+
+func (c *Config) UnmarshalYAML(unmarshal func(any) error) error {
+    type fields Config
+    return cfg.DecodeConfigurationYAML(unmarshal, (*fields)(c))
+}
+func (c Config) MarshalYAML() (any, error) {
+    type fields Config
+    return cfg.EncodeConfigurationYAML(fields(c), c.Properties())
 }
 
 func (c *Config) GetServices() []*cfg.ServiceConfig {
@@ -2675,7 +2689,7 @@ func (c *Config) applyWorkflowPauseDuration() error {
 func MakeConfig() *Config {
     return &Config{
         Services: struct {
-            AutomationService cfg.ServiceConfig `yaml:"automationService" mapstructure:"automationService"`
+            AutomationService cfg.ServiceConfig `yaml:"automationService" mapstructure:"automationService" json:"automationService"`
         }{
             AutomationService: cfg.ServiceConfig{
                 ID: automationServiceServiceID,
@@ -2701,44 +2715,44 @@ func MakeConfig() *Config {
         },
         Streams: struct {
         
-            ActivityPause cfg.DelayStreamConfig `yaml:"activityPause" mapstructure:"activityPause"`
-            CallFanOutActivityA cfg.SinkStreamConfig `yaml:"callFanOutActivityA" mapstructure:"callFanOutActivityA"`
-            CallFanOutActivityB cfg.SinkStreamConfig `yaml:"callFanOutActivityB" mapstructure:"callFanOutActivityB"`
-            CallFanOutActivityC cfg.SinkStreamConfig `yaml:"callFanOutActivityC" mapstructure:"callFanOutActivityC"`
-            CallSequentialActivityA cfg.SinkStreamConfig `yaml:"callSequentialActivityA" mapstructure:"callSequentialActivityA"`
-            CallSequentialActivityB cfg.SinkStreamConfig `yaml:"callSequentialActivityB" mapstructure:"callSequentialActivityB"`
-            ConsumeActivityJob cfg.InputStreamConfig `yaml:"consumeActivityJob" mapstructure:"consumeActivityJob"`
-            ConsumeFanOutActivityA cfg.InputStreamConfig `yaml:"consumeFanOutActivityA" mapstructure:"consumeFanOutActivityA"`
-            ConsumeFanOutActivityB cfg.InputStreamConfig `yaml:"consumeFanOutActivityB" mapstructure:"consumeFanOutActivityB"`
-            ConsumeFanOutActivityC cfg.InputStreamConfig `yaml:"consumeFanOutActivityC" mapstructure:"consumeFanOutActivityC"`
-            ConsumeFanOutWorkflowJob cfg.InputStreamConfig `yaml:"consumeFanOutWorkflowJob" mapstructure:"consumeFanOutWorkflowJob"`
-            ConsumeSequentialActivityA cfg.InputStreamConfig `yaml:"consumeSequentialActivityA" mapstructure:"consumeSequentialActivityA"`
-            ConsumeSequentialActivityB cfg.InputStreamConfig `yaml:"consumeSequentialActivityB" mapstructure:"consumeSequentialActivityB"`
-            ConsumeWorkflowJob cfg.InputStreamConfig `yaml:"consumeWorkflowJob" mapstructure:"consumeWorkflowJob"`
-            LocalSchedule cfg.InputStreamConfig `yaml:"localSchedule" mapstructure:"localSchedule"`
-            ObserveActivityResult cfg.MapStreamConfig `yaml:"observeActivityResult" mapstructure:"observeActivityResult"`
-            ObserveFanOutActivityB cfg.MapStreamConfig `yaml:"observeFanOutActivityB" mapstructure:"observeFanOutActivityB"`
-            ObserveFanOutActivityC cfg.MapStreamConfig `yaml:"observeFanOutActivityC" mapstructure:"observeFanOutActivityC"`
-            ObserveWorkflowResult cfg.MapStreamConfig `yaml:"observeWorkflowResult" mapstructure:"observeWorkflowResult"`
-            ProcessActivityJob cfg.MapStreamConfig `yaml:"processActivityJob" mapstructure:"processActivityJob"`
-            ProcessFanOutActivityA cfg.MapStreamConfig `yaml:"processFanOutActivityA" mapstructure:"processFanOutActivityA"`
-            ProcessFanOutActivityB cfg.MapStreamConfig `yaml:"processFanOutActivityB" mapstructure:"processFanOutActivityB"`
-            ProcessFanOutActivityC cfg.MapStreamConfig `yaml:"processFanOutActivityC" mapstructure:"processFanOutActivityC"`
-            ProcessScheduledActivity cfg.MapStreamConfig `yaml:"processScheduledActivity" mapstructure:"processScheduledActivity"`
-            ProcessScheduledWorkflow cfg.MapStreamConfig `yaml:"processScheduledWorkflow" mapstructure:"processScheduledWorkflow"`
-            ProcessSequentialActivityA cfg.MapStreamConfig `yaml:"processSequentialActivityA" mapstructure:"processSequentialActivityA"`
-            ProcessSequentialActivityB cfg.MapStreamConfig `yaml:"processSequentialActivityB" mapstructure:"processSequentialActivityB"`
-            ProcessWorkflowJob cfg.MapStreamConfig `yaml:"processWorkflowJob" mapstructure:"processWorkflowJob"`
-            ScheduledActivityPause cfg.DelayStreamConfig `yaml:"scheduledActivityPause" mapstructure:"scheduledActivityPause"`
-            ScheduledWorkflowPause cfg.DelayStreamConfig `yaml:"scheduledWorkflowPause" mapstructure:"scheduledWorkflowPause"`
-            SplitActivityAResult cfg.SplitStreamConfig `yaml:"splitActivityAResult" mapstructure:"splitActivityAResult"`
-            SplitOnDemandJobs cfg.SplitStreamConfig `yaml:"splitOnDemandJobs" mapstructure:"splitOnDemandJobs"`
-            SubmitActivityJob cfg.SinkStreamConfig `yaml:"submitActivityJob" mapstructure:"submitActivityJob"`
-            SubmitFanOutWorkflowJob cfg.SinkStreamConfig `yaml:"submitFanOutWorkflowJob" mapstructure:"submitFanOutWorkflowJob"`
-            SubmitWorkflowJob cfg.SinkStreamConfig `yaml:"submitWorkflowJob" mapstructure:"submitWorkflowJob"`
-            TemporalActivitySchedule cfg.InputStreamConfig `yaml:"temporalActivitySchedule" mapstructure:"temporalActivitySchedule"`
-            TemporalWorkflowSchedule cfg.InputStreamConfig `yaml:"temporalWorkflowSchedule" mapstructure:"temporalWorkflowSchedule"`
-            WorkflowPause cfg.DelayStreamConfig `yaml:"workflowPause" mapstructure:"workflowPause"`
+            ActivityPause cfg.DelayStreamConfig `yaml:"activityPause" mapstructure:"activityPause" json:"activityPause"`
+            CallFanOutActivityA cfg.SinkStreamConfig `yaml:"callFanOutActivityA" mapstructure:"callFanOutActivityA" json:"callFanOutActivityA"`
+            CallFanOutActivityB cfg.SinkStreamConfig `yaml:"callFanOutActivityB" mapstructure:"callFanOutActivityB" json:"callFanOutActivityB"`
+            CallFanOutActivityC cfg.SinkStreamConfig `yaml:"callFanOutActivityC" mapstructure:"callFanOutActivityC" json:"callFanOutActivityC"`
+            CallSequentialActivityA cfg.SinkStreamConfig `yaml:"callSequentialActivityA" mapstructure:"callSequentialActivityA" json:"callSequentialActivityA"`
+            CallSequentialActivityB cfg.SinkStreamConfig `yaml:"callSequentialActivityB" mapstructure:"callSequentialActivityB" json:"callSequentialActivityB"`
+            ConsumeActivityJob cfg.InputStreamConfig `yaml:"consumeActivityJob" mapstructure:"consumeActivityJob" json:"consumeActivityJob"`
+            ConsumeFanOutActivityA cfg.InputStreamConfig `yaml:"consumeFanOutActivityA" mapstructure:"consumeFanOutActivityA" json:"consumeFanOutActivityA"`
+            ConsumeFanOutActivityB cfg.InputStreamConfig `yaml:"consumeFanOutActivityB" mapstructure:"consumeFanOutActivityB" json:"consumeFanOutActivityB"`
+            ConsumeFanOutActivityC cfg.InputStreamConfig `yaml:"consumeFanOutActivityC" mapstructure:"consumeFanOutActivityC" json:"consumeFanOutActivityC"`
+            ConsumeFanOutWorkflowJob cfg.InputStreamConfig `yaml:"consumeFanOutWorkflowJob" mapstructure:"consumeFanOutWorkflowJob" json:"consumeFanOutWorkflowJob"`
+            ConsumeSequentialActivityA cfg.InputStreamConfig `yaml:"consumeSequentialActivityA" mapstructure:"consumeSequentialActivityA" json:"consumeSequentialActivityA"`
+            ConsumeSequentialActivityB cfg.InputStreamConfig `yaml:"consumeSequentialActivityB" mapstructure:"consumeSequentialActivityB" json:"consumeSequentialActivityB"`
+            ConsumeWorkflowJob cfg.InputStreamConfig `yaml:"consumeWorkflowJob" mapstructure:"consumeWorkflowJob" json:"consumeWorkflowJob"`
+            LocalSchedule cfg.InputStreamConfig `yaml:"localSchedule" mapstructure:"localSchedule" json:"localSchedule"`
+            ObserveActivityResult cfg.MapStreamConfig `yaml:"observeActivityResult" mapstructure:"observeActivityResult" json:"observeActivityResult"`
+            ObserveFanOutActivityB cfg.MapStreamConfig `yaml:"observeFanOutActivityB" mapstructure:"observeFanOutActivityB" json:"observeFanOutActivityB"`
+            ObserveFanOutActivityC cfg.MapStreamConfig `yaml:"observeFanOutActivityC" mapstructure:"observeFanOutActivityC" json:"observeFanOutActivityC"`
+            ObserveWorkflowResult cfg.MapStreamConfig `yaml:"observeWorkflowResult" mapstructure:"observeWorkflowResult" json:"observeWorkflowResult"`
+            ProcessActivityJob cfg.MapStreamConfig `yaml:"processActivityJob" mapstructure:"processActivityJob" json:"processActivityJob"`
+            ProcessFanOutActivityA cfg.MapStreamConfig `yaml:"processFanOutActivityA" mapstructure:"processFanOutActivityA" json:"processFanOutActivityA"`
+            ProcessFanOutActivityB cfg.MapStreamConfig `yaml:"processFanOutActivityB" mapstructure:"processFanOutActivityB" json:"processFanOutActivityB"`
+            ProcessFanOutActivityC cfg.MapStreamConfig `yaml:"processFanOutActivityC" mapstructure:"processFanOutActivityC" json:"processFanOutActivityC"`
+            ProcessScheduledActivity cfg.MapStreamConfig `yaml:"processScheduledActivity" mapstructure:"processScheduledActivity" json:"processScheduledActivity"`
+            ProcessScheduledWorkflow cfg.MapStreamConfig `yaml:"processScheduledWorkflow" mapstructure:"processScheduledWorkflow" json:"processScheduledWorkflow"`
+            ProcessSequentialActivityA cfg.MapStreamConfig `yaml:"processSequentialActivityA" mapstructure:"processSequentialActivityA" json:"processSequentialActivityA"`
+            ProcessSequentialActivityB cfg.MapStreamConfig `yaml:"processSequentialActivityB" mapstructure:"processSequentialActivityB" json:"processSequentialActivityB"`
+            ProcessWorkflowJob cfg.MapStreamConfig `yaml:"processWorkflowJob" mapstructure:"processWorkflowJob" json:"processWorkflowJob"`
+            ScheduledActivityPause cfg.DelayStreamConfig `yaml:"scheduledActivityPause" mapstructure:"scheduledActivityPause" json:"scheduledActivityPause"`
+            ScheduledWorkflowPause cfg.DelayStreamConfig `yaml:"scheduledWorkflowPause" mapstructure:"scheduledWorkflowPause" json:"scheduledWorkflowPause"`
+            SplitActivityAResult cfg.SplitStreamConfig `yaml:"splitActivityAResult" mapstructure:"splitActivityAResult" json:"splitActivityAResult"`
+            SplitOnDemandJobs cfg.SplitStreamConfig `yaml:"splitOnDemandJobs" mapstructure:"splitOnDemandJobs" json:"splitOnDemandJobs"`
+            SubmitActivityJob cfg.SinkStreamConfig `yaml:"submitActivityJob" mapstructure:"submitActivityJob" json:"submitActivityJob"`
+            SubmitFanOutWorkflowJob cfg.SinkStreamConfig `yaml:"submitFanOutWorkflowJob" mapstructure:"submitFanOutWorkflowJob" json:"submitFanOutWorkflowJob"`
+            SubmitWorkflowJob cfg.SinkStreamConfig `yaml:"submitWorkflowJob" mapstructure:"submitWorkflowJob" json:"submitWorkflowJob"`
+            TemporalActivitySchedule cfg.InputStreamConfig `yaml:"temporalActivitySchedule" mapstructure:"temporalActivitySchedule" json:"temporalActivitySchedule"`
+            TemporalWorkflowSchedule cfg.InputStreamConfig `yaml:"temporalWorkflowSchedule" mapstructure:"temporalWorkflowSchedule" json:"temporalWorkflowSchedule"`
+            WorkflowPause cfg.DelayStreamConfig `yaml:"workflowPause" mapstructure:"workflowPause" json:"workflowPause"`
         }{
             ActivityPause: cfg.DelayStreamConfig{
                 ID: activityPauseStreamID,
@@ -3265,8 +3279,8 @@ func MakeConfig() *Config {
         },
         DataConnectors: struct {
         
-            LocalCron cfg.CronDataConnectorConfig `yaml:"localCron" mapstructure:"localCron"`
-            Temporal cfg.TemporalDataConnectorConfig `yaml:"temporal" mapstructure:"temporal"`
+            LocalCron cfg.CronDataConnectorConfig `yaml:"localCron" mapstructure:"localCron" json:"localCron"`
+            Temporal cfg.TemporalDataConnectorConfig `yaml:"temporal" mapstructure:"temporal" json:"temporal"`
         }{
             LocalCron: cfg.CronDataConnectorConfig{
                 ID: localCronConnectorID,
@@ -3287,17 +3301,17 @@ func MakeConfig() *Config {
 
         },
         Endpoints: struct {
-          ActivityJob cfg.TemporalEndpointConfig `yaml:"activityJob" mapstructure:"activityJob"`
-          FanOutActivityA cfg.TemporalEndpointConfig `yaml:"fanOutActivityA" mapstructure:"fanOutActivityA"`
-          FanOutActivityB cfg.TemporalEndpointConfig `yaml:"fanOutActivityB" mapstructure:"fanOutActivityB"`
-          FanOutActivityC cfg.TemporalEndpointConfig `yaml:"fanOutActivityC" mapstructure:"fanOutActivityC"`
-          FanOutWorkflowJob cfg.TemporalEndpointConfig `yaml:"fanOutWorkflowJob" mapstructure:"fanOutWorkflowJob"`
-          LocalSchedule cfg.CronEndpointConfig `yaml:"localSchedule" mapstructure:"localSchedule"`
-          SequentialActivityA cfg.TemporalEndpointConfig `yaml:"sequentialActivityA" mapstructure:"sequentialActivityA"`
-          SequentialActivityB cfg.TemporalEndpointConfig `yaml:"sequentialActivityB" mapstructure:"sequentialActivityB"`
-          TemporalActivitySchedule cfg.TemporalEndpointConfig `yaml:"temporalActivitySchedule" mapstructure:"temporalActivitySchedule"`
-          TemporalWorkflowSchedule cfg.TemporalEndpointConfig `yaml:"temporalWorkflowSchedule" mapstructure:"temporalWorkflowSchedule"`
-          WorkflowJob cfg.TemporalEndpointConfig `yaml:"workflowJob" mapstructure:"workflowJob"`
+          ActivityJob cfg.TemporalEndpointConfig `yaml:"activityJob" mapstructure:"activityJob" json:"activityJob"`
+          FanOutActivityA cfg.TemporalEndpointConfig `yaml:"fanOutActivityA" mapstructure:"fanOutActivityA" json:"fanOutActivityA"`
+          FanOutActivityB cfg.TemporalEndpointConfig `yaml:"fanOutActivityB" mapstructure:"fanOutActivityB" json:"fanOutActivityB"`
+          FanOutActivityC cfg.TemporalEndpointConfig `yaml:"fanOutActivityC" mapstructure:"fanOutActivityC" json:"fanOutActivityC"`
+          FanOutWorkflowJob cfg.TemporalEndpointConfig `yaml:"fanOutWorkflowJob" mapstructure:"fanOutWorkflowJob" json:"fanOutWorkflowJob"`
+          LocalSchedule cfg.CronEndpointConfig `yaml:"localSchedule" mapstructure:"localSchedule" json:"localSchedule"`
+          SequentialActivityA cfg.TemporalEndpointConfig `yaml:"sequentialActivityA" mapstructure:"sequentialActivityA" json:"sequentialActivityA"`
+          SequentialActivityB cfg.TemporalEndpointConfig `yaml:"sequentialActivityB" mapstructure:"sequentialActivityB" json:"sequentialActivityB"`
+          TemporalActivitySchedule cfg.TemporalEndpointConfig `yaml:"temporalActivitySchedule" mapstructure:"temporalActivitySchedule" json:"temporalActivitySchedule"`
+          TemporalWorkflowSchedule cfg.TemporalEndpointConfig `yaml:"temporalWorkflowSchedule" mapstructure:"temporalWorkflowSchedule" json:"temporalWorkflowSchedule"`
+          WorkflowJob cfg.TemporalEndpointConfig `yaml:"workflowJob" mapstructure:"workflowJob" json:"workflowJob"`
         }{
             ActivityJob: cfg.TemporalEndpointConfig{
                 ID: activityJobEndpointID,
@@ -3506,7 +3520,7 @@ func MakeConfig() *Config {
 
         },
         Pools: struct {
-            DefaultPool cfg.PoolConfig `yaml:"defaultPool" mapstructure:"defaultPool"`
+            DefaultPool cfg.PoolConfig `yaml:"defaultPool" mapstructure:"defaultPool" json:"defaultPool"`
         }{
             DefaultPool: cfg.PoolConfig{
                 Name: "Default Pool",
@@ -3514,19 +3528,19 @@ func MakeConfig() *Config {
                 },
         },
         Links: struct {
-            CallSequentialActivityAToCallSequentialActivityB cfg.LinkConfig `yaml:"callSequentialActivityAToCallSequentialActivityB" mapstructure:"callSequentialActivityAToCallSequentialActivityB"`
-            CallSequentialActivityBToProcessWorkflowJob cfg.LinkConfig `yaml:"callSequentialActivityBToProcessWorkflowJob" mapstructure:"callSequentialActivityBToProcessWorkflowJob"`
-            ConsumeActivityJobToActivityPause cfg.LinkConfig `yaml:"consumeActivityJobToActivityPause" mapstructure:"consumeActivityJobToActivityPause"`
-            ConsumeFanOutActivityAToProcessFanOutActivityA cfg.LinkConfig `yaml:"consumeFanOutActivityAToProcessFanOutActivityA" mapstructure:"consumeFanOutActivityAToProcessFanOutActivityA"`
-            ConsumeFanOutActivityBToProcessFanOutActivityB cfg.LinkConfig `yaml:"consumeFanOutActivityBToProcessFanOutActivityB" mapstructure:"consumeFanOutActivityBToProcessFanOutActivityB"`
-            ConsumeFanOutActivityCToProcessFanOutActivityC cfg.LinkConfig `yaml:"consumeFanOutActivityCToProcessFanOutActivityC" mapstructure:"consumeFanOutActivityCToProcessFanOutActivityC"`
-            ConsumeFanOutWorkflowJobToCallFanOutActivityA cfg.LinkConfig `yaml:"consumeFanOutWorkflowJobToCallFanOutActivityA" mapstructure:"consumeFanOutWorkflowJobToCallFanOutActivityA"`
-            ConsumeSequentialActivityAToProcessSequentialActivityA cfg.LinkConfig `yaml:"consumeSequentialActivityAToProcessSequentialActivityA" mapstructure:"consumeSequentialActivityAToProcessSequentialActivityA"`
-            ConsumeSequentialActivityBToProcessSequentialActivityB cfg.LinkConfig `yaml:"consumeSequentialActivityBToProcessSequentialActivityB" mapstructure:"consumeSequentialActivityBToProcessSequentialActivityB"`
-            ConsumeWorkflowJobToWorkflowPause cfg.LinkConfig `yaml:"consumeWorkflowJobToWorkflowPause" mapstructure:"consumeWorkflowJobToWorkflowPause"`
-            SplitActivityAResultToCallFanOutActivityB cfg.LinkConfig `yaml:"splitActivityAResultToCallFanOutActivityB" mapstructure:"splitActivityAResultToCallFanOutActivityB"`
-            SplitActivityAResultToCallFanOutActivityC cfg.LinkConfig `yaml:"splitActivityAResultToCallFanOutActivityC" mapstructure:"splitActivityAResultToCallFanOutActivityC"`
-            WorkflowPauseToCallSequentialActivityA cfg.LinkConfig `yaml:"workflowPauseToCallSequentialActivityA" mapstructure:"workflowPauseToCallSequentialActivityA"`
+            CallSequentialActivityAToCallSequentialActivityB cfg.LinkConfig `yaml:"callSequentialActivityAToCallSequentialActivityB" mapstructure:"callSequentialActivityAToCallSequentialActivityB" json:"callSequentialActivityAToCallSequentialActivityB"`
+            CallSequentialActivityBToProcessWorkflowJob cfg.LinkConfig `yaml:"callSequentialActivityBToProcessWorkflowJob" mapstructure:"callSequentialActivityBToProcessWorkflowJob" json:"callSequentialActivityBToProcessWorkflowJob"`
+            ConsumeActivityJobToActivityPause cfg.LinkConfig `yaml:"consumeActivityJobToActivityPause" mapstructure:"consumeActivityJobToActivityPause" json:"consumeActivityJobToActivityPause"`
+            ConsumeFanOutActivityAToProcessFanOutActivityA cfg.LinkConfig `yaml:"consumeFanOutActivityAToProcessFanOutActivityA" mapstructure:"consumeFanOutActivityAToProcessFanOutActivityA" json:"consumeFanOutActivityAToProcessFanOutActivityA"`
+            ConsumeFanOutActivityBToProcessFanOutActivityB cfg.LinkConfig `yaml:"consumeFanOutActivityBToProcessFanOutActivityB" mapstructure:"consumeFanOutActivityBToProcessFanOutActivityB" json:"consumeFanOutActivityBToProcessFanOutActivityB"`
+            ConsumeFanOutActivityCToProcessFanOutActivityC cfg.LinkConfig `yaml:"consumeFanOutActivityCToProcessFanOutActivityC" mapstructure:"consumeFanOutActivityCToProcessFanOutActivityC" json:"consumeFanOutActivityCToProcessFanOutActivityC"`
+            ConsumeFanOutWorkflowJobToCallFanOutActivityA cfg.LinkConfig `yaml:"consumeFanOutWorkflowJobToCallFanOutActivityA" mapstructure:"consumeFanOutWorkflowJobToCallFanOutActivityA" json:"consumeFanOutWorkflowJobToCallFanOutActivityA"`
+            ConsumeSequentialActivityAToProcessSequentialActivityA cfg.LinkConfig `yaml:"consumeSequentialActivityAToProcessSequentialActivityA" mapstructure:"consumeSequentialActivityAToProcessSequentialActivityA" json:"consumeSequentialActivityAToProcessSequentialActivityA"`
+            ConsumeSequentialActivityBToProcessSequentialActivityB cfg.LinkConfig `yaml:"consumeSequentialActivityBToProcessSequentialActivityB" mapstructure:"consumeSequentialActivityBToProcessSequentialActivityB" json:"consumeSequentialActivityBToProcessSequentialActivityB"`
+            ConsumeWorkflowJobToWorkflowPause cfg.LinkConfig `yaml:"consumeWorkflowJobToWorkflowPause" mapstructure:"consumeWorkflowJobToWorkflowPause" json:"consumeWorkflowJobToWorkflowPause"`
+            SplitActivityAResultToCallFanOutActivityB cfg.LinkConfig `yaml:"splitActivityAResultToCallFanOutActivityB" mapstructure:"splitActivityAResultToCallFanOutActivityB" json:"splitActivityAResultToCallFanOutActivityB"`
+            SplitActivityAResultToCallFanOutActivityC cfg.LinkConfig `yaml:"splitActivityAResultToCallFanOutActivityC" mapstructure:"splitActivityAResultToCallFanOutActivityC" json:"splitActivityAResultToCallFanOutActivityC"`
+            WorkflowPauseToCallSequentialActivityA cfg.LinkConfig `yaml:"workflowPauseToCallSequentialActivityA" mapstructure:"workflowPauseToCallSequentialActivityA" json:"workflowPauseToCallSequentialActivityA"`
         }{
             CallSequentialActivityAToCallSequentialActivityB: cfg.LinkConfig{
                 From: callSequentialActivityAStreamID,
@@ -3647,9 +3661,9 @@ func MakeConfig() *Config {
                 },
         },
         Modules: struct {
-            InventoryServiceApi cfg.ModuleConfig `yaml:"inventoryServiceApi" mapstructure:"inventoryServiceApi"`
-            Model cfg.ModuleConfig `yaml:"model" mapstructure:"model"`
-            OrderServiceApi cfg.ModuleConfig `yaml:"orderServiceApi" mapstructure:"orderServiceApi"`
+            InventoryServiceApi cfg.ModuleConfig `yaml:"inventoryServiceApi" mapstructure:"inventoryServiceApi" json:"inventoryServiceApi"`
+            Model cfg.ModuleConfig `yaml:"model" mapstructure:"model" json:"model"`
+            OrderServiceApi cfg.ModuleConfig `yaml:"orderServiceApi" mapstructure:"orderServiceApi" json:"orderServiceApi"`
         }{
             InventoryServiceApi: cfg.ModuleConfig{
                 Name: "inventory_service_api",
@@ -3666,7 +3680,7 @@ func MakeConfig() *Config {
         },
         Types: struct {
         
-            AutomationJob cfg.TypeConfig `yaml:"automationJob" mapstructure:"automationJob"`
+            AutomationJob cfg.TypeConfig `yaml:"automationJob" mapstructure:"automationJob" json:"automationJob"`
         }{
             AutomationJob: cfg.TypeConfig{
                 Name: "AutomationJob",

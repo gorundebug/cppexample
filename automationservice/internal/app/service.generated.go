@@ -33,7 +33,7 @@ func (s *Service) Config() *config.Config { return s.ServiceApp.GetConfig().(*co
 func (s *Service) buildRuntime(ctx context.Context) error {
     cfg := s.Config()
     if err := s.makers.initMakers(ctx); err != nil { return fmt.Errorf("init makers failed: %w", err) }
-    if err := s.customMakersInit(ctx); err != nil { return fmt.Errorf("custom init makers failed: %w", err) }
+    if err := s.customMakersInit(ctx, s); err != nil { return fmt.Errorf("custom init makers failed: %w", err) }
     if err := initConnectors(ctx, cfg, s, &s.makers); err != nil { return err }
     if s.makers.httpMuxMaker != nil {
         mux, err := s.makers.httpMuxMaker(ctx, s)
@@ -58,7 +58,7 @@ func (s *Service) buildWorkflowGraph(workflowCtx temporalworkflow.Context, ctx c
     if err := s.makers.initMakers(ctx); err != nil {
         return fmt.Errorf("init Workflow makers failed: %w", err)
     }
-    if err := s.customMakersInit(ctx); err != nil {
+    if err := s.customMakersInit(ctx, env); err != nil {
         return fmt.Errorf("custom Workflow makers failed: %w", err)
     }
     if err := s.functions.initWorkflowFunctions(workflowCtx, ctx, cfg, env, &s.makers); err != nil {
