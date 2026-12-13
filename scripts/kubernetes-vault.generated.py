@@ -35,8 +35,27 @@ def vault(*args, data=None):
     token = state['root_token'].encode() + b'\n'
     return command(KUBE + ['sh', '-c', 'IFS= read -r VAULT_TOKEN; export VAULT_TOKEN; exec vault "$@"', 'vault'] + list(args), token + (data or b''))
 
+def wait_for_vault_status():
+    # Pod Running does not mean the Vault HTTP listener is accepting requests.
+    # Probe only status: never retry initialization or another mutating command.
+    deadline = time.monotonic() + 60
+    while True:
+        try:
+            result = subprocess.run(KUBE + ['vault', 'status', '-format=json'],
+                                    capture_output=True, timeout=10)
+            if result.returncode in (0, 2):
+                status = json.loads(result.stdout)
+                if isinstance(status, dict) and all(isinstance(status.get(key), bool)
+                                                   for key in ('initialized', 'sealed')):
+                    return status
+        except (subprocess.TimeoutExpired, ValueError):
+            pass
+        if time.monotonic() >= deadline:
+            raise RuntimeError('Vault status endpoint did not become available within 60 seconds; inspect pod state')
+        time.sleep(1)
+
 def bootstrap():
-    status = json.loads(command(KUBE + ['vault', 'status', '-format=json'], allowed=(0,2)))
+    status = wait_for_vault_status()
     if not status['initialized']:
         if STATE.exists():
             raise RuntimeError('Vault storage is empty but recovery state exists; inspect storage before initialization')
