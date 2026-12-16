@@ -1,0 +1,6 @@
+[
+  {"name": "analyticsservice", "directory": "analyticsservice", "language": "cppUserver", "environmentPrefix": "ANALYTICS_SERVICE", "httpPort": 9093, "grpcPort": 9203}
+  , {"name": "automationservice", "directory": "automationservice", "language": "golang", "environmentPrefix": "AUTOMATION_SERVICE", "httpPort": 9094, "grpcPort": 9204}
+  , {"name": "inventoryservice", "directory": "inventoryservice", "language": "cppUserver", "environmentPrefix": "INVENTORY_SERVICE", "httpPort": 9092, "grpcPort": 9202}
+  , {"name": "orderservice", "directory": "orderservice", "language": "cppUserver", "environmentPrefix": "ORDER_SERVICE", "httpPort": 9091, "grpcPort": 9201}
+]

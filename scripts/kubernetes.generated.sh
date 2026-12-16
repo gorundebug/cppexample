@@ -128,7 +128,9 @@ json_escape() {
 wait_for_cluster() {
   progress "waiting for k3s readiness"
   for _ in $(seq 1 120); do
-    if "${COMPOSE[@]}" exec -T kubernetes kubectl get --raw=/readyz >/dev/null 2>&1; then
+    # After Compose recreates the network, the API may answer before Flannel starts.
+    if "${COMPOSE[@]}" exec -T kubernetes sh -ec \
+      'test -s /run/flannel/subnet.env && kubectl get --raw=/readyz' >/dev/null 2>&1; then
       return 0
     fi
     sleep 1

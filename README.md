@@ -57,6 +57,47 @@ Generated `scripts/*.generated.sh` files are implementation details behind
 these Make targets. Use `make help` as the public command index and invoke a
 generated script directly only while diagnosing that script itself.
 
+## Offline Docker bundle
+
+`make docker-bundle-build` builds the service images and packages them into
+one image. Set `DOCKER_BUNDLE_TAG` to choose its tag. The service Dockerfiles
+generate bindings, resolve dependencies, and compile code inside Docker.
+The host runs Make, Python 3 for image assembly, and Docker with Compose.
+The standard dependency proxy configuration also applies to the bundle build.
+
+Use `docker-bundle/inputs.json` to select additional project files, paths
+from locally available images and build argument names. In `assets`,
+identify the image by the Compose service name or an explicit image
+reference. `copy` maps absolute paths in that image to paths under
+`project/` in the bundle build context. Set `pull` to true for external assets that may
+need to be pulled during the build. `files` adds individual project
+files at their original relative paths under that same directory.
+`buildArgs` passes named build variables. Keep credentials at runtime.
+
+An optional `docker-bundle/Dockerfile` extends the `servicegen-bundle`
+stage and can install a shell script at
+`/usr/local/lib/servicegen-bundle/project.sh`. That script can define
+`bundle_prepare`, `bundle_start_service` and `bundle_finish_startup`.
+Start long-lived foreground processes with `bundle_start`.
+Use `docker-bundle/project.mk` for project-specific Make configuration.
+For project-specific compilation, set `prepare` in `inputs.json` to a command
+that runs a Docker build and exports the artifacts. It receives the temporary
+build context, the target Linux platform, and the generated service inventory
+path. Export each executable and config under `services/<name>/`. The generator
+uses the ordinary runtime images of unstaged services for Go, Python,
+TypeScript, Rust, C++ Coro, and C++ userver. It retains each service's
+filesystem, launch command, and runtime user. Bundled services share a
+network namespace, so use distinct listener ports in the model. Additional
+infrastructure can be included through the project extension.
+Project-specific launchers can override `bundle_start_service`.
+`DOCKER_BUNDLE_BUILD_TARGETS` selects prerequisites; it defaults to
+`docker-build`.
+
+These project files can be edited directly and are preserved by regeneration.
+
+Publish ports and mount a persistent volume according to the project's bundle
+configuration. The generated entrypoint runs as an ordinary Docker container.
+
 ## Build modes
 
 Runtime, development and debugger modes are intentionally separate:

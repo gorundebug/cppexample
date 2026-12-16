@@ -109,7 +109,7 @@ RUN --mount=type=cache,id=servicegen-go-mod-v1-${TARGETARCH},target=/go/pkg/mod,
     else \
       GO_LINKER_FLAGS=""; \
     fi \
-    && CGO_ENABLED=0 GOOS=linux go build -mod=mod -ldflags="${GO_LINKER_FLAGS}" -o /app/service ./cmd/service/main.go
+    && CGO_ENABLED=0 GOOS=linux go build -mod=mod -ldflags="${GO_LINKER_FLAGS}" -o /app/service ./cmd/service
 
 # The race image is a real runtime build, not a unit-test-only probe. Go's race
 # detector requires CGO and therefore deliberately uses the pinned Debian
@@ -117,7 +117,7 @@ RUN --mount=type=cache,id=servicegen-go-mod-v1-${TARGETARCH},target=/go/pkg/mod,
 FROM builder AS race-compiler
 RUN --mount=type=cache,id=servicegen-go-mod-v1-${TARGETARCH},target=/go/pkg/mod,sharing=locked \
     --mount=type=cache,id=servicegen-go-race-build-v1-${TARGETARCH},target=/root/.cache/go-build,sharing=locked \
-    CGO_ENABLED=1 GOOS=linux go build -mod=mod -race -o /app/service ./cmd/service/main.go
+    CGO_ENABLED=1 GOOS=linux go build -mod=mod -race -o /app/service ./cmd/service
 
 # Replay target: compile the generated history checker with the same sources
 # and dependency cache as the service, without adding it to the runtime image.

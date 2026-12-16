@@ -75,7 +75,7 @@ golang-clean: ## Remove Go build artifacts
 	@$(MAKE) -C ./automationservice -f Makefile clean PROJECT_DIR="$(PROJECT_DIR)" BIN_DIR="$(BIN_DIR)"
 	@rm -rf "$(BIN_DIR)"
 
-golang-docker-build: golang-codegen ## Build Go service Docker images entirely in Docker
+golang-docker-build: ## Build Go service Docker images entirely in Docker
 	@$(MAKE) -C ./automationservice -f Makefile docker-build USE_LOCAL_MODULES="$(USE_LOCAL_MODULES)"
 
 golang-docker-dev-build: golang-codegen ## Build source-mounted Go development images

@@ -10,7 +10,7 @@ PROJECT_DIR := $(abspath .)
 BIN_DIR := $(PROJECT_DIR)/bin
 TOOLS_DIR := $(PROJECT_DIR)/tools
 GOPRIVATE := github.com
-MODULE_VERSION := v0.2.199
+MODULE_VERSION := v0.2.200
 PUBLISH_SKIP_CI ?= 0
 USE_LOCAL_MODULES ?= 1
 OS := $(shell uname -s)
@@ -48,7 +48,7 @@ ORDER_SERVICE_DEBUG_PORT ?= 2348
 export ORDER_SERVICE_DEBUG_PORT
 
 DEPENDENCY_DOCKER_TARGETS := $(LANG_DOCKER_BUILD_TARGETS) $(LANG_DOCKER_DEV_BUILD_TARGETS) \
-	$(LANG_DOCKER_VERIFY_TARGETS) $(DEBUG_TARGETS) docker-build docker-build-local docker-build-dev docker-up docker-start docker-up-dev \
+	$(LANG_DOCKER_VERIFY_TARGETS) $(DEBUG_TARGETS) docker-build docker-build-local docker-build-dev docker-up docker-start docker-up-dev docker-bundle-build \
 	grafana-dashboards kubernetes-up kubernetes-build kubernetes-services-up kubernetes-deploy \
 	cpp-build cpp-test cpp-release-build cpp-release-test cpp-asan-test cpp-tsan-test \
 	cpp-lint cpp-integration-test \
@@ -57,8 +57,8 @@ DEPENDENCY_HOST_TARGETS := $(LANG_HOST_PREP_TARGETS)
 include dependency-proxy.generated.mk
 
 ifneq ($(strip $(DEPENDENCY_PROXY_DIR)),)
-export GOSERVICELIB_SOURCE_CONTEXT ?= $(DEPENDENCY_GIT_MIRROR_DOCKER_BASE)/github.com/gorundebug/servicelib.git\#v0.2.199
-export SERVICELIB_SOURCE_CONTEXT ?= $(DEPENDENCY_GIT_MIRROR_DOCKER_BASE)/github.com/gorundebug/cppservicelib.git\#v0.2.199
+export GOSERVICELIB_SOURCE_CONTEXT ?= $(DEPENDENCY_GIT_MIRROR_DOCKER_BASE)/github.com/gorundebug/servicelib.git\#v0.2.200
+export SERVICELIB_SOURCE_CONTEXT ?= $(DEPENDENCY_GIT_MIRROR_DOCKER_BASE)/github.com/gorundebug/cppservicelib.git\#v0.2.200
 export USERVER_SOURCE_CONTEXT ?= $(DEPENDENCY_GIT_MIRROR_DOCKER_BASE)/github.com/userver-framework/userver.git\#19472cc41deda3fb1c7aa7d13d53235a0161a224
 endif
 
@@ -116,6 +116,17 @@ integration-test: $(LANG_INTEGRATION_TARGETS) ## Run all integration tests
 run: docker-up ## Run all services through Docker Compose
 
 docker-build: $(LANG_DOCKER_BUILD_TARGETS) ## [Docker] Build all copied-source runtime images
+
+.PHONY: docker-bundle-build
+
+DOCKER_BUNDLE_TAG ?= example-bundle:local
+DOCKER_BUNDLE_STAGE_DIR ?= .artifacts/docker-bundle
+DOCKER_BUNDLE_COMPOSE_FILES ?= $(DOCKER_COMPOSE_RUNTIME_FILES)
+DOCKER_BUNDLE_BUILD_TARGETS ?= docker-build
+-include docker-bundle/project.mk
+
+docker-bundle-build: $(DOCKER_BUNDLE_BUILD_TARGETS) ## Build one offline Docker image with the project services
+	@python3 docker-bundle/stage.generated.py "$(DOCKER_BUNDLE_STAGE_DIR)" "$(DOCKER_BUNDLE_TAG)" $(foreach file,$(DOCKER_BUNDLE_COMPOSE_FILES),"$(file)")
 
 docker-build-local: docker-build ## Build Docker images for local development
 
