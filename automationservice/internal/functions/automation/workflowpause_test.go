@@ -6,24 +6,23 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/assert"
+
+	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 )
 
 // Use the same Delay contract backed by the Temporal Workflow timer.
 
 func TestWorkflowPause_Duration(t *testing.T) {
-	t.Skip("not yet implemented") // TODO: remove when implementation is ready
-	f := &WorkflowPause{}
-	var value string
-	// TODO: populate value with meaningful test data.
-	// Initialize configuration through Make; deliver reloads through a test environment listener.
-	result := f.Duration(context.Background(), nil, value)
-	assert.GreaterOrEqual(t, result, time.Duration(0))
+	f, err := MakeWorkflowPause(t.Context(), &runtimecfg.DelayStreamConfig{
+		ID:       1,
+		Duration: 40,
+	}, &delayListenerEnvironment{}, nil)
+	assert.NoError(t, err)
+	result := f.Duration(t.Context(), nil, "job")
+	assert.Equal(t, 40*time.Millisecond, result)
 }
 
 func TestWorkflowPause_DelayError(t *testing.T) {
-	t.Skip("not yet implemented") // TODO: remove when implementation is ready
 	f := &WorkflowPause{}
-	var value string
-	// TODO: populate value with meaningful test data and verify whether the value is re-emitted or dropped.
-	f.DelayError(context.Background(), nil, value, context.DeadlineExceeded, nil)
+	f.DelayError(context.Background(), nil, "job", context.DeadlineExceeded, nil)
 }

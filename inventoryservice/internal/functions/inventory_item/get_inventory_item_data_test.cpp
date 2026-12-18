@@ -1,4 +1,8 @@
+#include <atomic>
+#include <barrier>
 #include <exception>
+#include <thread>
+#include <vector>
 #include <optional>
 #include <utility>
 
@@ -92,5 +96,34 @@ TEST(GetInventoryItemData, RejectedReservationDoesNotConsumeStock) {
   EXPECT_EQ(success.value->available_qty, 25);
   EXPECT_FALSE(failure.value.has_value());
 }
+TEST(GetInventoryItemData, ConcurrentReservationsNeverOverdrawStock) {
+  GetInventoryItemData function;
+  constexpr int worker_count = 16;
+  std::barrier ready(worker_count);
+  std::atomic<int> accepted{0};
+  std::atomic<int> rejected{0};
+  std::vector<std::jthread> workers;
+  for (int i = 0; i < worker_count; ++i) {
+    workers.emplace_back([&, i] {
+      test::Stream stream;
+      ResultCollector success;
+      ErrorCollector failure;
+      const example::model::types::OrderItem item{
+          "order-1", std::to_string(i), "SKU-001", 10, 5.0};
+      ready.arrive_and_wait();
+      function(servicelib::MessageContext{}, stream, item, success, failure);
+      if (success.value.has_value() && success.value->reserved) {
+        ++accepted;
+      } else if (failure.value.has_value()) {
+        EXPECT_EQ(failure.value->available_qty, 0);
+        ++rejected;
+      }
+    });
+  }
+  workers.clear();
+  EXPECT_EQ(accepted.load(), 10);
+  EXPECT_EQ(rejected.load(), worker_count - 10);
+}
+
 }  // namespace example::inventory_service::functions
 

@@ -14,9 +14,8 @@ var _ transformation.MapFunction[string, string] = (*ProcessFanoutActivityC)(nil
 // ProcessFanoutActivityC
 type ProcessFanoutActivityC struct{}
 
-func (f *ProcessFanoutActivityC) Map(_ context.Context, _ runtime.Stream, value string, out runtime.Collect[string]) {
-	//TODO: Need to be implemented
-	// Return Activity C's typed fan-out result.
+func (f *ProcessFanoutActivityC) Map(ctx context.Context, _ runtime.Stream, value string, out runtime.Collect[string]) {
+	out.Out(ctx, "fanout:c:"+value)
 }
 
 // MakeProcessFanoutActivityC is instantiated once at application startup via its maker function.

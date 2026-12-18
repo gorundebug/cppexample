@@ -3,6 +3,7 @@ package automation
 import (
 	"context"
 	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
+	"strings"
 
 	"github.com/gorundebug/servicelib/runtime"
 	"github.com/gorundebug/servicelib/runtime/environment"
@@ -14,9 +15,12 @@ var _ transformation.MapFunction[string, string] = (*ProcessWorkflowJob)(nil)
 // ProcessWorkflowJob
 type ProcessWorkflowJob struct{}
 
-func (f *ProcessWorkflowJob) Map(_ context.Context, _ runtime.Stream, value string, out runtime.Collect[string]) {
-	//TODO: Need to be implemented
-	// Continue the Workflow as new once, then return its final result.
+func (f *ProcessWorkflowJob) Map(ctx context.Context, _ runtime.Stream, value string, out runtime.Collect[string]) {
+	const continuedPrefix = "continued:"
+	if !strings.Contains(value, continuedPrefix) {
+		runtime.TemporalContinueAsNew(ctx, continuedPrefix+value)
+	}
+	out.Out(ctx, "workflow:processed:"+strings.Replace(value, continuedPrefix, "", 1))
 }
 
 // MakeProcessWorkflowJob is instantiated once at application startup via its maker function.

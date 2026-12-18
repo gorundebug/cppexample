@@ -2,6 +2,23 @@
 # This overlay is the only project-level Compose configuration that mounts
 # service source code. Use it through `make docker-up-dev`.
 services:
+  architecture-check:
+    profiles: [tools]
+    build:
+      context: ./scripts
+      dockerfile: architecture-check.generated.Dockerfile
+      args:
+        DEPENDENCY_DOCKER_REGISTRY: ${DEPENDENCY_DOCKER_REGISTRY:-docker.io}
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.org/simple}
+        PIP_TRUSTED_HOST: ${PIP_TRUSTED_HOST:-}
+      extra_hosts:
+        - host.docker.internal:host-gateway
+    network_mode: none
+    volumes:
+      - .:/project:ro
+    environment:
+      SA_ARCHITECTURE_BASE: ${SA_ARCHITECTURE_BASE:-}
+      CI_MERGE_REQUEST_DIFF_BASE_SHA: ${CI_MERGE_REQUEST_DIFF_BASE_SHA:-}
   analyticsservice:
     image: analyticsservice-cpp-build:local
     build: !reset null

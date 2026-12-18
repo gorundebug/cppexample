@@ -16,11 +16,11 @@
 
 namespace example::analytics_service::app {
 class ServiceGenerated;
-  using AnalyticsScheduleInput =
-      servicelib::InputStream<std::string, std::monostate, std::exception_ptr,
-                              ServiceGenerated>;
   using ConsumeOrderProcessedInput =
       servicelib::InputStream<example::model::types::OrderProcessed, example::model::types::OrderProcessed, std::exception_ptr,
+                              ServiceGenerated>;
+  using AnalyticsScheduleInput =
+      servicelib::InputStream<std::string, std::monostate, std::exception_ptr,
                               ServiceGenerated>;
   using AnalyticsOrdersInput =
       servicelib::InputStream<example::analytics_service::types::AnalyticsEvent, std::monostate, std::exception_ptr,
@@ -45,8 +45,8 @@ struct ServiceStreams final {
   void initStreams(const config::Config& cfg, ServiceGenerated& service);
   void build(const config::Config& cfg, ServiceGenerated& service, ServiceFunctions& functions, ServiceBindings& bindings);
   std::shared_ptr<servicelib::SubStream<example::analytics_service::types::AnalyticsEvent, example::analytics_service::types::AnalyticsResult, ServiceGenerated>> analyze_analytics_substream;
-  servicelib::InputStream<std::string, std::monostate, std::exception_ptr, ServiceGenerated>* analytics_schedule{};
   servicelib::InputStream<example::model::types::OrderProcessed, example::model::types::OrderProcessed, std::exception_ptr, ServiceGenerated>* consume_order_processed{};
+  servicelib::InputStream<std::string, std::monostate, std::exception_ptr, ServiceGenerated>* analytics_schedule{};
   servicelib::InputStream<example::analytics_service::types::AnalyticsEvent, std::monostate, std::exception_ptr, ServiceGenerated>* analytics_orders{};
   servicelib::InputStream<example::analytics_service::types::AnalyticsEvent, std::monostate, std::exception_ptr, ServiceGenerated>* analytics_payments{};
   servicelib::InputStream<example::analytics_service::types::AnalyticsEvent, std::monostate, std::exception_ptr, ServiceGenerated>* analytics_shipments{};
@@ -62,6 +62,8 @@ struct ServiceStreams final {
   servicelib::StreamBase* complete_cycle_analytics{nullptr};
   servicelib::StreamBase* continue_cycle_analytics{nullptr};
   servicelib::SinkEndpointStreamRef<example::analytics_service::types::AnalyticsEvent, std::monostate, std::exception_ptr> write_cycle_analytics;
+  servicelib::StreamBase* invoke_analytics_substream{nullptr};
+  servicelib::SinkEndpointStreamRef<example::analytics_service::types::AnalyticsResult, std::monostate, std::exception_ptr> write_substream_analytics;
   servicelib::StreamBase* key_orders_for_join{nullptr};
   servicelib::StreamBase* key_payments_for_join{nullptr};
   servicelib::StreamBase* join_order_payment_analytics{nullptr};
@@ -76,8 +78,6 @@ struct ServiceStreams final {
   servicelib::SinkEndpointStreamRef<example::analytics_service::types::AnalyticsResult, std::monostate, std::exception_ptr> write_high_value_analytics;
   servicelib::SinkEndpointStreamRef<example::analytics_service::types::AnalyticsResult, std::monostate, std::exception_ptr> write_standard_analytics;
   servicelib::StreamBase* build_substream_analytics_result{nullptr};
-  servicelib::StreamBase* invoke_analytics_substream{nullptr};
-  servicelib::SinkEndpointStreamRef<example::analytics_service::types::AnalyticsResult, std::monostate, std::exception_ptr> write_substream_analytics;
 };
 
 }  // namespace example::analytics_service::app

@@ -20,14 +20,10 @@ type ScheduledWorkflowPause struct {
 }
 
 func (f *ScheduledWorkflowPause) Duration(_ context.Context, _ runtime.Stream, value string) time.Duration {
-	//TODO: Need to be implemented
-	// Use the official Temporal Workflow timer for a scheduled Workflow.
-
 	return time.Duration(f.durationMillis.Load()) * time.Millisecond
 }
 
 func (f *ScheduledWorkflowPause) DelayError(_ context.Context, _ runtime.Stream, _ string, _ error, _ runtime.Collect[string]) {
-	//TODO: Need to be implemented — decide whether to re-emit the value or drop it
 }
 
 // MakeScheduledWorkflowPause creates a separate instance for each node at application startup.

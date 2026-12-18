@@ -1,2 +1,15 @@
 # servicegen template ownership v1alpha1
 create-only	automationservice/internal/config/config.go
+create-only	spec/progress.md
+generated	.github/workflows/architecture-check.generated.yml
+generated	.gitlab-ci.architecture.generated.yml
+generated	scripts/architecture-check.generated.Dockerfile
+generated	scripts/architecture-check.generated.sh
+generated	scripts/architecture-integrity.generated.json
+generated	scripts/architecture-requirements.generated.txt
+generated	scripts/architecture-rules.generated.json
+generated	scripts/architecture_check.generated.py
+generated	scripts/architecture_syntax_generated.py
+generated	spec/prompt.md
+generated	spec/rules.md
+generated	spec/tasks.generated.json

@@ -54,23 +54,24 @@ struct InvokeAnalyticsSubstream final {
   std::shared_ptr<servicelib::ISubStream<Event, Result>> substream_;
 };
 
-struct InvokeAnalyticsSubstreamDependencies {};
+struct InvokeAnalyticsSubstreamDependencies {
+  std::shared_ptr<servicelib::ISubStream<InvokeAnalyticsSubstream::Event, InvokeAnalyticsSubstream::Result>> analyzeAnalyticsSubstream;
+};
 
 inline userver::engine::TaskWithResult<std::unique_ptr<InvokeAnalyticsSubstream>> MakeInvokeAnalyticsSubstream(
     servicelib::Context context, const servicelib::config::MapStreamConfig& config, servicelib::IServiceEnvironment& environment,
     const InvokeAnalyticsSubstreamDependencies* dependencies) {
   (void)config;
-  (void)dependencies;
+  auto substream = dependencies ? dependencies->analyzeAnalyticsSubstream : nullptr;
   return userver::utils::Async(
-      "make-invoke_analytics_substream", [context = std::move(context), &environment]() mutable {
+      "make-invoke_analytics_substream", [context = std::move(context), &environment, substream = std::move(substream)]() mutable {
         (void)context;
         (void)environment;
 
-        throw std::logic_error(
-            "InvokeAnalyticsSubstream must be constructed by "
-            "Service::customMakersInit with the analyzeAnalyticsSubstream "
-            "handle");
-        return std::unique_ptr<InvokeAnalyticsSubstream>{};
+        if (!substream) {
+          throw std::invalid_argument("analytics SubStream is required");
+        }
+        return std::make_unique<InvokeAnalyticsSubstream>(std::move(substream));
       });
 }
 

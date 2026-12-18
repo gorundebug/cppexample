@@ -98,6 +98,9 @@ class ServiceGenerated;
   using WriteCycleAnalyticsCustomSinkEndpoint =
       servicelib::datasink::localsink::Endpoint<
           example::analytics_service::types::AnalyticsEvent, std::monostate, functions::CycleAnalyticsResultSink, std::exception_ptr>;
+  using WriteSubstreamAnalyticsCustomSinkEndpoint =
+      servicelib::datasink::localsink::Endpoint<
+          example::analytics_service::types::AnalyticsResult, std::monostate, functions::SubstreamAnalyticsResultSink, std::exception_ptr>;
   using WriteJoinedAnalyticsCustomSinkEndpoint =
       servicelib::datasink::localsink::Endpoint<
           example::analytics_service::types::AnalyticsResult, std::monostate, functions::JoinedAnalyticsSink, std::exception_ptr>;
@@ -107,9 +110,6 @@ class ServiceGenerated;
   using WriteStandardAnalyticsCustomSinkEndpoint =
       servicelib::datasink::localsink::Endpoint<
           example::analytics_service::types::AnalyticsResult, std::monostate, functions::StandardAnalyticsSink, std::exception_ptr>;
-  using WriteSubstreamAnalyticsCustomSinkEndpoint =
-      servicelib::datasink::localsink::Endpoint<
-          example::analytics_service::types::AnalyticsResult, std::monostate, functions::SubstreamAnalyticsResultSink, std::exception_ptr>;
 
 
 
@@ -131,10 +131,10 @@ struct ServiceEndpoints final {
     std::shared_ptr<SubstreamAnalyticsInputCustomSourceEndpoint> substream_analytics_input;
     std::shared_ptr<servicelib::datasource::cron::Endpoint> analytics_schedule;
     std::shared_ptr<WriteCycleAnalyticsCustomSinkEndpoint> write_cycle_analytics;
+    std::shared_ptr<WriteSubstreamAnalyticsCustomSinkEndpoint> write_substream_analytics;
     std::shared_ptr<WriteJoinedAnalyticsCustomSinkEndpoint> write_joined_analytics;
     std::shared_ptr<WriteHighValueAnalyticsCustomSinkEndpoint> write_high_value_analytics;
     std::shared_ptr<WriteStandardAnalyticsCustomSinkEndpoint> write_standard_analytics;
-    std::shared_ptr<WriteSubstreamAnalyticsCustomSinkEndpoint> write_substream_analytics;
   };
 
 }  // namespace example::analytics_service::app

@@ -12,14 +12,11 @@ import (
 // Return the visible result of one scheduled Workflow execution.
 
 func TestProcessScheduledWorkflow_Map(t *testing.T) {
-	t.Skip("not yet implemented") // TODO: remove when implementation is ready
 	f := &ProcessScheduledWorkflow{}
 	var collected []string
 	out := runtime.CollectFunc[string](func(_ context.Context, v string) {
 		collected = append(collected, v)
 	})
-	var value string
-	// TODO: populate value with meaningful test data
-	f.Map(context.Background(), nil, value, out)
-	assert.NotEmpty(t, collected)
+	f.Map(context.Background(), nil, "scheduled-workflow:schedule-1:trigger-1", out)
+	assert.Equal(t, []string{"workflow:processed:scheduled-workflow:schedule-1:trigger-1"}, collected)
 }

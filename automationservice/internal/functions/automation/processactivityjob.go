@@ -14,9 +14,9 @@ var _ transformation.MapFunction[string, string] = (*ProcessActivityJob)(nil)
 // ProcessActivityJob
 type ProcessActivityJob struct{}
 
-func (f *ProcessActivityJob) Map(_ context.Context, _ runtime.Stream, value string, out runtime.Collect[string]) {
-	//TODO: Need to be implemented
-	// Record Activity progress with DurableCallHeartbeat and return the processed job result.
+func (f *ProcessActivityJob) Map(ctx context.Context, _ runtime.Stream, value string, out runtime.Collect[string]) {
+	_ = runtime.DurableCallHeartbeat(ctx, "processing:"+value)
+	out.Out(ctx, "activity:processed:"+value)
 }
 
 // MakeProcessActivityJob is instantiated once at application startup via its maker function.

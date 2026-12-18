@@ -14,9 +14,8 @@ var _ transformation.MapFunction[string, string] = (*ObserveWorkflowResult)(nil)
 // ObserveWorkflowResult
 type ObserveWorkflowResult struct{}
 
-func (f *ObserveWorkflowResult) Map(_ context.Context, _ runtime.Stream, value string, out runtime.Collect[string]) {
-	//TODO: Need to be implemented
-	// Preserve the result returned through the on-demand Workflow endpoint.
+func (f *ObserveWorkflowResult) Map(ctx context.Context, _ runtime.Stream, value string, out runtime.Collect[string]) {
+	out.Out(ctx, value)
 }
 
 // MakeObserveWorkflowResult is instantiated once at application startup via its maker function.

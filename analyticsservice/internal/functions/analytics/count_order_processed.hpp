@@ -1,7 +1,6 @@
 #pragma once
 
 #include <chrono>
-#include <atomic>
 #include <memory>
 #include <cstddef>
 #include <cstdint>
@@ -26,7 +25,9 @@ namespace example::analytics_service::functions {
 // User-owned callable. Its operator is checked by servicelib::StreamFunction
 // when the generated stream graph binds it to an operator.
 struct CountOrderProcessed final {
-  CountOrderProcessed() : state_(std::make_shared<State>()) {}
+  CountOrderProcessed(std::unique_ptr<servicelib::metrics::Int64Counter> successful,
+                      std::unique_ptr<servicelib::metrics::Int64Counter> unsuccessful)
+      : successful_(std::move(successful)), unsuccessful_(std::move(unsuccessful)) {}
 
   template <typename Output, typename ErrorOutput>
   void operator()(servicelib::MessageContext context,
@@ -36,18 +37,14 @@ struct CountOrderProcessed final {
                   ErrorOutput&& errors) const {
     (void)stream;
     (void)errors;
-    auto& counter = value.status == "CONFIRMED" ? state_->successful
-                                                  : state_->unsuccessful;
-    counter.fetch_add(1, std::memory_order_relaxed);
+    auto& counter = value.status == "CONFIRMED" ? successful_ : unsuccessful_;
+    counter->inc();
     out.out(std::move(context), value);
   }
 
  private:
-  struct State final {
-    std::atomic<std::uint64_t> successful{0};
-    std::atomic<std::uint64_t> unsuccessful{0};
-  };
-  std::shared_ptr<State> state_;
+  std::unique_ptr<servicelib::metrics::Int64Counter> successful_;
+  std::unique_ptr<servicelib::metrics::Int64Counter> unsuccessful_;
 };
 
 struct CountOrderProcessedDependencies {};
@@ -59,8 +56,11 @@ inline userver::engine::TaskWithResult<std::unique_ptr<CountOrderProcessed>> Mak
   (void)dependencies;
   return userver::utils::Async(
       "maker-MakeCountOrderProcessed", [context = std::move(context), &environment]() mutable {
-  (void)context; (void)environment;
-  return std::make_unique<CountOrderProcessed>();
+  (void)context;
+        auto metrics = environment.getMetrics().scope("analytics", {});
+        return std::make_unique<CountOrderProcessed>(
+            metrics->counter("orders_total", "Number of processed orders by result", {{"result", "successful"}}),
+            metrics->counter("orders_total", "Number of processed orders by result", {{"result", "unsuccessful"}}));
       });
 }
 

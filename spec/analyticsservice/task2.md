@@ -26,12 +26,12 @@ Transform one callable SubStream input into its analytics result.
 
 ## Checklist
 
-- [ ] Read [`spec/rules.md`](../rules.md), especially the `C++/userver` section
-- [ ] Open `analyticsservice/internal/functions/substreamanalytics/build_substream_analytics_result.hpp` and preserve its generated contract
-- [ ] Inspect input type `AnalyticsEvent` in `analyticsservice/internal/types/analytics_event.hpp`
-- [ ] Inspect output type `AnalyticsResult` in `analyticsservice/internal/types/analytics_result.hpp`
-- [ ] Implement the C++ function object without retaining borrowed payload/context references
-- [ ] Run `./scripts/test.generated.sh`
-- [ ] Implement meaningful assertions in `analyticsservice/internal/functions/substreamanalytics/build_substream_analytics_result_test.cpp`
-- [ ] Re-read this checklist
-- [ ] Append to `spec/progress.md`: `- [x] analyticsservice/task2.md — BuildSubstreamAnalyticsResult — C++/userver — done`
+- [x] Read [`spec/rules.md`](../rules.md), especially the `C++/userver` section
+- [x] Open `analyticsservice/internal/functions/substreamanalytics/build_substream_analytics_result.hpp` and preserve its generated contract
+- [x] Inspect input type `AnalyticsEvent` in `analyticsservice/internal/types/analytics_event.hpp`
+- [x] Inspect output type `AnalyticsResult` in `analyticsservice/internal/types/analytics_result.hpp`
+- [x] Implement the C++ function object without retaining borrowed payload/context references
+- [x] Run `./scripts/test.generated.sh`
+- [x] Implement meaningful assertions in `analyticsservice/internal/functions/substreamanalytics/build_substream_analytics_result_test.cpp`
+- [x] Re-read this checklist
+- [x] Append to `spec/progress.md`: `- [x] analyticsservice/task2.md — BuildSubstreamAnalyticsResult — C++/userver — done`

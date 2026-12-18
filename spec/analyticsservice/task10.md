@@ -26,12 +26,12 @@ Key the payment analytics event by correlation key.
 
 ## Checklist
 
-- [ ] Read [`spec/rules.md`](../rules.md), especially the `C++/userver` section
-- [ ] Open `analyticsservice/internal/functions/joinanalytics/key_payments_for_join.hpp` and preserve its generated contract
-- [ ] Inspect input type `AnalyticsEvent` in `analyticsservice/internal/types/analytics_event.hpp`
-- [ ] Inspect output type `AnalyticsEvent` in `analyticsservice/internal/types/analytics_event.hpp`
-- [ ] Implement the C++ function object without retaining borrowed payload/context references
-- [ ] Run `./scripts/test.generated.sh`
-- [ ] Implement meaningful assertions in `analyticsservice/internal/functions/joinanalytics/key_payments_for_join_test.cpp`
-- [ ] Re-read this checklist
-- [ ] Append to `spec/progress.md`: `- [x] analyticsservice/task10.md — KeyPaymentsForJoin — C++/userver — done`
+- [x] Read [`spec/rules.md`](../rules.md), especially the `C++/userver` section
+- [x] Open `analyticsservice/internal/functions/joinanalytics/key_payments_for_join.hpp` and preserve its generated contract
+- [x] Inspect input type `AnalyticsEvent` in `analyticsservice/internal/types/analytics_event.hpp`
+- [x] Inspect output type `AnalyticsEvent` in `analyticsservice/internal/types/analytics_event.hpp`
+- [x] Implement the C++ function object without retaining borrowed payload/context references
+- [x] Run `./scripts/test.generated.sh`
+- [x] Implement meaningful assertions in `analyticsservice/internal/functions/joinanalytics/key_payments_for_join_test.cpp`
+- [x] Re-read this checklist
+- [x] Append to `spec/progress.md`: `- [x] analyticsservice/task10.md — KeyPaymentsForJoin — C++/userver — done`

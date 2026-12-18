@@ -7,12 +7,12 @@
 
 namespace example::order_service::functions {
 
-TEST(SoftDeadline, DefaultRequiresStreamConfiguration) {
+TEST(SoftDeadline, DefaultHasZeroMarginWithoutRequestDeadline) {
   SoftDeadline function;
   test::Stream stream;
-  EXPECT_THROW(function(servicelib::MessageContext{}, stream,
-                        example::order_service::types::Order{}),
-               std::logic_error);
+  EXPECT_EQ(function(servicelib::MessageContext{}, stream,
+                     example::order_service::types::Order{}),
+            std::chrono::steady_clock::duration::zero());
 }
 
 TEST(SoftDeadline, UsesConfiguredMarginWithoutRequestDeadline) {

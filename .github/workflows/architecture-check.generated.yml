@@ -1,0 +1,19 @@
+name: Architecture checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  architecture-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check architecture and affected tasks
+        env:
+          SA_ARCHITECTURE_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ "$SA_ARCHITECTURE_BASE" =~ ^0+$ ]]; then unset SA_ARCHITECTURE_BASE; fi
+          make architecture-check

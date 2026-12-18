@@ -1,11 +1,35 @@
 #include <gtest/gtest.h>
 
 #include "analyticsservice/internal/functions/substreamanalytics/invoke_analytics_substream.hpp"
+#include "analyticsservice/internal/functions/test_stream.hpp"
 
 namespace example::analytics_service::functions {
 
-TEST(InvokeAnalyticsSubstream, Contract) {
-  GTEST_SKIP() << "TODO: add behavior assertions for InvokeAnalyticsSubstream";
+namespace {
+class FakeSubstream final : public servicelib::ISubStream<types::AnalyticsEvent, types::AnalyticsResult> {
+ public:
+  void consume(servicelib::MessageContext context, servicelib::Payload<types::AnalyticsEvent> value,
+      std::shared_ptr<servicelib::SubStreamCollector<types::AnalyticsResult>> out) override {
+    EXPECT_EQ(value.get().key, "substream");
+    EXPECT_EQ(value.get().value, 7);
+    types::AnalyticsResult result{"substream", 14, "substream"};
+    const bool complete = out->out(std::move(context), result);
+    EXPECT_TRUE(complete);
+    
+  }
+};
+}  // namespace
+
+TEST(InvokeAnalyticsSubstream, ForwardsResultAndSignalsCompletion) {
+  InvokeAnalyticsSubstream function(std::make_shared<FakeSubstream>());
+  test::Stream stream;
+  test::Collector<types::AnalyticsResult> out;
+  const types::AnalyticsEvent value{"substream", 7, "input"};
+  function({}, stream, value, out);
+  ASSERT_EQ(out.values.size(), 1U);
+  EXPECT_EQ(out.values[0].key, "substream");
+  EXPECT_EQ(out.values[0].total, 14);
+  EXPECT_EQ(out.values[0].kind, "substream");
 }
 
 }  // namespace example::analytics_service::functions

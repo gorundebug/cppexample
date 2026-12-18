@@ -216,12 +216,39 @@ make gen             # [mixed] regenerate transport and schema-owned sources
 make build           # [mixed] build every service
 make test            # [mixed] run every service test suite
 make lint            # [mixed] run all configured linters/type checks
+make architecture-check # [Docker] check graph, business code and spec tasks
 make lint-fix        # [mixed] apply supported automatic fixes
 make fmt             # [mixed] format generated-language sources
 make ci              # [mixed] tools + build + test + lint
 make integration-test # [Docker] run the integration stack and assertions
 make clean           # [host] remove language build artifacts
 ```
+
+## Architecture and business task verification
+
+Run `make architecture-check` from the project root. The analyzer uses the
+existing development Compose stack with an on-demand tool container. Its rule
+catalog is in `scripts/architecture-rules.generated.json` and its model-derived
+task inventory is in `spec/tasks.generated.json`.
+
+```sh
+make architecture-check
+make architecture-check ARCHITECTURE_CHECK_ARGS='--format json'
+make architecture-check ARCHITECTURE_CHECK_ARGS='--base HEAD'
+make architecture-check ARCHITECTURE_CHECK_ARGS='--verify-task spec/service/task1.md'
+```
+
+Use the actual task path from the inventory for verification. The command runs
+the task's declared project Make targets and records successful execution in
+`spec/verification.json`. Evidence is bound to the project inputs. Complete the
+manual checklist and behaviour assertions before recording completion.
+
+Every rule reports an explicit status. `review_required` and `unverified`
+require further review. The analyzer checks generated graph integrity, task
+receipts and known source patterns. Indirect calls, external effects and business
+correctness require additional review or tests. Generated language sources changed
+by formatters receive a review diagnostic; changes to protected model artifacts
+fail integrity verification. Use `--require-complete` for a completion audit.
 
 ## Regeneration and merge
 

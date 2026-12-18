@@ -4,7 +4,11 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "${ROOT}"
 
-COMPOSE=(docker compose -f docker-compose.kubernetes.yml)
+COMPOSE=(docker compose)
+if [[ -n "${KUBERNETES_COMPOSE_PROJECT:-}" ]]; then
+  COMPOSE+=(--project-name "${KUBERNETES_COMPOSE_PROJECT}")
+fi
+COMPOSE+=(-f "${KUBERNETES_COMPOSE_FILE:-docker-compose.kubernetes.yml}")
 NAMESPACE="${KUBERNETES_NAMESPACE:-cppexample}"
 IMAGE_TAG="${KUBERNETES_IMAGE_TAG:-local}"
 REGISTRY_PORT="${KUBERNETES_REGISTRY_PORT:-5001}"
@@ -346,8 +350,24 @@ configure_grafana_dashboards() {
   done
 }
 
+observability_values() {
+  local name="$1"
+  OBSERVABILITY_VALUES=(--values "kubernetes/${name}-values.generated.yaml")
+  local override="${KUBERNETES_VALUES_DIRECTORY:-kubernetes}/${name}-values.yaml"
+  if [[ -f "${override}" ]]; then
+    OBSERVABILITY_VALUES+=(--values "${override}")
+  fi
+}
+
 deploy_observability() {
-  python3 scripts/kubernetes-vault.generated.py seed-infrastructure "${NAMESPACE}" grafana-admin
+  local grafana_secret="${KUBERNETES_GRAFANA_EXISTING_SECRET:-grafana-admin}"
+  if [[ -n "${KUBERNETES_GRAFANA_EXISTING_SECRET:-}" ]]; then
+    # Explicit provisioned Secret, not a credential fallback. Never print data.
+    kubectl -n "${NAMESPACE}" get secret "${grafana_secret}" -o json |
+      python3 -c 'import json,sys; d=json.load(sys.stdin).get("data",{}); sys.exit(0 if d.get("admin-user") and d.get("admin-password") else 1)'
+  else
+    python3 scripts/kubernetes-vault.generated.py seed-infrastructure "${NAMESPACE}" grafana-admin
+  fi
   progress "generating Grafana dashboards"
   make grafana-dashboards
   progress "installing pinned Prometheus and Grafana stack"
@@ -356,28 +376,32 @@ deploy_observability() {
   ensure_helm_repo jaegertracing "${DEPENDENCY_HELM_JAEGER_URL:-https://jaegertracing.github.io/helm-charts}"
   ensure_helm_repo grafana "${DEPENDENCY_HELM_GRAFANA_URL:-https://grafana.github.io/helm-charts}"
 
+  observability_values monitoring
   helm upgrade --install monitoring prometheus-community/kube-prometheus-stack \
     --version 88.5.3 \
     --namespace "${NAMESPACE}" --create-namespace \
-    --values kubernetes/monitoring-values.generated.yaml \
-    --set-string grafana.admin.existingSecret=grafana-admin \
+    "${OBSERVABILITY_VALUES[@]}" \
+    --set-string "grafana.admin.existingSecret=${grafana_secret}" \
     --set-string grafana.admin.userKey=admin-user \
     --set-string grafana.admin.passwordKey=admin-password \
     --wait --timeout "${TIMEOUT}"
+  observability_values loki
   helm upgrade --install loki grafana/loki \
     --version 7.3.0 \
     --namespace "${NAMESPACE}" --create-namespace \
-    --values kubernetes/loki-values.generated.yaml \
+    "${OBSERVABILITY_VALUES[@]}" \
     --wait --timeout "${TIMEOUT}"
+  observability_values jaeger
   helm upgrade --install jaeger jaegertracing/jaeger \
     --version 4.12.0 \
     --namespace "${NAMESPACE}" --create-namespace \
-    --values kubernetes/jaeger-values.generated.yaml \
+    "${OBSERVABILITY_VALUES[@]}" \
     --wait --timeout "${TIMEOUT}"
+  observability_values otel-collector
   helm upgrade --install otel-collector open-telemetry/opentelemetry-collector \
     --version 0.170.0 \
     --namespace "${NAMESPACE}" --create-namespace \
-    --values kubernetes/otel-collector-values.generated.yaml \
+    "${OBSERVABILITY_VALUES[@]}" \
     --wait --timeout "${TIMEOUT}"
   configure_grafana_dashboards
 }
@@ -615,6 +639,10 @@ verify() {
 source "${ROOT}/scripts/kubernetes-platform.generated.sh"
 
 case "${1:-up}" in
+  observability)
+    wait_for_cluster
+    deploy_observability
+    ;;
   infra-up)
     infra_up
     ;;
@@ -662,7 +690,7 @@ case "${1:-up}" in
     "${COMPOSE[@]}" down --volumes --remove-orphans
     ;;
   *)
-    echo "usage: $0 {up|infra-up|build|services-up|deploy|test|status|down|clean}" >&2
+    echo "usage: $0 {up|infra-up|observability|build|services-up|deploy|test|status|down|clean}" >&2
     exit 2
     ;;
 esac

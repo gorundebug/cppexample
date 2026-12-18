@@ -1,4 +1,4 @@
-# Task 22/26: `JoinedAnalyticsSink`
+# Task 22/26: `SubstreamAnalyticsInputSource`
 
 > Rules: [`spec/rules.md`](../rules.md)
 
@@ -7,29 +7,29 @@ Paths and commands below are relative to the generated project root.
 | Field | Value |
 |-------|-------|
 | Language | `C++/userver` |
-| Kind | `custom-sink` |
-| File | `analyticsservice/internal/functions/endpoint/joined_analytics_sink.hpp` |
-| Test | `analyticsservice/internal/functions/endpoint/joined_analytics_sink_test.cpp` |
+| Kind | `custom-source` |
+| File | `analyticsservice/internal/functions/endpoint/substream_analytics_input_source.hpp` |
+| Test | `analyticsservice/internal/functions/endpoint/substream_analytics_input_source_test.cpp` |
 | Service | `Analytics Service` |
 
 
 ## Behaviour
 
-Validate and record the result of the two-way analytics join.
+Produce one deterministic analytics event that invokes the service-local SubStream example.
 
 
 
 
 ## Stream types
-- Input: `AnalyticsResult` — `analyticsservice/internal/types/analytics_result.hpp`
+- Emits into graph: `AnalyticsEvent` — `analyticsservice/internal/types/analytics_event.hpp`
 
 ## Checklist
 
-- [ ] Read [`spec/rules.md`](../rules.md), especially the `C++/userver` section
-- [ ] Open `analyticsservice/internal/functions/endpoint/joined_analytics_sink.hpp` and preserve its generated contract
-- [ ] Inspect input type `AnalyticsResult` in `analyticsservice/internal/types/analytics_result.hpp`
-- [ ] Implement the C++ function object without retaining borrowed payload/context references
-- [ ] Run `./scripts/test.generated.sh`
-- [ ] Implement meaningful assertions in `analyticsservice/internal/functions/endpoint/joined_analytics_sink_test.cpp`
-- [ ] Re-read this checklist
-- [ ] Append to `spec/progress.md`: `- [x] analyticsservice/task22.md — JoinedAnalyticsSink — C++/userver — done`
+- [x] Read [`spec/rules.md`](../rules.md), especially the `C++/userver` section
+- [x] Open `analyticsservice/internal/functions/endpoint/substream_analytics_input_source.hpp` and preserve its generated contract
+- [x] Inspect emitted message type `AnalyticsEvent` in `analyticsservice/internal/types/analytics_event.hpp`
+- [x] Implement the C++ function object without retaining borrowed payload/context references
+- [x] Run `./scripts/test.generated.sh`
+- [x] Implement meaningful assertions in `analyticsservice/internal/functions/endpoint/substream_analytics_input_source_test.cpp`
+- [x] Re-read this checklist
+- [x] Append to `spec/progress.md`: `- [x] analyticsservice/task22.md — SubstreamAnalyticsInputSource — C++/userver — done`

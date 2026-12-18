@@ -26,6 +26,20 @@ namespace example::analytics_service::app {
       }
     };
   };
+  struct WriteSubstreamAnalyticsSinkBinding final {
+    std::function<void(servicelib::MessageContext, const example::analytics_service::types::AnalyticsResult&)>
+        consume;
+    struct Function final {
+      WriteSubstreamAnalyticsSinkBinding* binding;
+      void operator()(servicelib::MessageContext context,
+                      const example::analytics_service::types::AnalyticsResult& value) const {
+        if (!binding->consume) {
+          throw std::logic_error("sink endpoint is not bound");
+        }
+        binding->consume(std::move(context), value);
+      }
+    };
+  };
   struct WriteJoinedAnalyticsSinkBinding final {
     std::function<void(servicelib::MessageContext, const example::analytics_service::types::AnalyticsResult&)>
         consume;
@@ -68,27 +82,13 @@ namespace example::analytics_service::app {
       }
     };
   };
-  struct WriteSubstreamAnalyticsSinkBinding final {
-    std::function<void(servicelib::MessageContext, const example::analytics_service::types::AnalyticsResult&)>
-        consume;
-    struct Function final {
-      WriteSubstreamAnalyticsSinkBinding* binding;
-      void operator()(servicelib::MessageContext context,
-                      const example::analytics_service::types::AnalyticsResult& value) const {
-        if (!binding->consume) {
-          throw std::logic_error("sink endpoint is not bound");
-        }
-        binding->consume(std::move(context), value);
-      }
-    };
-  };
 
   struct ServiceBindings final {
     WriteCycleAnalyticsSinkBinding write_cycle_analytics;
+    WriteSubstreamAnalyticsSinkBinding write_substream_analytics;
     WriteJoinedAnalyticsSinkBinding write_joined_analytics;
     WriteHighValueAnalyticsSinkBinding write_high_value_analytics;
     WriteStandardAnalyticsSinkBinding write_standard_analytics;
-    WriteSubstreamAnalyticsSinkBinding write_substream_analytics;
   };
 
 }  // namespace example::analytics_service::app

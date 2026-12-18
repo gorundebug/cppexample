@@ -14,9 +14,8 @@ var _ transformation.MapFunction[string, string] = (*ProcessSequentialActivityB)
 // ProcessSequentialActivityB
 type ProcessSequentialActivityB struct{}
 
-func (f *ProcessSequentialActivityB) Map(_ context.Context, _ runtime.Stream, value string, out runtime.Collect[string]) {
-	//TODO: Need to be implemented
-	// Return sequential Activity B's typed result to its Temporal sink.
+func (f *ProcessSequentialActivityB) Map(ctx context.Context, _ runtime.Stream, value string, out runtime.Collect[string]) {
+	out.Out(ctx, "sequential:b:"+value)
 }
 
 // MakeProcessSequentialActivityB is instantiated once at application startup via its maker function.

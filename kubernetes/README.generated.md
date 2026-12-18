@@ -39,6 +39,21 @@ The service charts remain observability-vendor-neutral. Local OTLP endpoints,
 backends and dashboard provisioning are applied only by the project-level
 `kubernetes.generated.sh` orchestration.
 
+For an already running local cluster, `bash scripts/kubernetes.generated.sh
+observability` installs the same pinned telemetry releases without building
+services or starting another cluster. `KUBERNETES_COMPOSE_FILE` and optional
+`KUBERNETES_COMPOSE_PROJECT` select its existing Compose transport; the Vault
+helper uses that same selection. `KUBERNETES_NAMESPACE` selects the workload
+namespace. No host kubectl context is used.
+
+Telemetry overrides live in user-owned `kubernetes/<name>-values.yaml`, layered
+after `<name>-values.generated.yaml`, for `monitoring`, `loki`, `jaeger` and
+`otel-collector`. `KUBERNETES_VALUES_DIRECTORY` selects another override directory.
+Local Vault is the default Grafana credential provider; installations with an
+already provisioned Secret may set `KUBERNETES_GRAFANA_EXISTING_SECRET` (required
+keys `admin-user` and `admin-password`). Missing keys fail before Helm installs;
+the generated installer neither prints nor replaces these credentials.
+
 ## Inspecting the local observability stack
 
 The stack is reachable through explicit port forwards:

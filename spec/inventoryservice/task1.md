@@ -30,12 +30,12 @@ The example starts with SKU-001: 100, SKU-002: 50, and SKU-003: 25.
 
 ## Checklist
 
-- [ ] Read [`spec/rules.md`](../rules.md), especially the `C++/userver` section
-- [ ] Open `inventoryservice/internal/functions/inventory_item/get_inventory_item_data.hpp` and preserve its generated contract
-- [ ] Inspect input type `OrderItem` in `model_cpp/include/example/model/types/order_item.hpp`
-- [ ] Inspect output type `OrderItemResult` in `model_cpp/include/example/model/types/order_item_result.hpp`
-- [ ] Implement the C++ function object without retaining borrowed payload/context references
-- [ ] Run `./scripts/test.generated.sh`
-- [ ] Implement meaningful assertions in `inventoryservice/internal/functions/inventory_item/get_inventory_item_data_test.cpp`
-- [ ] Re-read this checklist
-- [ ] Append to `spec/progress.md`: `- [x] inventoryservice/task1.md — GetInventoryItemData — C++/userver — done`
+- [x] Read [`spec/rules.md`](../rules.md), especially the `C++/userver` section
+- [x] Open `inventoryservice/internal/functions/inventory_item/get_inventory_item_data.hpp` and preserve its generated contract
+- [x] Inspect input type `OrderItem` in `model_cpp/include/example/model/types/order_item.hpp`
+- [x] Inspect output type `OrderItemResult` in `model_cpp/include/example/model/types/order_item_result.hpp`
+- [x] Implement the C++ function object without retaining borrowed payload/context references
+- [x] Run `./scripts/test.generated.sh`
+- [x] Implement meaningful assertions in `inventoryservice/internal/functions/inventory_item/get_inventory_item_data_test.cpp`
+- [x] Re-read this checklist
+- [x] Append to `spec/progress.md`: `- [x] inventoryservice/task1.md — GetInventoryItemData — C++/userver — done`

@@ -1,7 +1,9 @@
 # User-owned GitLab entrypoint. Generator-managed jobs live in included files.
 stages:
+  - quality
   - build
   - lint
 
 include:
+  - local: .gitlab-ci.architecture.generated.yml
   - local: .gitlab-ci.cpp.generated.yml

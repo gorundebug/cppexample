@@ -26,9 +26,9 @@ Create a job message identifying the local scheduled firing.
 
 ## Checklist
 
-- [ ] Read [`spec/rules.md`](../rules.md), especially the `Go` section
-- [ ] Open `automationservice/internal/functions/cron/localschedulesource.go` and preserve its generated contract
-- [ ] Implement the Go function and propagate the received `context.Context`
-- [ ] Run `make test`
-- [ ] Re-read this checklist
-- [ ] Append to `spec/progress.md`: `- [x] automationservice/task31.md — LocalScheduleSource — Go — done`
+- [x] Read [`spec/rules.md`](../rules.md), especially the `Go` section
+- [x] Open `automationservice/internal/functions/cron/localschedulesource.go` and preserve its generated contract
+- [x] Implement the Go function and propagate the received `context.Context`
+- [x] Run `make test`
+- [x] Re-read this checklist
+- [x] Append to `spec/progress.md`: `- [x] automationservice/task31.md — LocalScheduleSource — Go — done`

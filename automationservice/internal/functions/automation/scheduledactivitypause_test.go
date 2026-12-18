@@ -6,24 +6,23 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/assert"
+
+	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 )
 
 // Apply the ordinary local Delay inside an Activity started by Temporal Schedule.
 
 func TestScheduledActivityPause_Duration(t *testing.T) {
-	t.Skip("not yet implemented") // TODO: remove when implementation is ready
-	f := &ScheduledActivityPause{}
-	var value string
-	// TODO: populate value with meaningful test data.
-	// Initialize configuration through Make; deliver reloads through a test environment listener.
-	result := f.Duration(context.Background(), nil, value)
-	assert.GreaterOrEqual(t, result, time.Duration(0))
+	f, err := MakeScheduledActivityPause(t.Context(), &runtimecfg.DelayStreamConfig{
+		ID:       1,
+		Duration: 30,
+	}, &delayListenerEnvironment{}, nil)
+	assert.NoError(t, err)
+	result := f.Duration(t.Context(), nil, "job")
+	assert.Equal(t, 30*time.Millisecond, result)
 }
 
 func TestScheduledActivityPause_DelayError(t *testing.T) {
-	t.Skip("not yet implemented") // TODO: remove when implementation is ready
 	f := &ScheduledActivityPause{}
-	var value string
-	// TODO: populate value with meaningful test data and verify whether the value is re-emitted or dropped.
-	f.DelayError(context.Background(), nil, value, context.DeadlineExceeded, nil)
+	f.DelayError(context.Background(), nil, "job", context.DeadlineExceeded, nil)
 }

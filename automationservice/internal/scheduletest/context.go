@@ -18,6 +18,7 @@ import (
 )
 
 type graphConfig struct {
+	config.PropertyHolder
 	input config.InputStreamConfig
 }
 
@@ -39,7 +40,6 @@ func (*graphConfig) GetPools() []*config.PoolConfig                  { return ni
 func (*graphConfig) GetLinks() []*config.LinkConfig                  { return nil }
 func (*graphConfig) GetModules() []*config.ModuleConfig              { return nil }
 func (*graphConfig) GetTypes() []*config.TypeConfig                  { return nil }
-func (*graphConfig) GetProperty(string) interface{}                  { return nil }
 func (*graphConfig) ApplyEnvironment() error                         { return nil }
 
 type environment struct{ runtime.ServiceApp }

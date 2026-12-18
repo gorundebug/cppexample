@@ -172,7 +172,7 @@ inline Config MakeConfig() {
     value.valueType = "OrderItemResult";
     value.functionPackage = "inventoryItem";
     value.functionName = "GetInventoryItemError";
-    value.functionDescription = "When inventory processing fails, return an OUT_OF_STOCK result with no available quantity.\nPreserve the order and item identity and requested quantity, and record the failure.\n";
+    value.functionDescription = "When inventory processing fails, return an OUT_OF_STOCK result with the available quantity reported by the inventory check.\nPreserve the order and item identity, requested quantity, unit price, and failure message.\n";
     value.functionInitializerGroup = "";
     value.functionModule = "";
     return value;
@@ -235,14 +235,14 @@ inline Config MakeConfig() {
     LinkConfig value{};
     value.from = kGetInventoryItemDataStreamId;
     value.to = kMergeInventoryResultStreamId;
-    value.callSemantics = MakeCallSemanticsGroup(CallSemantics::kParallelCall, "", 0, false);
+    value.callSemantics = MakeCallSemanticsGroup(CallSemantics::kFunctionCall, "", 0, false);
     return value;
   }();
   cfg.links.processInventoryItemToGetInventoryItemData = [] {
     LinkConfig value{};
     value.from = kProcessInventoryItemStreamId;
     value.to = kGetInventoryItemDataStreamId;
-    value.callSemantics = MakeCallSemanticsGroup(CallSemantics::kPriorityTaskPool, "Inventory Priority Workers", 10, false);
+    value.callSemantics = MakeCallSemanticsGroup(CallSemantics::kFunctionCall, "Inventory Priority Workers", 10, false);
     return value;
   }();
   cfg.modules.inventoryServiceApi = [] {

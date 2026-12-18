@@ -118,5 +118,26 @@ UTEST(ProcessOrderSource, TimeoutKeepsOrderIdAndOriginalTotal) {
   EXPECT_TRUE(result->done);
   result->callback = {};
 }
+
+UTEST(ProcessOrderSource, RejectsInvalidInputAndFinalizesFailedInvocation) {
+  ProcessOrderSource handler;
+  Collector stream;
+  for (const auto* body : {"invalid", R"({"items":[]})", R"({"items":[{"item_id":"one","sku":"SKU-001","quantity":0}]})"}) {
+    auto request = userver::server::http::HttpRequestBuilder{}.SetBody(std::string{body}).Build();
+    HandlerData data{*request, request->GetHttpResponse(), {}};
+    EXPECT_THROW(handler.beginRequest({}, stream, data), std::exception);
+    EXPECT_EQ(data.response.GetStatus(), userver::server::http::HttpStatus::kBadRequest);
+    EXPECT_FALSE(stream.received.has_value());
+  }
+  auto request = userver::server::http::HttpRequestBuilder{}.SetBody(std::string{kBody}).Build();
+  HandlerData data{*request, request->GetHttpResponse(), {}};
+  auto begin = handler.beginRequest({}, stream, data);
+  const auto error = std::make_exception_ptr(std::runtime_error("pipeline failed"));
+  handler.endRequest(begin.context, stream, error, begin.state, data);
+  EXPECT_EQ(data.response.GetStatus(), userver::server::http::HttpStatus::kInternalServerError);
+  const auto json = userver::formats::json::FromString(data.responseBody);
+  EXPECT_EQ(json["error"].As<std::string>(), "internal server error");
+}
+
 }  // namespace
 }  // namespace example::order_service::functions

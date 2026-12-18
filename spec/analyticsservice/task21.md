@@ -25,11 +25,11 @@ Validate the terminal event emitted after three passes through the feedback cycl
 
 ## Checklist
 
-- [ ] Read [`spec/rules.md`](../rules.md), especially the `C++/userver` section
-- [ ] Open `analyticsservice/internal/functions/endpoint/cycle_analytics_result_sink.hpp` and preserve its generated contract
-- [ ] Inspect input type `AnalyticsEvent` in `analyticsservice/internal/types/analytics_event.hpp`
-- [ ] Implement the C++ function object without retaining borrowed payload/context references
-- [ ] Run `./scripts/test.generated.sh`
-- [ ] Implement meaningful assertions in `analyticsservice/internal/functions/endpoint/cycle_analytics_result_sink_test.cpp`
-- [ ] Re-read this checklist
-- [ ] Append to `spec/progress.md`: `- [x] analyticsservice/task21.md — CycleAnalyticsResultSink — C++/userver — done`
+- [x] Read [`spec/rules.md`](../rules.md), especially the `C++/userver` section
+- [x] Open `analyticsservice/internal/functions/endpoint/cycle_analytics_result_sink.hpp` and preserve its generated contract
+- [x] Inspect input type `AnalyticsEvent` in `analyticsservice/internal/types/analytics_event.hpp`
+- [x] Implement the C++ function object without retaining borrowed payload/context references
+- [x] Run `./scripts/test.generated.sh`
+- [x] Implement meaningful assertions in `analyticsservice/internal/functions/endpoint/cycle_analytics_result_sink_test.cpp`
+- [x] Re-read this checklist
+- [x] Append to `spec/progress.md`: `- [x] analyticsservice/task21.md — CycleAnalyticsResultSink — C++/userver — done`

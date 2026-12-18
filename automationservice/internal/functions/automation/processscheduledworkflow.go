@@ -14,9 +14,8 @@ var _ transformation.MapFunction[string, string] = (*ProcessScheduledWorkflow)(n
 // ProcessScheduledWorkflow
 type ProcessScheduledWorkflow struct{}
 
-func (f *ProcessScheduledWorkflow) Map(_ context.Context, _ runtime.Stream, value string, out runtime.Collect[string]) {
-	//TODO: Need to be implemented
-	// Return the visible result of one scheduled Workflow execution.
+func (f *ProcessScheduledWorkflow) Map(ctx context.Context, _ runtime.Stream, value string, out runtime.Collect[string]) {
+	out.Out(ctx, "workflow:processed:"+value)
 }
 
 // MakeProcessScheduledWorkflow is instantiated once at application startup via its maker function.

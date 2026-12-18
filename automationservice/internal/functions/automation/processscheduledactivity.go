@@ -14,9 +14,9 @@ var _ transformation.MapFunction[string, string] = (*ProcessScheduledActivity)(n
 // ProcessScheduledActivity
 type ProcessScheduledActivity struct{}
 
-func (f *ProcessScheduledActivity) Map(_ context.Context, _ runtime.Stream, value string, out runtime.Collect[string]) {
-	//TODO: Need to be implemented
-	// Return the visible result of one scheduled Activity execution.
+func (f *ProcessScheduledActivity) Map(ctx context.Context, _ runtime.Stream, value string, out runtime.Collect[string]) {
+	_ = runtime.DurableCallHeartbeat(ctx, "processing:"+value)
+	out.Out(ctx, "activity:processed:"+value)
 }
 
 // MakeProcessScheduledActivity is instantiated once at application startup via its maker function.

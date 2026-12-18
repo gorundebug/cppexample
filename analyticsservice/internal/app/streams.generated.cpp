@@ -37,14 +37,14 @@ void ServiceStreams::initStreams(const config::Config& cfg, ServiceGenerated& se
   auto& streams_ = *this;
   (void)streams_; (void)cfg; (void)service;
   streams_.cycle_analytics_link = &servicelib::makeCycleLinkStreamRef<example::analytics_service::types::AnalyticsEvent, ServiceGenerated>(cfg.streams.cycleAnalyticsLink, nullptr, service);
-  streams_.analytics_schedule = &servicelib::makeInputStreamRef<std::string, std::monostate, std::exception_ptr, ServiceGenerated>(cfg.streams.analyticsSchedule, nullptr, service);
   streams_.consume_order_processed = &servicelib::makeInputStreamRef<example::model::types::OrderProcessed, example::model::types::OrderProcessed, std::exception_ptr, ServiceGenerated>(cfg.streams.consumeOrderProcessed, nullptr, service);
+  streams_.analytics_schedule = &servicelib::makeInputStreamRef<std::string, std::monostate, std::exception_ptr, ServiceGenerated>(cfg.streams.analyticsSchedule, nullptr, service);
   streams_.analytics_orders = &servicelib::makeInputStreamRef<example::analytics_service::types::AnalyticsEvent, std::monostate, std::exception_ptr, ServiceGenerated>(cfg.streams.analyticsOrders, nullptr, service);
   streams_.analytics_payments = &servicelib::makeInputStreamRef<example::analytics_service::types::AnalyticsEvent, std::monostate, std::exception_ptr, ServiceGenerated>(cfg.streams.analyticsPayments, nullptr, service);
   streams_.analytics_shipments = &servicelib::makeInputStreamRef<example::analytics_service::types::AnalyticsEvent, std::monostate, std::exception_ptr, ServiceGenerated>(cfg.streams.analyticsShipments, nullptr, service);
   streams_.cycle_analytics_input = &servicelib::makeInputStreamRef<example::analytics_service::types::AnalyticsEvent, std::monostate, std::exception_ptr, ServiceGenerated>(cfg.streams.cycleAnalyticsInput, nullptr, service);
-  streams_.analyze_analytics_substream = servicelib::makeSubStream<example::analytics_service::types::AnalyticsEvent, example::analytics_service::types::AnalyticsResult, ServiceGenerated>(cfg.streams.analyzeAnalyticsSubstream, service);
   streams_.substream_analytics_input = &servicelib::makeInputStreamRef<example::analytics_service::types::AnalyticsEvent, std::monostate, std::exception_ptr, ServiceGenerated>(cfg.streams.substreamAnalyticsInput, nullptr, service);
+  streams_.analyze_analytics_substream = servicelib::makeSubStream<example::analytics_service::types::AnalyticsEvent, example::analytics_service::types::AnalyticsResult, ServiceGenerated>(cfg.streams.analyzeAnalyticsSubstream, service);
 
 }
 
@@ -73,12 +73,12 @@ void ServiceStreams::build(const config::Config& cfg, ServiceGenerated& service,
   using merge_cycle_analytics_stream = servicelib::Stream<example::analytics_service::types::AnalyticsEvent, servicelib::StreamConsumer<example::analytics_service::types::AnalyticsEvent>, ServiceGenerated>::MergeImpl<2, advance_cycle_analytics_stream>;
   using merge_cycle_analytics_owner_link = servicelib::Stream<example::analytics_service::types::AnalyticsEvent, servicelib::StreamConsumer<example::analytics_service::types::AnalyticsEvent>, ServiceGenerated>::MergeLinkImpl<2, true, merge_cycle_analytics_stream>;
   using merge_cycle_analytics_reference_link = servicelib::Stream<example::analytics_service::types::AnalyticsEvent, servicelib::StreamConsumer<example::analytics_service::types::AnalyticsEvent>, ServiceGenerated>::MergeLinkImpl<2, false, merge_cycle_analytics_stream>;
+  using invoke_analytics_substream_stream = servicelib::Stream<example::analytics_service::types::AnalyticsEvent, servicelib::StreamConsumer<example::analytics_service::types::AnalyticsEvent>, ServiceGenerated>::MapImpl<example::analytics_service::types::AnalyticsResult, decltype(std::ref(*functions_.invoke_analytics_substream)), servicelib::StreamConsumer<example::analytics_service::types::AnalyticsResult>>;
   using key_shipments_for_multi_join_stream = servicelib::Stream<example::analytics_service::types::AnalyticsEvent, servicelib::StreamConsumer<example::analytics_service::types::AnalyticsEvent>, ServiceGenerated>::KeyByImpl<std::string, example::analytics_service::types::AnalyticsEvent, decltype(std::ref(*functions_.key_shipments_for_multi_join)), servicelib::StreamConsumer<servicelib::StreamKeyValue<std::string, example::analytics_service::types::AnalyticsEvent>>>;
   using high_value_analytics_stream = servicelib::Stream<example::analytics_service::types::AnalyticsResult, servicelib::StreamConsumer<example::analytics_service::types::AnalyticsResult>, ServiceGenerated>::WhenLinkImpl<servicelib::StreamConsumer<example::analytics_service::types::AnalyticsResult>, ServiceGenerated>;
   using standard_analytics_stream = servicelib::Stream<example::analytics_service::types::AnalyticsResult, servicelib::StreamConsumer<example::analytics_service::types::AnalyticsResult>, ServiceGenerated>::WhenLinkImpl<servicelib::StreamConsumer<example::analytics_service::types::AnalyticsResult>, ServiceGenerated>;
   using route_analytics_result_stream = servicelib::Stream<example::analytics_service::types::AnalyticsResult, servicelib::StreamConsumer<example::analytics_service::types::AnalyticsResult>, ServiceGenerated>::CaseImpl<std::tuple<high_value_analytics_stream&, standard_analytics_stream&>, decltype(std::ref(*functions_.route_analytics_result))>;
   using build_substream_analytics_result_stream = servicelib::Stream<example::analytics_service::types::AnalyticsEvent, servicelib::StreamConsumer<example::analytics_service::types::AnalyticsEvent>, ServiceGenerated>::MapImpl<example::analytics_service::types::AnalyticsResult, decltype(std::ref(*functions_.build_substream_analytics_result)), servicelib::StreamConsumer<example::analytics_service::types::AnalyticsResult>>;
-  using invoke_analytics_substream_stream = servicelib::Stream<example::analytics_service::types::AnalyticsEvent, servicelib::StreamConsumer<example::analytics_service::types::AnalyticsEvent>, ServiceGenerated>::MapImpl<example::analytics_service::types::AnalyticsResult, decltype(std::ref(*functions_.invoke_analytics_substream)), servicelib::StreamConsumer<example::analytics_service::types::AnalyticsResult>>;
   auto& count_order_processed = (*streams_.consume_order_processed).process(cfg.streams.countOrderProcessed, servicelib::StreamType<example::model::types::OrderProcessed>{}, servicelib::StreamType<std::exception_ptr>{}, servicelib::StreamFunction(std::ref(*functions_.count_order_processed)));
   streams_.count_order_processed = std::addressof(count_order_processed);
   auto split_analytics_orders_owner = service.makeStream<split_analytics_orders_stream>(cfg.streams.splitAnalyticsOrders, static_cast<servicelib::StreamConsumer<example::analytics_service::types::AnalyticsEvent>&>((*streams_.analytics_orders)).getSerde(), &service, service.makeStream<split_analytics_orders_branch_0>(), service.makeStream<split_analytics_orders_branch_1>());
@@ -104,6 +104,11 @@ void ServiceStreams::build(const config::Config& cfg, ServiceGenerated& service,
   streams_.continue_cycle_analytics = std::addressof(continue_cycle_analytics);
   [[maybe_unused]] auto& write_cycle_analytics = complete_cycle_analytics.sink(cfg.streams.writeCycleAnalytics, servicelib::StreamType<std::exception_ptr>{}, servicelib::StreamFunction(WriteCycleAnalyticsSinkBinding::Function{&bindings_.write_cycle_analytics}));
   streams_.write_cycle_analytics = write_cycle_analytics;
+  auto invoke_analytics_substream_owner = service.makeStream<invoke_analytics_substream_stream>(cfg.streams.invokeAnalyticsSubstream, static_cast<servicelib::StreamConsumer<example::analytics_service::types::AnalyticsEvent>&>((*streams_.substream_analytics_input)).getSerde(), &service, servicelib::StreamFunction(std::ref(*functions_.invoke_analytics_substream)));
+  auto& invoke_analytics_substream = *invoke_analytics_substream_owner;
+  streams_.invoke_analytics_substream = std::addressof(invoke_analytics_substream);
+  [[maybe_unused]] auto& write_substream_analytics = invoke_analytics_substream.sink(cfg.streams.writeSubstreamAnalytics, servicelib::StreamType<std::exception_ptr>{}, servicelib::StreamFunction(WriteSubstreamAnalyticsSinkBinding::Function{&bindings_.write_substream_analytics}));
+  streams_.write_substream_analytics = write_substream_analytics;
   auto key_orders_for_join_owner = service.makeStream<key_orders_for_join_stream>(cfg.streams.keyOrdersForJoin, static_cast<servicelib::StreamConsumer<example::analytics_service::types::AnalyticsEvent>&>(split_analytics_orders.template get<0>()).getSerde(), &service, servicelib::StreamFunction(std::ref(*functions_.key_orders_for_join)));
   auto& key_orders_for_join = *key_orders_for_join_owner;
   streams_.key_orders_for_join = std::addressof(key_orders_for_join);
@@ -139,12 +144,6 @@ void ServiceStreams::build(const config::Config& cfg, ServiceGenerated& service,
   auto build_substream_analytics_result_owner = service.makeStream<build_substream_analytics_result_stream>(cfg.streams.buildSubstreamAnalyticsResult, static_cast<servicelib::StreamConsumer<example::analytics_service::types::AnalyticsEvent>&>((*streams_.analyze_analytics_substream)).getSerde(), &service, servicelib::StreamFunction(std::ref(*functions_.build_substream_analytics_result)));
   auto& build_substream_analytics_result = *build_substream_analytics_result_owner;
   streams_.build_substream_analytics_result = std::addressof(build_substream_analytics_result);
-  auto invoke_analytics_substream_owner = service.makeStream<invoke_analytics_substream_stream>(cfg.streams.invokeAnalyticsSubstream, static_cast<servicelib::StreamConsumer<example::analytics_service::types::AnalyticsEvent>&>((*streams_.substream_analytics_input)).getSerde(), &service, servicelib::StreamFunction(std::ref(*functions_.invoke_analytics_substream)));
-  auto& invoke_analytics_substream = *invoke_analytics_substream_owner;
-  streams_.invoke_analytics_substream = std::addressof(invoke_analytics_substream);
-  [[maybe_unused]] auto& write_substream_analytics = invoke_analytics_substream.sink(cfg.streams.writeSubstreamAnalytics, servicelib::StreamType<std::exception_ptr>{}, servicelib::StreamFunction(WriteSubstreamAnalyticsSinkBinding::Function{&bindings_.write_substream_analytics}));
-  streams_.write_substream_analytics = write_substream_analytics;
-  (*streams_.substream_analytics_input).connect(std::move(invoke_analytics_substream_owner));
   (*streams_.analyze_analytics_substream).connect(std::move(build_substream_analytics_result_owner));
   multi_join_analytics_events.connect(std::move(route_analytics_result_owner));
   (*streams_.analytics_shipments).connect(std::move(key_shipments_for_multi_join_owner));
@@ -152,6 +151,7 @@ void ServiceStreams::build(const config::Config& cfg, ServiceGenerated& service,
   split_analytics_orders.template get<1>().connect(std::move(key_orders_for_multi_join_owner));
   split_analytics_payments.template get<0>().connect(std::move(key_payments_for_join_owner));
   split_analytics_orders.template get<0>().connect(std::move(key_orders_for_join_owner));
+  (*streams_.substream_analytics_input).connect(std::move(invoke_analytics_substream_owner));
   split_cycle_analytics.template get<1>().connect(std::move(continue_cycle_analytics_owner));
   split_cycle_analytics.template get<0>().connect(std::move(complete_cycle_analytics_owner));
   advance_cycle_analytics.connect(std::move(split_cycle_analytics_owner));

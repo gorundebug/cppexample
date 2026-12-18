@@ -125,6 +125,13 @@ done
 if [[ -z "$SRC_ROOT" ]]; then
     SRC_ROOT="$TMP_DIR"
 fi
+# Reconcile generated task documents by stable function identity before any
+# destination files are changed. This runs on the temporary incoming archive.
+PREPARED_TASKS="$TMP_DIR/prepared-spec-tasks.txt"
+: > "$PREPARED_TASKS"
+if [[ -f "$SRC_ROOT/scripts/architecture_check.generated.py" && -f "$SRC_ROOT/spec/tasks.generated.json" ]]; then
+    python3 "$SRC_ROOT/scripts/architecture_check.generated.py" --project "$PROJECT_DIR" --prepare-spec-merge "$SRC_ROOT" > "$PREPARED_TASKS"
+fi
 
 validate_relative_path() {
     local path="$1"
@@ -281,6 +288,8 @@ while IFS= read -r src; do
     ownership_policy="$(template_policy "$rel" incoming)"
     if [[ ! -f "$dst" ]]; then
         default_action="ADD"
+    elif [[ "$rel" == spec/*/task*.md ]] && grep -Fxq -- "$rel" "$PREPARED_TASKS"; then
+        default_action="UPD"
     elif [[ "$ownership_policy" == "create-only" ]]; then
         default_action="SKP"
     elif [[ "$ownership_policy" == "generated" ]]; then

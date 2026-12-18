@@ -20,14 +20,10 @@ type ScheduledActivityPause struct {
 }
 
 func (f *ScheduledActivityPause) Duration(_ context.Context, _ runtime.Stream, value string) time.Duration {
-	//TODO: Need to be implemented
-	// Apply the ordinary local Delay inside an Activity started by Temporal Schedule.
-
 	return time.Duration(f.durationMillis.Load()) * time.Millisecond
 }
 
 func (f *ScheduledActivityPause) DelayError(_ context.Context, _ runtime.Stream, _ string, _ error, _ runtime.Collect[string]) {
-	//TODO: Need to be implemented — decide whether to re-emit the value or drop it
 }
 
 // MakeScheduledActivityPause creates a separate instance for each node at application startup.

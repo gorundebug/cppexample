@@ -14,9 +14,8 @@ var _ transformation.MapFunction[string, string] = (*ObserveFanoutActivityC)(nil
 // ObserveFanoutActivityC
 type ObserveFanoutActivityC struct{}
 
-func (f *ObserveFanoutActivityC) Map(_ context.Context, _ runtime.Stream, value string, out runtime.Collect[string]) {
-	//TODO: Need to be implemented
-	// Observe the typed result returned by the Activity C fan-out branch.
+func (f *ObserveFanoutActivityC) Map(ctx context.Context, _ runtime.Stream, value string, out runtime.Collect[string]) {
+	out.Out(ctx, value)
 }
 
 // MakeObserveFanoutActivityC is instantiated once at application startup via its maker function.

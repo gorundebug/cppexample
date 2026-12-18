@@ -253,10 +253,38 @@ services:
         appearance:
             color: '#00A86B'
             pipelines:
-                automation:
+                activityJob:
                     activityPause:
                         x: -251
                         "y": 219
+                    consumeActivityJob:
+                        x: -500
+                        "y": 350
+                    processActivityJob:
+                        x: 10
+                        "y": 350
+                fanOutActivityA:
+                    consumeFanOutActivityA:
+                        x: -277
+                        "y": 1051
+                    processFanOutActivityA:
+                        x: -268
+                        "y": 819
+                fanOutActivityB:
+                    consumeFanOutActivityB:
+                        x: 295
+                        "y": 996
+                    processFanOutActivityB:
+                        x: 705
+                        "y": 1001
+                fanOutActivityC:
+                    consumeFanOutActivityC:
+                        x: 553
+                        "y": 1503
+                    processFanOutActivityC:
+                        x: 931
+                        "y": 1493
+                fanOutWorkflowJob:
                     callFanOutActivityA:
                         x: -271
                         "y": 1284
@@ -266,87 +294,62 @@ services:
                     callFanOutActivityC:
                         x: 317
                         "y": 1313
-                    callSequentialActivityA:
-                        x: 49
-                        "y": 473
-                    callSequentialActivityB:
-                        x: 270
-                        "y": 650
-                    consumeActivityJob:
-                        x: -500
-                        "y": 350
-                    consumeFanOutActivityA:
-                        x: -277
-                        "y": 1051
-                    consumeFanOutActivityB:
-                        x: 295
-                        "y": 996
-                    consumeFanOutActivityC:
-                        x: 553
-                        "y": 1503
                     consumeFanOutWorkflowJob:
                         x: -635
                         "y": 1287
-                    consumeSequentialActivityA:
-                        x: 302
-                        "y": 489
-                    consumeSequentialActivityB:
-                        x: 503
-                        "y": 658
-                    consumeWorkflowJob:
-                        x: -515
-                        "y": 635
-                    localSchedule:
-                        x: -1250
-                        "y": 500
-                    observeActivityResult:
-                        x: -500
-                        "y": 500
                     observeFanOutActivityB:
                         x: -11
                         "y": 793
                     observeFanOutActivityC:
                         x: 587
                         "y": 1121
-                    observeWorkflowResult:
-                        x: -650
-                        "y": 788
-                    processActivityJob:
-                        x: 10
-                        "y": 350
-                    processFanOutActivityA:
-                        x: -268
-                        "y": 819
-                    processFanOutActivityB:
-                        x: 705
-                        "y": 1001
-                    processFanOutActivityC:
-                        x: 931
-                        "y": 1493
-                    processScheduledActivity:
-                        x: -1442
-                        "y": 655
-                    processScheduledWorkflow:
-                        x: -1411
-                        "y": 856
-                    processSequentialActivityA:
-                        x: 568
-                        "y": 486
-                    processSequentialActivityB:
-                        x: 804
-                        "y": 660
-                    processWorkflowJob:
-                        x: -59
-                        "y": 654
-                    scheduledActivityPause:
-                        x: -1661
-                        "y": 402
-                    scheduledWorkflowPause:
-                        x: -1684
-                        "y": 1167
                     splitActivityAResult:
                         x: 40
                         "y": 1312
+                scheduledActivity:
+                    processScheduledActivity:
+                        x: -1442
+                        "y": 655
+                    scheduledActivityPause:
+                        x: -1661
+                        "y": 402
+                    temporalActivitySchedule:
+                        x: -1917
+                        "y": 639
+                scheduledWorkflow:
+                    processScheduledWorkflow:
+                        x: -1411
+                        "y": 856
+                    scheduledWorkflowPause:
+                        x: -1684
+                        "y": 1167
+                    temporalWorkflowSchedule:
+                        x: -1906
+                        "y": 846
+                sequentialActivityA:
+                    consumeSequentialActivityA:
+                        x: 302
+                        "y": 489
+                    processSequentialActivityA:
+                        x: 568
+                        "y": 486
+                sequentialActivityB:
+                    consumeSequentialActivityB:
+                        x: 503
+                        "y": 658
+                    processSequentialActivityB:
+                        x: 804
+                        "y": 660
+                submitAutomationJobs:
+                    localSchedule:
+                        x: -1250
+                        "y": 500
+                    observeActivityResult:
+                        x: -500
+                        "y": 500
+                    observeWorkflowResult:
+                        x: -650
+                        "y": 788
                     splitOnDemandJobs:
                         x: -1010
                         "y": 500
@@ -359,12 +362,19 @@ services:
                     submitWorkflowJob:
                         x: -807
                         "y": 629
-                    temporalActivitySchedule:
-                        x: -1917
-                        "y": 639
-                    temporalWorkflowSchedule:
-                        x: -1906
-                        "y": 846
+                workflowJob:
+                    callSequentialActivityA:
+                        x: 49
+                        "y": 473
+                    callSequentialActivityB:
+                        x: 270
+                        "y": 650
+                    consumeWorkflowJob:
+                        x: -515
+                        "y": 635
+                    processWorkflowJob:
+                        x: -59
+                        "y": 654
                     workflowPause:
                         x: -233
                         "y": 504
@@ -378,13 +388,13 @@ services:
         kubernetesWorkloadType: Deployment
         links:
             link1:
-                callSemantics: PriorityTaskPool
+                callSemantics: FunctionCall
                 from: callSequentialActivityA
                 poolName: Default Pool
                 priority: 2
                 to: callSequentialActivityB
             link2:
-                callSemantics: TaskPool
+                callSemantics: FunctionCall
                 from: callSequentialActivityB
                 poolName: Default Pool
                 to: processWorkflowJob
@@ -405,7 +415,7 @@ services:
                 from: consumeFanOutActivityC
                 to: processFanOutActivityC
             link7:
-                callSemantics: TaskPool
+                callSemantics: FunctionCall
                 from: consumeFanOutWorkflowJob
                 poolName: Default Pool
                 to: callFanOutActivityA
@@ -422,19 +432,19 @@ services:
                 from: consumeWorkflowJob
                 to: workflowPause
             link11:
-                callSemantics: PriorityTaskPool
+                callSemantics: FunctionCall
                 from: splitActivityAResult
                 poolName: Default Pool
                 priority: 2
                 to: callFanOutActivityB
             link12:
-                callSemantics: PriorityTaskPool
+                callSemantics: FunctionCall
                 from: splitActivityAResult
                 poolName: Default Pool
                 priority: 7
                 to: callFanOutActivityC
             link13:
-                callSemantics: TaskPool
+                callSemantics: FunctionCall
                 from: workflowPause
                 poolName: Default Pool
                 to: callSequentialActivityA
@@ -443,7 +453,7 @@ services:
         modulePath: github.com/gorundebug/cppexample-automationservice
         name: Automation Service
         pipelines:
-            automation:
+            activityJob:
                 activityPause:
                     duration: 250
                     functionDescription: |
@@ -455,6 +465,78 @@ services:
                     name: Activity Pause
                     source: consumeActivityJob
                     type: Delay
+                consumeActivityJob:
+                    endpoint: activityJob
+                    name: Consume Activity Job
+                    source: processActivityJob
+                    type: Input
+                    valueType: automationJob
+                processActivityJob:
+                    functionDescription: |
+                        Record Activity progress with DurableCallHeartbeat and return the processed job result.
+                    functionInitializerGroup: ""
+                    functionModule: ""
+                    functionName: ProcessActivityJob
+                    functionPackage: automation
+                    name: Process Activity Job
+                    source: activityPause
+                    type: Map
+                    valueType: automationJob
+            fanOutActivityA:
+                consumeFanOutActivityA:
+                    endpoint: fanOutActivityA
+                    name: Consume Fan-Out Activity A
+                    source: processFanOutActivityA
+                    type: Input
+                    valueType: automationJob
+                processFanOutActivityA:
+                    functionDescription: |
+                        Return Activity A's typed result before the Workflow Split.
+                    functionInitializerGroup: ""
+                    functionModule: ""
+                    functionName: ProcessFanoutActivityA
+                    functionPackage: automation
+                    name: Process Fan-Out Activity A
+                    source: consumeFanOutActivityA
+                    type: Map
+                    valueType: automationJob
+            fanOutActivityB:
+                consumeFanOutActivityB:
+                    endpoint: fanOutActivityB
+                    name: Consume Fan-Out Activity B
+                    source: processFanOutActivityB
+                    type: Input
+                    valueType: automationJob
+                processFanOutActivityB:
+                    functionDescription: |
+                        Return Activity B's typed fan-out result.
+                    functionInitializerGroup: ""
+                    functionModule: ""
+                    functionName: ProcessFanoutActivityB
+                    functionPackage: automation
+                    name: Process Fan-Out Activity B
+                    source: consumeFanOutActivityB
+                    type: Map
+                    valueType: automationJob
+            fanOutActivityC:
+                consumeFanOutActivityC:
+                    endpoint: fanOutActivityC
+                    name: Consume Fan-Out Activity C
+                    source: processFanOutActivityC
+                    type: Input
+                    valueType: automationJob
+                processFanOutActivityC:
+                    functionDescription: |
+                        Return Activity C's typed fan-out result.
+                    functionInitializerGroup: ""
+                    functionModule: ""
+                    functionName: ProcessFanoutActivityC
+                    functionPackage: automation
+                    name: Process Fan-Out Activity C
+                    source: consumeFanOutActivityC
+                    type: Map
+                    valueType: automationJob
+            fanOutWorkflowJob:
                 callFanOutActivityA:
                     endpoint: fanOutActivityA
                     name: Call Fan-Out Activity A
@@ -473,80 +555,10 @@ services:
                     source: splitActivityAResult
                     type: Sink
                     valueType: automationJob
-                callSequentialActivityA:
-                    endpoint: sequentialActivityA
-                    name: Call Sequential Activity A
-                    source: workflowPause
-                    type: Sink
-                    valueType: automationJob
-                callSequentialActivityB:
-                    endpoint: sequentialActivityB
-                    name: Call Sequential Activity B
-                    source: callSequentialActivityA
-                    type: Sink
-                    valueType: automationJob
-                consumeActivityJob:
-                    endpoint: activityJob
-                    name: Consume Activity Job
-                    source: processActivityJob
-                    type: Input
-                    valueType: automationJob
-                consumeFanOutActivityA:
-                    endpoint: fanOutActivityA
-                    name: Consume Fan-Out Activity A
-                    source: processFanOutActivityA
-                    type: Input
-                    valueType: automationJob
-                consumeFanOutActivityB:
-                    endpoint: fanOutActivityB
-                    name: Consume Fan-Out Activity B
-                    source: processFanOutActivityB
-                    type: Input
-                    valueType: automationJob
-                consumeFanOutActivityC:
-                    endpoint: fanOutActivityC
-                    name: Consume Fan-Out Activity C
-                    source: processFanOutActivityC
-                    type: Input
-                    valueType: automationJob
                 consumeFanOutWorkflowJob:
                     endpoint: fanOutWorkflowJob
                     name: Consume Fan-Out Workflow Job
                     type: Input
-                    valueType: automationJob
-                consumeSequentialActivityA:
-                    endpoint: sequentialActivityA
-                    name: Consume Sequential Activity A
-                    source: processSequentialActivityA
-                    type: Input
-                    valueType: automationJob
-                consumeSequentialActivityB:
-                    endpoint: sequentialActivityB
-                    name: Consume Sequential Activity B
-                    source: processSequentialActivityB
-                    type: Input
-                    valueType: automationJob
-                consumeWorkflowJob:
-                    endpoint: workflowJob
-                    name: Consume Workflow Job
-                    source: processWorkflowJob
-                    type: Input
-                    valueType: automationJob
-                localSchedule:
-                    endpoint: localSchedule
-                    name: Local Schedule
-                    type: Input
-                    valueType: automationJob
-                observeActivityResult:
-                    functionDescription: |
-                        Preserve the result returned through the on-demand Activity endpoint.
-                    functionInitializerGroup: ""
-                    functionModule: ""
-                    functionName: ObserveActivityResult
-                    functionPackage: automation
-                    name: Observe Activity Result
-                    source: submitActivityJob
-                    type: Map
                     valueType: automationJob
                 observeFanOutActivityB:
                     functionDescription: |
@@ -570,61 +582,11 @@ services:
                     source: callFanOutActivityC
                     type: Map
                     valueType: automationJob
-                observeWorkflowResult:
-                    functionDescription: |
-                        Preserve the result returned through the on-demand Workflow endpoint.
-                    functionInitializerGroup: ""
-                    functionModule: ""
-                    functionName: ObserveWorkflowResult
-                    functionPackage: automation
-                    name: Observe Workflow Result
-                    source: submitWorkflowJob
-                    type: Map
-                    valueType: automationJob
-                processActivityJob:
-                    functionDescription: |
-                        Record Activity progress with DurableCallHeartbeat and return the processed job result.
-                    functionInitializerGroup: ""
-                    functionModule: ""
-                    functionName: ProcessActivityJob
-                    functionPackage: automation
-                    name: Process Activity Job
-                    source: activityPause
-                    type: Map
-                    valueType: automationJob
-                processFanOutActivityA:
-                    functionDescription: |
-                        Return Activity A's typed result before the Workflow Split.
-                    functionInitializerGroup: ""
-                    functionModule: ""
-                    functionName: ProcessFanoutActivityA
-                    functionPackage: automation
-                    name: Process Fan-Out Activity A
-                    source: consumeFanOutActivityA
-                    type: Map
-                    valueType: automationJob
-                processFanOutActivityB:
-                    functionDescription: |
-                        Return Activity B's typed fan-out result.
-                    functionInitializerGroup: ""
-                    functionModule: ""
-                    functionName: ProcessFanoutActivityB
-                    functionPackage: automation
-                    name: Process Fan-Out Activity B
-                    source: consumeFanOutActivityB
-                    type: Map
-                    valueType: automationJob
-                processFanOutActivityC:
-                    functionDescription: |
-                        Return Activity C's typed fan-out result.
-                    functionInitializerGroup: ""
-                    functionModule: ""
-                    functionName: ProcessFanoutActivityC
-                    functionPackage: automation
-                    name: Process Fan-Out Activity C
-                    source: consumeFanOutActivityC
-                    type: Map
-                    valueType: automationJob
+                splitActivityAResult:
+                    name: Split Activity A Result
+                    source: callFanOutActivityA
+                    type: Split
+            scheduledActivity:
                 processScheduledActivity:
                     functionDescription: |
                         Return the visible result of one scheduled Activity execution.
@@ -634,50 +596,6 @@ services:
                     functionPackage: automation
                     name: Process Scheduled Activity
                     source: scheduledActivityPause
-                    type: Map
-                    valueType: automationJob
-                processScheduledWorkflow:
-                    functionDescription: |
-                        Return the visible result of one scheduled Workflow execution.
-                    functionInitializerGroup: ""
-                    functionModule: ""
-                    functionName: ProcessScheduledWorkflow
-                    functionPackage: automation
-                    name: Process Scheduled Workflow
-                    source: scheduledWorkflowPause
-                    type: Map
-                    valueType: automationJob
-                processSequentialActivityA:
-                    functionDescription: |
-                        Return sequential Activity A's typed result to its Temporal sink.
-                    functionInitializerGroup: ""
-                    functionModule: ""
-                    functionName: ProcessSequentialActivityA
-                    functionPackage: automation
-                    name: Process Sequential Activity A
-                    source: consumeSequentialActivityA
-                    type: Map
-                    valueType: automationJob
-                processSequentialActivityB:
-                    functionDescription: |
-                        Return sequential Activity B's typed result to its Temporal sink.
-                    functionInitializerGroup: ""
-                    functionModule: ""
-                    functionName: ProcessSequentialActivityB
-                    functionPackage: automation
-                    name: Process Sequential Activity B
-                    source: consumeSequentialActivityB
-                    type: Map
-                    valueType: automationJob
-                processWorkflowJob:
-                    functionDescription: |
-                        Continue the Workflow as new once, then return its final result.
-                    functionInitializerGroup: ""
-                    functionModule: ""
-                    functionName: ProcessWorkflowJob
-                    functionPackage: automation
-                    name: Process Workflow Job
-                    source: callSequentialActivityB
                     type: Map
                     valueType: automationJob
                 scheduledActivityPause:
@@ -691,6 +609,24 @@ services:
                     name: Scheduled Activity Pause
                     source: temporalActivitySchedule
                     type: Delay
+                temporalActivitySchedule:
+                    endpoint: temporalActivitySchedule
+                    name: Temporal Activity Schedule
+                    source: processScheduledActivity
+                    type: Input
+                    valueType: automationJob
+            scheduledWorkflow:
+                processScheduledWorkflow:
+                    functionDescription: |
+                        Return the visible result of one scheduled Workflow execution.
+                    functionInitializerGroup: ""
+                    functionModule: ""
+                    functionName: ProcessScheduledWorkflow
+                    functionPackage: automation
+                    name: Process Scheduled Workflow
+                    source: scheduledWorkflowPause
+                    type: Map
+                    valueType: automationJob
                 scheduledWorkflowPause:
                     duration: 250
                     functionDescription: |
@@ -702,10 +638,76 @@ services:
                     name: Scheduled Workflow Pause
                     source: temporalWorkflowSchedule
                     type: Delay
-                splitActivityAResult:
-                    name: Split Activity A Result
-                    source: callFanOutActivityA
-                    type: Split
+                temporalWorkflowSchedule:
+                    endpoint: temporalWorkflowSchedule
+                    name: Temporal Workflow Schedule
+                    source: processScheduledWorkflow
+                    type: Input
+                    valueType: automationJob
+            sequentialActivityA:
+                consumeSequentialActivityA:
+                    endpoint: sequentialActivityA
+                    name: Consume Sequential Activity A
+                    source: processSequentialActivityA
+                    type: Input
+                    valueType: automationJob
+                processSequentialActivityA:
+                    functionDescription: |
+                        Return sequential Activity A's typed result to its Temporal sink.
+                    functionInitializerGroup: ""
+                    functionModule: ""
+                    functionName: ProcessSequentialActivityA
+                    functionPackage: automation
+                    name: Process Sequential Activity A
+                    source: consumeSequentialActivityA
+                    type: Map
+                    valueType: automationJob
+            sequentialActivityB:
+                consumeSequentialActivityB:
+                    endpoint: sequentialActivityB
+                    name: Consume Sequential Activity B
+                    source: processSequentialActivityB
+                    type: Input
+                    valueType: automationJob
+                processSequentialActivityB:
+                    functionDescription: |
+                        Return sequential Activity B's typed result to its Temporal sink.
+                    functionInitializerGroup: ""
+                    functionModule: ""
+                    functionName: ProcessSequentialActivityB
+                    functionPackage: automation
+                    name: Process Sequential Activity B
+                    source: consumeSequentialActivityB
+                    type: Map
+                    valueType: automationJob
+            submitAutomationJobs:
+                localSchedule:
+                    endpoint: localSchedule
+                    name: Local Schedule
+                    type: Input
+                    valueType: automationJob
+                observeActivityResult:
+                    functionDescription: |
+                        Preserve the result returned through the on-demand Activity endpoint.
+                    functionInitializerGroup: ""
+                    functionModule: ""
+                    functionName: ObserveActivityResult
+                    functionPackage: automation
+                    name: Observe Activity Result
+                    source: submitActivityJob
+                    type: Map
+                    valueType: automationJob
+                observeWorkflowResult:
+                    functionDescription: |
+                        Preserve the result returned through the on-demand Workflow endpoint.
+                    functionInitializerGroup: ""
+                    functionModule: ""
+                    functionName: ObserveWorkflowResult
+                    functionPackage: automation
+                    name: Observe Workflow Result
+                    source: submitWorkflowJob
+                    type: Map
+                    valueType: automationJob
                 splitOnDemandJobs:
                     name: Split On-Demand Jobs
                     source: localSchedule
@@ -728,17 +730,35 @@ services:
                     source: splitOnDemandJobs
                     type: Sink
                     valueType: automationJob
-                temporalActivitySchedule:
-                    endpoint: temporalActivitySchedule
-                    name: Temporal Activity Schedule
-                    source: processScheduledActivity
+            workflowJob:
+                callSequentialActivityA:
+                    endpoint: sequentialActivityA
+                    name: Call Sequential Activity A
+                    source: workflowPause
+                    type: Sink
+                    valueType: automationJob
+                callSequentialActivityB:
+                    endpoint: sequentialActivityB
+                    name: Call Sequential Activity B
+                    source: callSequentialActivityA
+                    type: Sink
+                    valueType: automationJob
+                consumeWorkflowJob:
+                    endpoint: workflowJob
+                    name: Consume Workflow Job
+                    source: processWorkflowJob
                     type: Input
                     valueType: automationJob
-                temporalWorkflowSchedule:
-                    endpoint: temporalWorkflowSchedule
-                    name: Temporal Workflow Schedule
-                    source: processScheduledWorkflow
-                    type: Input
+                processWorkflowJob:
+                    functionDescription: |
+                        Continue the Workflow as new once, then return its final result.
+                    functionInitializerGroup: ""
+                    functionModule: ""
+                    functionName: ProcessWorkflowJob
+                    functionPackage: automation
+                    name: Process Workflow Job
+                    source: callSequentialActivityB
+                    type: Map
                     valueType: automationJob
                 workflowPause:
                     duration: 250

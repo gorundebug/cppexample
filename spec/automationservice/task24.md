@@ -27,10 +27,10 @@ Return the visible result of one scheduled Workflow execution.
 
 ## Checklist
 
-- [ ] Read [`spec/rules.md`](../rules.md), especially the `Go` section
-- [ ] Open `automationservice/internal/functions/automation/processscheduledworkflow.go` and preserve its generated contract
-- [ ] Implement the Go function and propagate the received `context.Context`
-- [ ] Run `make test`
-- [ ] Implement meaningful assertions in `automationservice/internal/functions/automation/processscheduledworkflow_test.go`
-- [ ] Re-read this checklist
-- [ ] Append to `spec/progress.md`: `- [x] automationservice/task24.md — ProcessScheduledWorkflow — Go — done`
+- [x] Read [`spec/rules.md`](../rules.md), especially the `Go` section
+- [x] Open `automationservice/internal/functions/automation/processscheduledworkflow.go` and preserve its generated contract
+- [x] Implement the Go function and propagate the received `context.Context`
+- [x] Run `make test`
+- [x] Implement meaningful assertions in `automationservice/internal/functions/automation/processscheduledworkflow_test.go`
+- [x] Re-read this checklist
+- [x] Append to `spec/progress.md`: `- [x] automationservice/task24.md — ProcessScheduledWorkflow — Go — done`

@@ -14,7 +14,11 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 os.chdir(ROOT)
 os.umask(0o077)
-KUBE = ['docker', 'compose', '-f', 'docker-compose.kubernetes.yml', 'exec', '-T',
+COMPOSE = ['docker', 'compose']
+if os.environ.get('KUBERNETES_COMPOSE_PROJECT'):
+    COMPOSE += ['--project-name', os.environ['KUBERNETES_COMPOSE_PROJECT']]
+COMPOSE += ['-f', os.environ.get('KUBERNETES_COMPOSE_FILE', 'docker-compose.kubernetes.yml')]
+KUBE = [*COMPOSE, 'exec', '-T',
         'kubernetes', 'kubectl', '-n', 'vault-system', 'exec', '-i', 'vault-0', '--']
 SERVICE_TARGETS = {
     'analyticsservice-env': [{'kind': 'Deployment', 'name': 'analyticsservice'}],

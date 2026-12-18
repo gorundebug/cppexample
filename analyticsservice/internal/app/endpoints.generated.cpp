@@ -35,6 +35,17 @@ void ServiceEndpoints::initDataSinks(const config::Config& cfg, ServiceGenerated
                           servicelib::Payload<example::analytics_service::types::AnalyticsEvent>::make(value));
       };
   service.registerDataSink(endpoints_.write_cycle_analytics);
+  endpoints_.write_substream_analytics =
+      std::make_shared<WriteSubstreamAnalyticsCustomSinkEndpoint>(
+          streams_.write_substream_analytics.get(),
+          *functions_.write_substream_analytics);
+  bindings_.write_substream_analytics.consume =
+      [endpoint = endpoints_.write_substream_analytics.get()](
+          servicelib::MessageContext context, const example::analytics_service::types::AnalyticsResult& value) {
+        endpoint->consume(std::move(context),
+                          servicelib::Payload<example::analytics_service::types::AnalyticsResult>::make(value));
+      };
+  service.registerDataSink(endpoints_.write_substream_analytics);
   endpoints_.write_joined_analytics =
       std::make_shared<WriteJoinedAnalyticsCustomSinkEndpoint>(
           streams_.write_joined_analytics.get(),
@@ -68,17 +79,6 @@ void ServiceEndpoints::initDataSinks(const config::Config& cfg, ServiceGenerated
                           servicelib::Payload<example::analytics_service::types::AnalyticsResult>::make(value));
       };
   service.registerDataSink(endpoints_.write_standard_analytics);
-  endpoints_.write_substream_analytics =
-      std::make_shared<WriteSubstreamAnalyticsCustomSinkEndpoint>(
-          streams_.write_substream_analytics.get(),
-          *functions_.write_substream_analytics);
-  bindings_.write_substream_analytics.consume =
-      [endpoint = endpoints_.write_substream_analytics.get()](
-          servicelib::MessageContext context, const example::analytics_service::types::AnalyticsResult& value) {
-        endpoint->consume(std::move(context),
-                          servicelib::Payload<example::analytics_service::types::AnalyticsResult>::make(value));
-      };
-  service.registerDataSink(endpoints_.write_substream_analytics);
 }
 
 void ServiceEndpoints::initDataSources(const config::Config& cfg, ServiceGenerated& service) {

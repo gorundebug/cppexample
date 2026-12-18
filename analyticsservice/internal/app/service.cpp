@@ -11,12 +11,9 @@ void Service::customMakersInit(servicelib::Context context) {
   (void)context;
   makers_.invoke_analytics_substream = [substream =
       getAnalyzeAnalyticsSubstreamSubStream()](
-      servicelib::Context, const servicelib::config::MapStreamConfig&, servicelib::IServiceEnvironment&) {
-    return userver::utils::Async(
-        "make-invoke-analytics-substream",
-        [substream] {
-          return std::make_unique<functions::InvokeAnalyticsSubstream>(substream);
-        });
+      servicelib::Context context, const servicelib::config::MapStreamConfig& config, servicelib::IServiceEnvironment& environment) {
+    const functions::InvokeAnalyticsSubstreamDependencies dependencies{.analyzeAnalyticsSubstream = substream};
+    return functions::MakeInvokeAnalyticsSubstream(std::move(context), config, environment, &dependencies);
   };
 }
 

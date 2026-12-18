@@ -1,0 +1,707 @@
+#!/usr/bin/env python3
+"""Deterministic Service Architect implementation and task checks.
+
+This file and its rule catalog are shipped by servicegen. The project-specific
+index is produced from actual template output receipts and the graph model.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from collections import Counter, defaultdict
+from pathlib import Path
+
+from architecture_syntax_generated import Syntax, parser_for, scan_task, scaffold_test, has_rust_inline_test
+
+
+CATALOG = Path(__file__).with_name("architecture-rules.generated.json")
+if not CATALOG.is_file():
+    CATALOG = Path(__file__).with_name("architecture-rules.json")
+INDEX = "spec/tasks.generated.json"
+INTEGRITY = "scripts/architecture-integrity.generated.json"
+PROGRESS = "spec/progress.md"
+EVIDENCE = "spec/verification.json"
+CODE_SUFFIXES = {".go", ".py", ".ts", ".tsx", ".rs", ".cpp", ".cc", ".cxx", ".hpp", ".h", ".hh"}
+FINGERPRINT_SUFFIXES = CODE_SUFFIXES | {
+    ".json", ".toml", ".yaml", ".yml", ".mod", ".sum", ".lock", ".proto", ".sql", ".mk", ".sh", ".cmake", ".txt",
+}
+SKIP_DIRS = {".git", ".servicegen", ".service-architect", ".venv", "venv", "tools", "node_modules", "__pycache__",
+             "build", "dist", "target", ".dependencies", ".artifacts", ".cache", ".pytest_cache", ".mypy_cache", ".ruff_cache"}
+TASK_HEADING = re.compile(r"^# Task \d+/\d+: `([^`]+)`$", re.M)
+TASK_FIELD = re.compile(r"^\|\s*([^|]+?)\s*\|\s*`([^`]+)`\s*\|$", re.M)
+CHECKBOX = re.compile(r"^- \[([ xX])\] (.*)$", re.M)
+COMPLETE = re.compile(r"^- \[x\] (\S+/task\d+\.md)[ \t]+[-–—][ \t]+(.+?)[ \t]+[-–—][ \t]+(.+?)[ \t]+[-–—][ \t]+done[ \t]*$", re.M)
+RUN = re.compile(r"^Run `([^`]+)`")
+# Accept only known generated commands, never arbitrary shell text in a task.
+VERIFICATION_COMMANDS = {
+    "make test": ("make", "test"),
+    "cargo test --workspace --all-targets": ("make", "test"),
+    "./scripts/python/test.generated.sh": ("make", "test"),
+    "./scripts/test.generated.sh": ("make", "test"),
+    "./scripts/python/typecheck.generated.sh": ("make", "python-lint"),
+    "make build": ("make", "build"),
+    "make integration-test": ("make", "integration-test"),
+}
+
+
+def digest(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def read_json(path: Path) -> dict:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError(f"Expected a JSON object in {path.name}")
+    return data
+
+
+def confined(project: Path, relative: str) -> Path:
+    path = (project / relative).resolve()
+    if not path.is_relative_to(project) or path == project:
+        raise ValueError(f"Path escapes the project: {relative}")
+    return path
+
+
+def read_text(path: Path) -> str:
+    return path.read_text(encoding="utf-8") if path.is_file() else ""
+
+
+def task_fields(document: str) -> dict:
+    header = re.split(r"^## ", document, maxsplit=1, flags=re.M)[0]
+    return dict(TASK_FIELD.findall(header))
+
+
+def update_checklist(document: str, replacement):
+    return re.sub(r"(^## Checklist[ \t]*\n)(.*?)(?=^## |\Z)",
+                  lambda match: match.group(1) + CHECKBOX.sub(replacement, match.group(2)),
+                  document, count=1, flags=re.M | re.S)
+
+
+def stable_document(text: str) -> str:
+    return update_checklist(text, lambda match: "- [ ] " + match.group(2))
+
+
+def progress_identity(task: dict) -> tuple[str, str, str]:
+    return task["owner"], task["name"], task["language"]
+
+
+def completed(progress: str) -> set[tuple[str, str, str]]:
+    return {(str(Path(path).parent), name, language) for path, name, language in COMPLETE.findall(progress)}
+
+
+def task_entry(task: dict) -> str:
+    return f'- [x] {task["path"].removeprefix("spec/")} — {task["name"]} — {task["language"]} — done'
+
+
+def git(project: Path, *args: str) -> bytes:
+    result = subprocess.run(["git", "-C", str(project), *args], stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
+    if result.returncode:
+        raise ValueError(result.stderr.decode(errors="replace").strip() or "Git command failed")
+    return result.stdout
+
+
+def path_list(data: bytes) -> set[str]:
+    return {os.fsdecode(name) for name in data.split(b"\0") if name}
+
+
+def changed_files(project: Path, base: str | None) -> tuple[set[str], str | None]:
+    try:
+        git(project, "rev-parse", "--verify", "HEAD")
+    except (OSError, ValueError):
+        if base:
+            raise ValueError(f"Cannot compare against {base}: project has no Git HEAD")
+        return set(), None
+    revision = base or os.environ.get("CI_MERGE_REQUEST_DIFF_BASE_SHA") or os.environ.get("SA_ARCHITECTURE_BASE") or "HEAD"
+    git(project, "rev-parse", "--verify", f"{revision}^{{commit}}")
+    changed = path_list(git(project, "diff", "--name-only", "--no-renames", "-z", "--relative", revision, "--", "."))
+    changed |= path_list(git(project, "ls-files", "--others", "--exclude-standard", "-z", "--", "."))
+    return changed, revision
+
+
+def project_files(project: Path):
+    # Git is preferable because it honors project-specific generated/build ignores.
+    try:
+        candidates = sorted(path_list(git(project, "ls-files", "--cached", "--others", "--exclude-standard", "-z", "--", ".")))
+    except (OSError, ValueError):
+        candidates = []
+        for directory, dirs, names in os.walk(project):
+            dirs[:] = sorted(name for name in dirs if name not in SKIP_DIRS and not name.startswith("."))
+            candidates.extend((Path(directory) / name).relative_to(project).as_posix() for name in sorted(names))
+    for relative in candidates:
+        parts = Path(relative).parts
+        if not parts or any(part in SKIP_DIRS for part in parts) or relative == EVIDENCE:
+            continue
+        if relative.startswith("spec/") and relative != INDEX:
+            continue
+        file = Path(relative)
+        if file.suffix not in FINGERPRINT_SUFFIXES and file.name not in {"Makefile", "Dockerfile"}:
+            continue
+        path = confined(project, relative)
+        if path.is_file() and not (project / relative).is_symlink():
+            yield relative, path
+
+
+def fingerprint(project: Path) -> str:
+    hasher = hashlib.sha256()
+    for relative, file in sorted(project_files(project)):
+        hasher.update(relative.encode("utf-8") + b"\0" + bytes.fromhex(digest(file.read_bytes())))
+    return hasher.hexdigest()
+
+
+class Report:
+    def __init__(self, catalog: dict):
+        self.catalog = catalog
+        self.rules = {rule["id"]: rule for rule in catalog["rules"]}
+        self.diagnostics: list[dict] = []
+        self.applied: set[str] = set()
+        self.unverified: set[str] = set()
+        self.review: set[str] = set()
+        self.analyzed_tasks = 0
+        self.not_applicable: set[str] = set()
+
+    def check(self, *rules: str):
+        self.applied.update(rules)
+
+    def issue(self, code: str, message: str, *, file: str | None = None, line: int | None = None,
+              task: dict | None = None, service: dict | None = None, severity: str | None = None) -> dict:
+        rule = self.rules[code]
+        diagnostic = {"code": code, "severity": severity or rule["severity"], "message": message,
+                      "remediation": rule["remediation"]}
+        if file:
+            diagnostic["file"] = file
+        if line:
+            diagnostic["line"] = line
+        if task:
+            diagnostic.update(task=task["path"], taskId=task["id"], function=task["name"], uses=[{key: use[key] for key in ("serviceId", "streamId", "pipeline") if key in use} for use in task.get("uses") or []])
+        if service:
+            diagnostic["service"] = service["name"]
+        self.diagnostics.append(diagnostic)
+        self.applied.add(code)
+        return diagnostic
+
+    def results(self) -> list[dict]:
+        violations = {item["code"] for item in self.diagnostics if item["severity"] in {"error", "warning"}}
+        results = []
+        for rule in self.catalog["rules"]:
+            code = rule["id"]
+            if code in violations:
+                status = "violation"
+            elif code in self.unverified:
+                status = "unverified"
+            elif code in self.not_applicable:
+                status = "not_applicable"
+            elif rule["verificationMode"] == "review" or code in self.review or (rule["verificationMode"] == "partial" and code in self.applied):
+                status = "review_required"
+            elif code in self.applied:
+                status = "passed"
+            else:
+                status = "not_applicable"
+            results.append({"code": code, "title": rule["title"], "status": status, "check": rule["check"],
+                            "coverageIncomplete": code in self.unverified,
+                            "requirement": rule["requirement"], "remediation": rule["remediation"],
+                            "verificationMode": rule["verificationMode"], "coverage": rule["coverage"]})
+        return results
+
+
+def check_integrity(project: Path, report: Report):
+    report.check("SA-GENERATED-001")
+    manifest = read_json(confined(project, INTEGRITY))
+    if manifest.get("schemaVersion") != "1.0" or not isinstance(manifest.get("files"), dict):
+        raise ValueError(f"Unsupported integrity manifest: {INTEGRITY}")
+    for relative, expected in sorted(manifest["files"].items()):
+        path = confined(project, relative)
+        source = path.suffix in CODE_SUFFIXES and not relative.startswith("scripts/")
+        if source:
+            report.check("SA-GENERATED-002")
+        if not path.is_file():
+            report.issue("SA-GENERATED-001", "Generator-owned file is missing", file=relative)
+        elif digest(path.read_bytes()) != expected:
+            code = "SA-GENERATED-002" if source else "SA-GENERATED-001"
+            report.issue(code, "Generator-owned file differs from its generated content", file=relative)
+
+
+def graph_reachability(service: dict) -> dict[int, set[int]]:
+    adjacency = defaultdict(set)
+    for stream in service.get("streams") or []:
+        for source in stream.get("sourceIds") or []:
+            adjacency[source].add(stream["id"])
+    return adjacency
+
+
+def descendants(adjacency: dict, start: int) -> set[int]:
+    visited = set()
+    pending = [start]
+    while pending:
+        current = pending.pop()
+        if current not in visited:
+            visited.add(current)
+            pending.extend(adjacency.get(current, ()))
+    return visited
+
+
+def check_graph(index: dict, report: Report) -> set[tuple[int, int]]:
+    workflow_nodes = set()
+    workflow_entries = {(use["serviceId"], use["streamId"]) for task in index["tasks"]
+                        if task.get("executionDomain", "").lower() == "workflow" for use in task.get("uses") or []}
+    for service in index["services"]:
+        streams = {stream["id"]: stream for stream in service.get("streams") or []}
+        adjacency = graph_reachability(service)
+        entries = [stream for stream in streams.values() if stream["operator"].lower() in {"input", "substream"}]
+        if entries:
+            report.check("SA-GRAPH-001")
+        by_pipeline = defaultdict(list)
+        for entry in entries:
+            domain = (service["id"], entry["id"])
+            if domain in workflow_entries:
+                workflow_nodes.update((service["id"], node) for node in descendants(adjacency, entry["id"]))
+            if not entry.get("pipeline"):
+                report.issue("SA-GRAPH-001", f'Entry {entry["name"]} has no named pipeline', service=service)
+            else:
+                by_pipeline[entry["pipeline"]].append(entry)
+        for pipeline, group in by_pipeline.items():
+            if len(group) < 2:
+                continue
+            reach = [descendants(adjacency, entry["id"]) for entry in group]
+            separate_entries = set()
+            # Intentional modeled business joins are legitimate. An independent
+            # pair without a shared explicit join must own separate pipelines.
+            for i, first in enumerate(group):
+                for j in range(i + 1, len(group)):
+                    second = group[j]
+                    common = reach[i] & reach[j]
+                    joins = {node for node in common if streams.get(node, {}).get("operator", "").lower() in {"join", "multijoin"}}
+                    if joins and all(node in joins or any(node in descendants(adjacency, join) for join in joins) for node in common):
+                        continue
+                    if common:
+                        report.issue("SA-GRAPH-001", f'Independent entries {first["name"]} and {second["name"]} share processing nodes in pipeline {pipeline}', service=service)
+                    else:
+                        separate_entries.update((first["name"], second["name"]))
+            if separate_entries:
+                report.issue("SA-GRAPH-001", f'Distinct entry paths in pipeline {pipeline}: {", ".join(sorted(separate_entries))}; review separate handler ownership', service=service, severity="warning")
+    return workflow_nodes
+
+
+def section(document: str, heading: str) -> str:
+    match = re.search(rf"^## {re.escape(heading)}\s*$\n(.*?)(?=^## |\Z)", document, re.M | re.S)
+    return match.group(1).strip() if match else ""
+
+
+def normalize_task_numbering(document: str) -> str:
+    normalized = TASK_HEADING.sub(lambda match: f"# Task 0/0: `{match.group(1)}`", stable_document(document), count=1)
+    return update_checklist(normalized, lambda match: "- [ ] Append to `spec/progress.md`: `SA_TASK_PROGRESS_ENTRY`" if match.group(2).startswith("Append to `spec/progress.md`") else match.group(0))
+
+
+def restore_task_numbering(document: str, template: str) -> str:
+    heading = TASK_HEADING.search(template)
+    if heading:
+        document = TASK_HEADING.sub(lambda _: heading.group(0), document, count=1)
+    append = next((item for _, item in CHECKBOX.findall(section(template, "Checklist")) if item.startswith("Append to `spec/progress.md`")), None)
+    if append:
+        document = update_checklist(document, lambda match: "- [ ] " + append if match.group(2).startswith("Append to `spec/progress.md`") else match.group(0))
+    return document
+
+
+def prepare_spec_merge(project: Path, incoming: Path):
+    """Merge task checklists by identity in the extracted archive before installation.
+
+    Previous generated document text is the merge base. For a legacy installation
+    without that base, preserve the existing document and require explicit review
+    of any changed contract rather than discarding user edits.
+    """
+    new_index = read_json(confined(incoming, INDEX))
+    old_index_path = confined(project, INDEX)
+    old_tasks = read_json(old_index_path).get("tasks", []) if old_index_path.is_file() else []
+    old_by_id = {task["id"]: task for task in old_tasks}
+    legacy = {}
+    for path in sorted((project / "spec").glob("*/task*.md")):
+        if not path.resolve().is_relative_to(project):
+            continue
+        document = path.read_text(encoding="utf-8")
+        heading = TASK_HEADING.search(document)
+        language = task_fields(document).get("Language")
+        if heading and language:
+            identity = (path.parent.name, heading.group(1), language, task_fields(document).get("File"))
+            if identity in legacy and legacy[identity] != document:
+                raise ValueError(f"Multiple existing task documents have identity {identity}; reconcile them before generation")
+            legacy[identity] = document
+    for task in new_index["tasks"]:
+        destination = confined(incoming, task["path"])
+        fresh = destination.read_text(encoding="utf-8")
+        previous = old_by_id.get(task["id"])
+        old_document = legacy.get((*progress_identity(task), task.get("implementation")), "")
+        print(task["path"])
+        if not old_document:
+            continue
+        old_unchecked = stable_document(old_document)
+        baseline = previous.get("document") if previous else None
+        if baseline:
+            with tempfile.TemporaryDirectory(prefix="sa-spec-merge-") as temporary:
+                paths = [Path(temporary) / name for name in ("current", "base", "incoming")]
+                for path, content in zip(paths, (normalize_task_numbering(old_document), normalize_task_numbering(baseline), normalize_task_numbering(fresh))):
+                    path.write_text(content, encoding="utf-8")
+                result = subprocess.run(["git", "merge-file", "--stdout", *map(str, paths)], capture_output=True, text=True, check=False)
+                if result.returncode:
+                    raise ValueError(f"Task {task['path']} has overlapping changes in the generated and user-edited specification; reconcile the old task before merging")
+                merged = restore_task_numbering(result.stdout, fresh)
+        else:
+            # Without the previous generated revision we cannot identify manual
+            # additions. Keep the existing document, changing only task numbering.
+            merged = restore_task_numbering(old_unchecked, fresh)
+        checked = {item for status, item in CHECKBOX.findall(section(old_document, "Checklist")) if status.lower() == "x"}
+        merged = update_checklist(merged, lambda match: "- [x] " + match.group(2) if match.group(2) in checked else match.group(0))
+        destination.write_text(merged, encoding="utf-8")
+
+
+def task_document(project: Path, task: dict, report: Report) -> str | None:
+    relative = task["path"]
+    document = read_text(confined(project, relative))
+    report.check("SA-TASK-001")
+    header = TASK_HEADING.search(document)
+    fields = task_fields(document)
+    if not header or header.group(1) != task["name"] or fields.get("Language") != task["language"]:
+        report.issue("SA-TASK-001", "Task does not match the generated business-function identity", file=relative, task=task)
+        return None
+    if task.get("implementation") != fields.get("File") or task.get("test") != fields.get("Test"):
+        report.issue("SA-TASK-001", "Task implementation or test path differs from the generated receipt", file=relative, task=task)
+        return None
+    baseline = task.get("document", "")
+    if baseline and any(section(document, name) != section(baseline, name) for name in ("Behaviour", "External contract", "Stream types")):
+        report.issue("SA-TASK-001", "Task behaviour or type/transport contract differs from the generated specification", file=relative, task=task)
+        return None
+    actual_commands = [match.group(1) for _, item in CHECKBOX.findall(section(document, "Checklist")) if (match := RUN.match(item))]
+    if actual_commands != task.get("commands", []):
+        report.issue("SA-TASK-001", "Task verification commands differ from the generated contract", file=relative, task=task)
+        return None
+    if any(command not in VERIFICATION_COMMANDS for command in actual_commands):
+        report.issue("SA-ANALYSIS-001", "Task contains an unsupported verification command", file=relative, task=task)
+        return None
+    return document
+
+
+def read_evidence(project: Path) -> dict:
+    path = confined(project, EVIDENCE)
+    if not path.is_file():
+        return {"schemaVersion": "1.0", "tasks": {}}
+    evidence = read_json(path)
+    if evidence.get("schemaVersion") != "1.0" or not isinstance(evidence.get("tasks"), dict):
+        raise ValueError(f"Unsupported verification evidence: {EVIDENCE}")
+    return evidence
+
+
+def valid_evidence(task: dict, document: str, receipt: dict | None, revision: str) -> bool:
+    if not isinstance(receipt, dict):
+        return False
+    commands = {tuple(VERIFICATION_COMMANDS[command]) for command in task.get("commands", [])}
+    results = {tuple(item.get("argv", [])) for item in receipt.get("results", []) if item.get("exitCode") == 0}
+    return (receipt.get("sourceFingerprint") == revision and receipt.get("taskFingerprint") == digest(stable_document(document).encode())
+            and receipt.get("commands") == task.get("commands", []) and commands <= results and bool(commands))
+
+
+def manual_checklist(document: str) -> list[str]:
+    return [item for checked, item in CHECKBOX.findall(section(document, "Checklist"))
+            if checked == " " and not RUN.match(item) and not item.startswith("Append to `spec/progress.md`")]
+
+
+def tasks_for_changes(index: dict, changed: set[str]):
+    direct = set()
+    exact = {path for task in index["tasks"] for path in (task.get("implementation"), task.get("test"), task["path"]) if path}
+    for task in index["tasks"]:
+        if changed & {task.get("implementation"), task.get("test"), task["path"]}:
+            direct.add(task["id"])
+    shared = {path for path in changed - exact if Path(path).suffix in CODE_SUFFIXES and "generated" not in Path(path).name}
+    return direct, shared
+
+
+def check_shared_impact(index: dict, report: Report, shared: set[str], verified_tasks: set[str]):
+    if not shared:
+        return
+    report.check("SA-TASK-004")
+    tasks = index["tasks"]
+    services = {service["id"]: service for service in index["services"]}
+    tasks_by_service = defaultdict(list)
+    for task in tasks:
+        for service_id in {use["serviceId"] for use in task.get("uses") or []}:
+            tasks_by_service[service_id].append(task)
+    by_service = defaultdict(list)
+    for relative in sorted(shared):
+        owners = [service for service in services.values() if relative.startswith(service["directory"] + "/")]
+        owner = max(owners, key=lambda service: len(service["directory"]), default=None)
+        if owner and owner["id"] not in tasks_by_service:
+            owner = None
+        by_service[owner["id"] if owner else None].append(relative)
+
+    # Project-level shared code can affect any service. Its verification scope
+    # already includes every service-level change, so report it only once.
+    if None in by_service:
+        by_service = {None: sorted(shared)}
+    for service_id, files in by_service.items():
+        affected = tasks if service_id is None else tasks_by_service[service_id]
+        pending = [task["path"] for task in affected if task["id"] not in verified_tasks]
+        if pending:
+            scope = services.get(service_id)
+            message = (f"Shared-code impact requires current verification for {len(pending)} of "
+                       f"{len(affected)} potentially affected tasks ({len(files)} changed files)")
+            diagnostic = report.issue("SA-TASK-004", message, file=files[0], service=scope)
+            diagnostic.update(relatedFiles=files, pendingTasks=sorted(pending))
+
+
+def check_tasks(project: Path, index: dict, report: Report, changed: set[str], *, all_tasks: bool, require_complete: bool,
+                verifying: set[str], base: str | None) -> tuple[dict, dict, dict, str | None]:
+    progress = completed(read_text(confined(project, PROGRESS)))
+    evidence = read_evidence(project)
+    tasks = index["tasks"]
+    identities = Counter(progress_identity(task) for task in tasks)
+    progress_paths = {path for path, _, _ in COMPLETE.findall(read_text(confined(project, PROGRESS)))}
+    known_paths = {task["path"] for task in tasks}
+    for path in sorted((project / "spec").glob("*/task*.md")):
+        relative = path.relative_to(project).as_posix()
+        if relative not in known_paths:
+            report.issue("SA-TASK-001", "Existing task is absent from the current generated task index; review obsolete task ownership", file=relative, severity="warning")
+    direct, shared = tasks_for_changes(index, changed)
+    documents = {}
+    counts = {"total": len(tasks), "complete": 0, "recorded": 0, "pending": 0, "stale": 0, "changed": len(direct)}
+    revision = None
+    verified_tasks = set()
+    for task in tasks:
+        document = task_document(project, task, report)
+        if document is None:
+            counts["pending"] += 1
+            continue
+        documents[task["id"]] = document
+        identity = progress_identity(task)
+        recorded = identity in progress and (identities[identity] == 1 or task["path"].removeprefix("spec/") in progress_paths)
+        if recorded:
+            counts["recorded"] += 1
+        receipt = evidence["tasks"].get(task["id"])
+        if recorded and receipt and revision is None:
+            revision = fingerprint(project)
+        verified = recorded and revision is not None and valid_evidence(task, document, receipt, revision) and not manual_checklist(document)
+        if verified:
+            counts["complete"] += 1
+            verified_tasks.add(task["id"])
+        elif recorded:
+            counts["stale"] += 1
+        else:
+            counts["pending"] += 1
+        if task["id"] in verifying:
+            continue
+        if require_complete or task["id"] in direct:
+            report.check("SA-TASK-002", "SA-TASK-003")
+            if not recorded:
+                report.issue("SA-TASK-002", "Affected task has no completion in spec/progress.md", task=task, file=task["path"])
+            elif not verified:
+                report.issue("SA-TASK-003", "Task completion lacks current verification evidence or has an open checklist", task=task, file=task["path"])
+    if not base and not require_complete:
+        report.unverified.add("SA-TASK-002")
+    elif not require_complete and not direct:
+        report.check("SA-TASK-002", "SA-TASK-003")
+    check_shared_impact(index, report, shared, verified_tasks)
+    return documents, evidence, counts, revision
+
+
+def check_sources(project: Path, index: dict, report: Report, documents: dict, changed: set[str], all_tasks: bool,
+                  verifying: set[str], workflow_nodes: set[tuple[int, int]]):
+    cache = {}
+    parsed = {}
+    direct, _ = tasks_for_changes(index, changed)
+    transports = defaultdict(set)
+    for binding in index.get("transports") or []:
+        transports[binding["target"]].add(binding["protocol"])
+    progress = completed(read_text(confined(project, PROGRESS)))
+    for task in index["tasks"]:
+        if not all_tasks and task["id"] not in direct | verifying:
+            continue
+        relative = task.get("implementation")
+        if not relative:
+            # Runtime-owned metadata tasks have no editable business implementation.
+            continue
+        path = confined(project, relative)
+        if not path.is_file():
+            report.issue("SA-MAKER-002", "Generated implementation receipt refers to a missing source file", file=relative, task=task)
+            continue
+        if task.get("test") and not confined(project, task["test"]).is_file():
+            report.issue("SA-TASK-001", "Generated primary test file is missing", file=task["test"], task=task)
+        key = (task["target"], relative)
+        try:
+            if key not in parsed:
+                parsed[key] = Syntax(task["target"], path.read_bytes(), parser_for(task["target"], cache))
+            syntax = parsed[key]
+        except (ImportError, KeyError, ValueError, OSError) as exc:
+            report.issue("SA-ANALYSIS-001", f"Cannot parse {task['target']} source: {exc}", file=relative, task=task)
+            report.unverified.update({"SA-ANALYSIS-001", "SA-MAKER-001", "SA-MAKER-002", "SA-CONTEXT-001", "SA-CONFIG-001", "SA-TRANSPORT-001"})
+            continue
+        if syntax.has_unresolved_syntax():
+            report.issue("SA-ANALYSIS-001", "Syntax parser did not fully parse this file; use the language compiler to resolve coverage",
+                         file=relative, task=task, severity="warning")
+            report.unverified.update({"SA-ANALYSIS-001", "SA-MAKER-001", "SA-MAKER-002", "SA-CONTEXT-001", "SA-CONFIG-001", "SA-TRANSPORT-001"})
+            continue
+        workflow = any((use["serviceId"], use["streamId"]) in workflow_nodes for use in task.get("uses") or [])
+        completing = task["id"] in verifying or progress_identity(task) in progress
+        report.analyzed_tasks += 1
+        scan_task(report, task, syntax, transports[task["target"]], workflow, completing)
+        if task["target"] == "rust" and "#[cfg(test)]" in task.get("document", "") and not has_rust_inline_test(syntax):
+            report.issue("SA-TASK-005", "Task requires an inline Rust test; no test attribute was found in the implementation module",
+                         file=relative, task=task, severity="error" if completing else "warning")
+        test_path = task.get("test")
+        if test_path and confined(project, test_path).is_file():
+            test_syntax = Syntax(task["target"], confined(project, test_path).read_bytes(), parser_for(task["target"], cache))
+            for node, message in scaffold_test(test_syntax):
+                report.issue("SA-TASK-005", message, file=test_path, line=node.start_point.row + 1, task=task,
+                             severity="error" if completing else "warning")
+
+
+def verification_commands(tasks: list[dict], documents: dict) -> list[tuple[str, ...]]:
+    if not tasks:
+        raise ValueError("No tasks selected for verification")
+    commands = set()
+    for task in tasks:
+        if documents.get(task["id"]) is None or not task.get("commands"):
+            raise ValueError(f"Task has no valid generated verification commands: {task['path']}")
+        commands.update(VERIFICATION_COMMANDS[command] for command in task["commands"])
+    return sorted(commands)
+
+
+def record_verification(project: Path, report: Report, tasks: list[dict], documents: dict, evidence: dict, revision: str) -> bool:
+    commands = verification_commands(tasks, documents)
+    report.check("SA-TASK-002", "SA-TASK-003")
+    if fingerprint(project) != revision:
+        report.issue("SA-TASK-003", "Source files changed during verification; rerun verification after stopping code changes")
+        return False
+    # The generated launcher invokes these Make targets and calls this phase
+    # only when they succeed. Evidence is not cryptographic attestation.
+    results = [{"argv": list(command), "exitCode": 0} for command in commands]
+    progress_path = confined(project, PROGRESS)
+    progress = read_text(progress_path)
+    identities = Counter(progress_identity(task) for task in read_json(confined(project, INDEX))["tasks"])
+    all_done = True
+    for task in tasks:
+        path = confined(project, task["path"])
+        document = documents[task["id"]]
+        if path.read_text(encoding="utf-8") != document:
+            report.issue("SA-TASK-003", "Task checklist changed during verification", file=task["path"], task=task)
+            all_done = False
+            continue
+        evidence["tasks"][task["id"]] = {"sourceFingerprint": revision,
+            "taskFingerprint": digest(stable_document(document).encode()), "commands": task["commands"], "results": results}
+        document = update_checklist(document, lambda match: "- [x] " + match.group(2) if RUN.match(match.group(2)) else match.group(0))
+        if manual_checklist(document):
+            report.issue("SA-TASK-002", "Verification passed; manual checklist items remain open", file=task["path"], task=task)
+            all_done = False
+        else:
+            document = update_checklist(document, lambda match: "- [x] " + match.group(2) if match.group(2).startswith("Append to `spec/progress.md`") else match.group(0))
+            identity = progress_identity(task)
+            progress = COMPLETE.sub(lambda match: "" if (str(Path(match.group(1)).parent), match.group(2), match.group(3)) == identity and (identities[identity] == 1 or match.group(1) == task["path"].removeprefix("spec/")) else match.group(0), progress)
+            progress = progress.rstrip() + "\n" + task_entry(task) + "\n"
+        path.write_text(document, encoding="utf-8")
+    confined(project, EVIDENCE).write_text(json.dumps(evidence, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    progress_path.write_text(progress, encoding="utf-8")
+    return all_done
+
+
+def print_report(report: Report, counts: dict, base: str | None, format_name: str, limit: int | None = None):
+    diagnostics = sorted(report.diagnostics, key=lambda item: (item.get("file", ""), item.get("line", 0), item["code"], item["message"]))
+    errors = sum(item["severity"] == "error" for item in diagnostics)
+    result = {"schemaVersion": "1.0", "ruleCatalogVersion": report.catalog["version"], "status": "failed" if errors else "success",
+              "base": base, "tasks": counts, "analyzedTasks": report.analyzed_tasks, "rules": report.results(), "diagnostics": diagnostics[:limit],
+              "diagnosticCount": len(diagnostics), "diagnosticsTruncated": limit is not None and len(diagnostics) > limit,
+              "summary": {"errors": errors, "warnings": sum(item["severity"] == "warning" for item in diagnostics)}}
+    if format_name == "json":
+        print(json.dumps(result, indent=2, ensure_ascii=False))
+    else:
+        for item in diagnostics:
+            location = item.get("file", item.get("service", ""))
+            if item.get("line"):
+                location += f':{item["line"]}'
+            task = f' ({item["task"]})' if item.get("task") else ""
+            print(f'{item["severity"].upper()} {item["code"]} {location}{task} — {item["message"]}')
+        print(f'Architecture check: {errors} errors, {result["summary"]["warnings"]} warnings')
+        if counts:
+            print(f'Tasks: {counts["complete"]} current verified, {counts["stale"]} stale, {counts["pending"]} pending / {counts["total"]}; {counts["changed"]} directly changed')
+        for rule in result["rules"]:
+            print(f'{rule["code"]} {rule["status"]}: {rule["title"]}')
+    return 1 if errors else 0
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--project", type=Path, default=Path.cwd())
+    parser.add_argument("--base", help="Git revision used to identify changed implementation tasks")
+    parser.add_argument("--all", action="store_true", help="Analyze all modeled implementations (default)")
+    parser.add_argument("--changed-only", action="store_true", help="Limit syntax checks to directly changed and selected tasks")
+    parser.add_argument("--require-complete", action="store_true", help="Require current evidence for every generated task")
+    parser.add_argument("--verify-task", nargs="+", default=[], metavar="TASK", help="Run required checks and record selected tasks; accepts generated task paths or stable IDs")
+    parser.add_argument("--format", choices=("human", "json"), default="human")
+    parser.add_argument("--diagnostic-limit", type=int, help="Limit returned diagnostic details; full rule status and counts are retained")
+    parser.add_argument("--prepare-spec-merge", type=Path, help=argparse.SUPPRESS)
+    parser.add_argument("--verification-plan", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--record-verification", help=argparse.SUPPRESS)
+    parser.add_argument("--catalog", action="store_true", help="Print the complete versioned rule catalog")
+    args = parser.parse_args(argv)
+    if args.prepare_spec_merge:
+        try:
+            prepare_spec_merge(args.project.resolve(), args.prepare_spec_merge.resolve())
+            return 0
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            print(f"[SA-TASK-001] {error}", file=sys.stderr)
+            return 1
+    catalog = read_json(CATALOG)
+    if args.catalog:
+        print(json.dumps(catalog, indent=2, ensure_ascii=False))
+        return 0
+    report = Report(catalog)
+    report.check("SA-ANALYSIS-001")
+    project = args.project.resolve()
+    counts, base = {}, None
+    try:
+        index = read_json(confined(project, INDEX))
+        if index.get("schemaVersion") != "1.0":
+            raise ValueError(f"Unsupported architecture task index: {INDEX}")
+        check_integrity(project, report)
+        changed, base = changed_files(project, args.base)
+        selected = [task for task in index["tasks"] if task["id"] in args.verify_task or task["path"] in args.verify_task]
+        if set(args.verify_task) - {value for task in selected for value in (task["id"], task["path"])}:
+            raise ValueError("Unknown task selection")
+        verifying = {task["id"] for task in selected}
+        if not any(task.get("role") == "query" for task in index["tasks"]):
+            report.not_applicable.update({"SA-QUERY-001", "SA-QUERY-002"})
+        if not any(task.get("protocol") == "temporal" for task in index["tasks"]):
+            report.not_applicable.add("SA-MODEL-005")
+        if not any(task.get("protocol") in {"cron", "temporal"} for task in index["tasks"]):
+            report.not_applicable.add("SA-MODEL-006")
+        workflow_nodes = check_graph(index, report)
+        documents, evidence, counts, _ = check_tasks(project, index, report, changed,
+            all_tasks=args.all, require_complete=args.require_complete, verifying=verifying, base=base)
+        check_sources(project, index, report, documents, changed, not args.changed_only or args.all or base is None or args.require_complete, verifying, workflow_nodes)
+        if args.changed_only and report.analyzed_tasks < sum(bool(task.get("implementation")) for task in index["tasks"]):
+            report.unverified.update({"SA-MAKER-001", "SA-MAKER-002", "SA-MAKER-004", "SA-CONTEXT-001", "SA-TRANSPORT-001", "SA-CONFIG-001", "SA-TASK-005"})
+        if selected:
+            blocking = [item for item in report.diagnostics if item["severity"] == "error" and item["code"] not in {"SA-TASK-002", "SA-TASK-003"}]
+            if not blocking and args.verification_plan:
+                commands = verification_commands(selected, documents)
+                print(f"fingerprint:{fingerprint(project)}")
+                for command in commands:
+                    print(f"target:{command[-1]}")
+                return 0
+            if not blocking and args.record_verification:
+                record_verification(project, report, selected, documents, evidence, args.record_verification)
+                final_task_report = Report(catalog)
+                _, _, counts, _ = check_tasks(project, index, final_task_report, changed,
+                    all_tasks=args.all, require_complete=args.require_complete, verifying=set(), base=base)
+                report.diagnostics = [diagnostic for diagnostic in report.diagnostics if diagnostic["code"] != "SA-TASK-004"]
+                report.diagnostics.extend(diagnostic for diagnostic in final_task_report.diagnostics if diagnostic["code"] == "SA-TASK-004")
+            elif not args.verification_plan and not args.record_verification:
+                raise ValueError("Run --verify-task through the generated architecture-check launcher")
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        report.issue("SA-ANALYSIS-001", str(error))
+        report.unverified.update(rule["id"] for rule in catalog["rules"] if rule["severity"] != "review" and rule["id"] not in report.applied)
+    return print_report(report, counts, base, args.format, args.diagnostic_limit)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -14,16 +14,18 @@ user-owned extension points.
   transport contracts in order to make an implementation easier.
 - Change `.proto`/OpenAPI source and regenerate; never patch generated bindings.
 - Preserve the message/stream context received from the framework.
-- Each business function has one instance per service shared by all referencing
-  streams, including streams in different pipelines. Its maker receives only
-  context and environment, never a stream or stream configuration.
+- Each stream and endpoint use has its own maker and instance, even when
+  several nodes reference the same business function. The maker receives the
+  supplied context, concrete typed stream/endpoint configuration, environment
+  and typed nullable Dependencies. Share state only through explicit dependencies.
 - Operator configuration, metrics and tracing remain local to each stream.
-  Endpoint-handler makers also receive only context and environment.
-  Only infrastructure makers retain their typed configuration.
 - Do not keep mutable per-request state in function objects: shared instances
   may process requests concurrently.
-- Finish one task at a time and immediately copy its completion line to
-  `spec/progress.md`.
+- Identify the affected tasks in `spec`; complete the connected implementation
+  and then record their checklist and successful verification evidence.
+- Run `make architecture-check` before completion. The generated
+  `scripts/architecture-rules.generated.json` is the authoritative rule catalog.
+  See `make architecture-check ARCHITECTURE_CHECK_ARGS=--help` for task verification.
 
 ## Services
 
@@ -45,8 +47,8 @@ user-owned extension points.
   run them through `errgroup`; they must honor cancellation and must not detach
   initialization work from the group.
 - Preserve generated maker parameters and their order: cancellable group
-  context, runtime environment and the typed `*FunctionNameDependencies` for
-  business functions and endpoint handlers. Default wrappers pass `nil`;
+  context, concrete typed stream/endpoint config, runtime environment and the
+  typed `*FunctionNameDependencies` for business functions and endpoint handlers. Default wrappers pass `nil`;
   application wrappers pass populated dependencies to the same maker. Validate
   required dependencies there and construct the function there, not in a separate
   constructor beside a maker stub. Name SubStream fields after their model names;

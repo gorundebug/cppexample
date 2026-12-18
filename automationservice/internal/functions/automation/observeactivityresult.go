@@ -14,9 +14,8 @@ var _ transformation.MapFunction[string, string] = (*ObserveActivityResult)(nil)
 // ObserveActivityResult
 type ObserveActivityResult struct{}
 
-func (f *ObserveActivityResult) Map(_ context.Context, _ runtime.Stream, value string, out runtime.Collect[string]) {
-	//TODO: Need to be implemented
-	// Preserve the result returned through the on-demand Activity endpoint.
+func (f *ObserveActivityResult) Map(ctx context.Context, _ runtime.Stream, value string, out runtime.Collect[string]) {
+	out.Out(ctx, value)
 }
 
 // MakeObserveActivityResult is instantiated once at application startup via its maker function.
