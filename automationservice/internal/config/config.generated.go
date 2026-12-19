@@ -348,9 +348,6 @@ func (c *Config) ApplyEnvironment() error {
 	if err := c.applyActivityJobTimezone(); err != nil {
 		return err
 	}
-	if err := c.applyActivityJobTracingEnabled(); err != nil {
-		return err
-	}
 	if err := c.applyActivityJobWorkflowExecutionTimeout(); err != nil {
 		return err
 	}
@@ -408,9 +405,6 @@ func (c *Config) ApplyEnvironment() error {
 	if err := c.applyFanOutActivityATimezone(); err != nil {
 		return err
 	}
-	if err := c.applyFanOutActivityATracingEnabled(); err != nil {
-		return err
-	}
 	if err := c.applyFanOutActivityAWorkflowExecutionTimeout(); err != nil {
 		return err
 	}
@@ -444,9 +438,6 @@ func (c *Config) ApplyEnvironment() error {
 	if err := c.applyFanOutActivityBTimezone(); err != nil {
 		return err
 	}
-	if err := c.applyFanOutActivityBTracingEnabled(); err != nil {
-		return err
-	}
 	if err := c.applyFanOutActivityBWorkflowExecutionTimeout(); err != nil {
 		return err
 	}
@@ -478,9 +469,6 @@ func (c *Config) ApplyEnvironment() error {
 		return err
 	}
 	if err := c.applyFanOutActivityCTimezone(); err != nil {
-		return err
-	}
-	if err := c.applyFanOutActivityCTracingEnabled(); err != nil {
 		return err
 	}
 	if err := c.applyFanOutActivityCWorkflowExecutionTimeout(); err != nil {
@@ -570,9 +558,6 @@ func (c *Config) ApplyEnvironment() error {
 	if err := c.applySequentialActivityATimezone(); err != nil {
 		return err
 	}
-	if err := c.applySequentialActivityATracingEnabled(); err != nil {
-		return err
-	}
 	if err := c.applySequentialActivityAWorkflowExecutionTimeout(); err != nil {
 		return err
 	}
@@ -604,9 +589,6 @@ func (c *Config) ApplyEnvironment() error {
 		return err
 	}
 	if err := c.applySequentialActivityBTimezone(); err != nil {
-		return err
-	}
-	if err := c.applySequentialActivityBTracingEnabled(); err != nil {
 		return err
 	}
 	if err := c.applySequentialActivityBWorkflowExecutionTimeout(); err != nil {
@@ -643,9 +625,6 @@ func (c *Config) ApplyEnvironment() error {
 		return err
 	}
 	if err := c.applyTemporalActivityScheduleTimezone(); err != nil {
-		return err
-	}
-	if err := c.applyTemporalActivityScheduleTracingEnabled(); err != nil {
 		return err
 	}
 	if err := c.applyTemporalActivityScheduleWorkflowExecutionTimeout(); err != nil {
@@ -858,21 +837,6 @@ func (c *Config) applyActivityJobTimezone() error {
 	}
 
 	c.Endpoints.ActivityJob.Timezone = value
-
-	return nil
-}
-
-func (c *Config) applyActivityJobTracingEnabled() error {
-	value, exists := os.LookupEnv("ACTIVITY_JOB_TRACING_ENABLED")
-	if !exists {
-		return nil
-	}
-
-	boolVal, err := strconv.ParseBool(value)
-	if err != nil {
-		return fmt.Errorf("failed to convert ACTIVITY_JOB_TRACING_ENABLED to bool: %w", err)
-	}
-	c.Endpoints.ActivityJob.TracingEnabled = boolVal
 
 	return nil
 }
@@ -1130,21 +1094,6 @@ func (c *Config) applyFanOutActivityATimezone() error {
 	return nil
 }
 
-func (c *Config) applyFanOutActivityATracingEnabled() error {
-	value, exists := os.LookupEnv("FAN_OUT_ACTIVITY_A_TRACING_ENABLED")
-	if !exists {
-		return nil
-	}
-
-	boolVal, err := strconv.ParseBool(value)
-	if err != nil {
-		return fmt.Errorf("failed to convert FAN_OUT_ACTIVITY_A_TRACING_ENABLED to bool: %w", err)
-	}
-	c.Endpoints.FanOutActivityA.TracingEnabled = boolVal
-
-	return nil
-}
-
 func (c *Config) applyFanOutActivityAWorkflowExecutionTimeout() error {
 	value, exists := os.LookupEnv("FAN_OUT_ACTIVITY_A_WORKFLOW_EXECUTION_TIMEOUT")
 	if !exists {
@@ -1290,21 +1239,6 @@ func (c *Config) applyFanOutActivityBTimezone() error {
 	return nil
 }
 
-func (c *Config) applyFanOutActivityBTracingEnabled() error {
-	value, exists := os.LookupEnv("FAN_OUT_ACTIVITY_B_TRACING_ENABLED")
-	if !exists {
-		return nil
-	}
-
-	boolVal, err := strconv.ParseBool(value)
-	if err != nil {
-		return fmt.Errorf("failed to convert FAN_OUT_ACTIVITY_B_TRACING_ENABLED to bool: %w", err)
-	}
-	c.Endpoints.FanOutActivityB.TracingEnabled = boolVal
-
-	return nil
-}
-
 func (c *Config) applyFanOutActivityBWorkflowExecutionTimeout() error {
 	value, exists := os.LookupEnv("FAN_OUT_ACTIVITY_B_WORKFLOW_EXECUTION_TIMEOUT")
 	if !exists {
@@ -1446,21 +1380,6 @@ func (c *Config) applyFanOutActivityCTimezone() error {
 	}
 
 	c.Endpoints.FanOutActivityC.Timezone = value
-
-	return nil
-}
-
-func (c *Config) applyFanOutActivityCTracingEnabled() error {
-	value, exists := os.LookupEnv("FAN_OUT_ACTIVITY_C_TRACING_ENABLED")
-	if !exists {
-		return nil
-	}
-
-	boolVal, err := strconv.ParseBool(value)
-	if err != nil {
-		return fmt.Errorf("failed to convert FAN_OUT_ACTIVITY_C_TRACING_ENABLED to bool: %w", err)
-	}
-	c.Endpoints.FanOutActivityC.TracingEnabled = boolVal
 
 	return nil
 }
@@ -1844,21 +1763,6 @@ func (c *Config) applySequentialActivityATimezone() error {
 	return nil
 }
 
-func (c *Config) applySequentialActivityATracingEnabled() error {
-	value, exists := os.LookupEnv("SEQUENTIAL_ACTIVITY_A_TRACING_ENABLED")
-	if !exists {
-		return nil
-	}
-
-	boolVal, err := strconv.ParseBool(value)
-	if err != nil {
-		return fmt.Errorf("failed to convert SEQUENTIAL_ACTIVITY_A_TRACING_ENABLED to bool: %w", err)
-	}
-	c.Endpoints.SequentialActivityA.TracingEnabled = boolVal
-
-	return nil
-}
-
 func (c *Config) applySequentialActivityAWorkflowExecutionTimeout() error {
 	value, exists := os.LookupEnv("SEQUENTIAL_ACTIVITY_A_WORKFLOW_EXECUTION_TIMEOUT")
 	if !exists {
@@ -2000,21 +1904,6 @@ func (c *Config) applySequentialActivityBTimezone() error {
 	}
 
 	c.Endpoints.SequentialActivityB.Timezone = value
-
-	return nil
-}
-
-func (c *Config) applySequentialActivityBTracingEnabled() error {
-	value, exists := os.LookupEnv("SEQUENTIAL_ACTIVITY_B_TRACING_ENABLED")
-	if !exists {
-		return nil
-	}
-
-	boolVal, err := strconv.ParseBool(value)
-	if err != nil {
-		return fmt.Errorf("failed to convert SEQUENTIAL_ACTIVITY_B_TRACING_ENABLED to bool: %w", err)
-	}
-	c.Endpoints.SequentialActivityB.TracingEnabled = boolVal
 
 	return nil
 }
@@ -2171,21 +2060,6 @@ func (c *Config) applyTemporalActivityScheduleTimezone() error {
 	}
 
 	c.Endpoints.TemporalActivitySchedule.Timezone = value
-
-	return nil
-}
-
-func (c *Config) applyTemporalActivityScheduleTracingEnabled() error {
-	value, exists := os.LookupEnv("TEMPORAL_ACTIVITY_SCHEDULE_TRACING_ENABLED")
-	if !exists {
-		return nil
-	}
-
-	boolVal, err := strconv.ParseBool(value)
-	if err != nil {
-		return fmt.Errorf("failed to convert TEMPORAL_ACTIVITY_SCHEDULE_TRACING_ENABLED to bool: %w", err)
-	}
-	c.Endpoints.TemporalActivitySchedule.TracingEnabled = boolVal
 
 	return nil
 }

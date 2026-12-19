@@ -18,7 +18,6 @@ endpoints:
     schedule: $activityJobSchedule
     taskQueue: $activityJobTaskQueue
     timezone: $activityJobTimezone
-    tracingEnabled: $activityJobTracingEnabled
     workflowExecutionTimeout: $activityJobWorkflowExecutionTimeout
   fanOutActivityA:
     activityHeartbeatTimeout: $fanOutActivityAActivityHeartbeatTimeout
@@ -31,7 +30,6 @@ endpoints:
     schedule: $fanOutActivityASchedule
     taskQueue: $fanOutActivityATaskQueue
     timezone: $fanOutActivityATimezone
-    tracingEnabled: $fanOutActivityATracingEnabled
     workflowExecutionTimeout: $fanOutActivityAWorkflowExecutionTimeout
   fanOutActivityB:
     activityHeartbeatTimeout: $fanOutActivityBActivityHeartbeatTimeout
@@ -44,7 +42,6 @@ endpoints:
     schedule: $fanOutActivityBSchedule
     taskQueue: $fanOutActivityBTaskQueue
     timezone: $fanOutActivityBTimezone
-    tracingEnabled: $fanOutActivityBTracingEnabled
     workflowExecutionTimeout: $fanOutActivityBWorkflowExecutionTimeout
   fanOutActivityC:
     activityHeartbeatTimeout: $fanOutActivityCActivityHeartbeatTimeout
@@ -57,7 +54,6 @@ endpoints:
     schedule: $fanOutActivityCSchedule
     taskQueue: $fanOutActivityCTaskQueue
     timezone: $fanOutActivityCTimezone
-    tracingEnabled: $fanOutActivityCTracingEnabled
     workflowExecutionTimeout: $fanOutActivityCWorkflowExecutionTimeout
   fanOutWorkflowJob:
     enabled: $fanOutWorkflowJobEnabled
@@ -88,7 +84,6 @@ endpoints:
     schedule: $sequentialActivityASchedule
     taskQueue: $sequentialActivityATaskQueue
     timezone: $sequentialActivityATimezone
-    tracingEnabled: $sequentialActivityATracingEnabled
     workflowExecutionTimeout: $sequentialActivityAWorkflowExecutionTimeout
   sequentialActivityB:
     activityHeartbeatTimeout: $sequentialActivityBActivityHeartbeatTimeout
@@ -101,7 +96,6 @@ endpoints:
     schedule: $sequentialActivityBSchedule
     taskQueue: $sequentialActivityBTaskQueue
     timezone: $sequentialActivityBTimezone
-    tracingEnabled: $sequentialActivityBTracingEnabled
     workflowExecutionTimeout: $sequentialActivityBWorkflowExecutionTimeout
   temporalActivitySchedule:
     activityHeartbeatTimeout: $temporalActivityScheduleActivityHeartbeatTimeout
@@ -114,7 +108,6 @@ endpoints:
     schedule: $temporalActivityScheduleSchedule
     taskQueue: $temporalActivityScheduleTaskQueue
     timezone: $temporalActivityScheduleTimezone
-    tracingEnabled: $temporalActivityScheduleTracingEnabled
     workflowExecutionTimeout: $temporalActivityScheduleWorkflowExecutionTimeout
   temporalWorkflowSchedule:
     enabled: $temporalWorkflowScheduleEnabled

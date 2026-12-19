@@ -232,7 +232,6 @@ dataConnectors:
                 taskQueue: automation-activity-jobs
                 temporalExecutionType: Activity
                 timezone: UTC
-                tracingEnabled: false
                 workflowExecutionTimeout: 60000
             fanOutActivityA:
                 activityHeartbeatTimeout: 5000
@@ -253,7 +252,6 @@ dataConnectors:
                 taskQueue: automation-activity-jobs
                 temporalExecutionType: Activity
                 timezone: UTC
-                tracingEnabled: false
                 workflowExecutionTimeout: 60000
             fanOutActivityB:
                 activityHeartbeatTimeout: 5000
@@ -274,7 +272,6 @@ dataConnectors:
                 taskQueue: automation-activity-jobs
                 temporalExecutionType: Activity
                 timezone: UTC
-                tracingEnabled: false
                 workflowExecutionTimeout: 60000
             fanOutActivityC:
                 activityHeartbeatTimeout: 5000
@@ -295,7 +292,6 @@ dataConnectors:
                 taskQueue: automation-heavy-activities
                 temporalExecutionType: Activity
                 timezone: UTC
-                tracingEnabled: false
                 workflowExecutionTimeout: 60000
             fanOutWorkflowJob:
                 enabled: true
@@ -335,7 +331,6 @@ dataConnectors:
                 taskQueue: automation-activity-jobs
                 temporalExecutionType: Activity
                 timezone: UTC
-                tracingEnabled: false
                 workflowExecutionTimeout: 60000
             sequentialActivityB:
                 activityHeartbeatTimeout: 5000
@@ -356,7 +351,6 @@ dataConnectors:
                 taskQueue: automation-activity-jobs
                 temporalExecutionType: Activity
                 timezone: UTC
-                tracingEnabled: false
                 workflowExecutionTimeout: 60000
             temporalActivitySchedule:
                 activityHeartbeatTimeout: 5000
@@ -378,7 +372,6 @@ dataConnectors:
                 taskQueue: automation-activity-schedules
                 temporalExecutionType: Activity
                 timezone: UTC
-                tracingEnabled: false
                 workflowExecutionTimeout: 60000
             temporalWorkflowSchedule:
                 enabled: true
@@ -1651,7 +1644,7 @@ services:
         startupHandler: health/startup
         statusHandler: status
 settings:
-    moduleVersion: v0.2.201
+    moduleVersion: v0.2.202
     name: Example
     repoPath: github.com/gorundebug/cppexample
 types:
