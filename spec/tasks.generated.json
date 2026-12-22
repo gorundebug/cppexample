@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "generatorVersion": "0.2.202",
+  "generatorVersion": "0.2.203",
   "project": "Example",
   "services": [
     {
@@ -8325,7 +8325,7 @@
       "name": "go/gocron",
       "default": true,
       "requirements": [
-        "github.com/gorundebug/servicelib==v0.2.202"
+        "github.com/gorundebug/servicelib==v0.2.203"
       ]
     },
     {
@@ -8334,7 +8334,7 @@
       "name": "function",
       "default": true,
       "requirements": [
-        "github.com/gorundebug/servicelib==v0.2.202"
+        "github.com/gorundebug/servicelib==v0.2.203"
       ]
     },
     {
@@ -8343,7 +8343,7 @@
       "name": "google/grpc",
       "default": true,
       "requirements": [
-        "github.com/gorundebug/servicelib==v0.2.202"
+        "github.com/gorundebug/servicelib==v0.2.203"
       ]
     },
     {
@@ -8352,7 +8352,7 @@
       "name": "net/http",
       "default": true,
       "requirements": [
-        "github.com/gorundebug/servicelib==v0.2.202"
+        "github.com/gorundebug/servicelib==v0.2.203"
       ]
     },
     {
@@ -8361,7 +8361,7 @@
       "name": "nats.go",
       "default": true,
       "requirements": [
-        "github.com/gorundebug/servicelib==v0.2.202",
+        "github.com/gorundebug/servicelib==v0.2.203",
         "github.com/nats-io/nats.go==v1.54.0"
       ]
     },
@@ -8371,7 +8371,7 @@
       "name": "IBM/Sarama",
       "default": true,
       "requirements": [
-        "github.com/gorundebug/servicelib==v0.2.202"
+        "github.com/gorundebug/servicelib==v0.2.203"
       ]
     },
     {
@@ -8380,7 +8380,7 @@
       "name": "nats.go",
       "default": true,
       "requirements": [
-        "github.com/gorundebug/servicelib==v0.2.202",
+        "github.com/gorundebug/servicelib==v0.2.203",
         "github.com/nats-io/nats.go==v1.54.0"
       ]
     },
@@ -8390,7 +8390,7 @@
       "name": "go/bun",
       "default": true,
       "requirements": [
-        "github.com/gorundebug/servicelib==v0.2.202",
+        "github.com/gorundebug/servicelib==v0.2.203",
         "github.com/uptrace/bun==v1.3.0"
       ]
     },
@@ -8400,7 +8400,7 @@
       "name": "pulsar-client-go",
       "default": true,
       "requirements": [
-        "github.com/gorundebug/servicelib==v0.2.202",
+        "github.com/gorundebug/servicelib==v0.2.203",
         "github.com/apache/pulsar-client-go==v0.21.0"
       ]
     },
@@ -8410,7 +8410,7 @@
       "name": "rabbitmq-amqp-go-client",
       "default": true,
       "requirements": [
-        "github.com/gorundebug/servicelib==v0.2.202",
+        "github.com/gorundebug/servicelib==v0.2.203",
         "github.com/rabbitmq/rabbitmq-amqp-go-client==v1.4.0"
       ]
     },
@@ -8420,7 +8420,7 @@
       "name": "go-redis",
       "default": true,
       "requirements": [
-        "github.com/gorundebug/servicelib==v0.2.202",
+        "github.com/gorundebug/servicelib==v0.2.203",
         "github.com/redis/go-redis/v9==v9.23.0"
       ]
     },
@@ -8430,7 +8430,7 @@
       "name": "go/aws",
       "default": true,
       "requirements": [
-        "github.com/gorundebug/servicelib==v0.2.202",
+        "github.com/gorundebug/servicelib==v0.2.203",
         "github.com/aws/aws-sdk-go-v2/service/s3==v1.114.3"
       ]
     },
@@ -8440,7 +8440,7 @@
       "name": "temporal/go",
       "default": true,
       "requirements": [
-        "github.com/gorundebug/servicelib==v0.2.202"
+        "github.com/gorundebug/servicelib==v0.2.203"
       ]
     },
     {
