@@ -31,7 +31,8 @@ struct MultiJoinAnalyticsEvents final {
                   servicelib::IStream& stream,
                   std::string& key,
                   Values& values,
-                  Output&& out) const {
+                  Output&& out, std::exception_ptr error) const {
+    if (error) return false;
     (void)stream;
     const auto& orders = std::get<0>(values);
     const auto& payments = std::get<1>(values);

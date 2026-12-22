@@ -32,7 +32,8 @@ struct JoinOrderPaymentAnalytics final {
                   std::string& key,
                   std::pair<std::vector<example::analytics_service::types::AnalyticsEvent>,
                             std::vector<example::analytics_service::types::AnalyticsEvent>>& values,
-                  Output&& out) const {
+                  Output&& out, std::exception_ptr error) const {
+    if (error) return false;
     (void)stream;
     if (values.first.empty() || values.second.empty()) return false;
     std::forward<Output>(out).out(

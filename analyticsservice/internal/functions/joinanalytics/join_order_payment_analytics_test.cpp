@@ -12,10 +12,10 @@ TEST(JoinOrderPaymentAnalytics, WaitsForBothSides) {
   std::string key = "order-1";
   std::pair<std::vector<types::AnalyticsEvent>, std::vector<types::AnalyticsEvent>> values;
   values.first.push_back({key, 10, "order"});
-  EXPECT_FALSE(function({}, stream, key, values, out));
+  EXPECT_FALSE(function({}, stream, key, values, out, std::exception_ptr{}));
   EXPECT_TRUE(out.values.empty());
   values.second.push_back({key, 20, "payment"});
-  EXPECT_TRUE(function({}, stream, key, values, out));
+  EXPECT_TRUE(function({}, stream, key, values, out, std::exception_ptr{}));
   ASSERT_EQ(out.values.size(), 1U);
   EXPECT_EQ(out.values[0].key, key);
   EXPECT_EQ(out.values[0].total, 30);

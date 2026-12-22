@@ -3299,15 +3299,17 @@ func MakeConfig() *Config {
 				},
 			},
 			SplitActivityAResultToCallFanOutActivityB: cfg.LinkConfig{
-				From: splitActivityAResultStreamID,
-				To:   callFanOutActivityBStreamID,
+				From:  splitActivityAResultStreamID,
+				To:    callFanOutActivityBStreamID,
+				Order: 1,
 				CallSemantics: &cfg.CallSemanticsGroup{
 					FunctionCall: &cfg.FunctionCallSemanticsConfig{},
 				},
 			},
 			SplitActivityAResultToCallFanOutActivityC: cfg.LinkConfig{
-				From: splitActivityAResultStreamID,
-				To:   callFanOutActivityCStreamID,
+				From:  splitActivityAResultStreamID,
+				To:    callFanOutActivityCStreamID,
+				Order: 2,
 				CallSemantics: &cfg.CallSemanticsGroup{
 					FunctionCall: &cfg.FunctionCallSemanticsConfig{},
 				},

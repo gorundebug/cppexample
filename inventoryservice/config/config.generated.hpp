@@ -126,7 +126,7 @@ inline Config MakeConfig() {
     value.id = kInventoryServiceServiceId;
     value.name = "Inventory Service";
     value.color = "#6800FF";
-    value.defaultCallSemantics = MakeCallSemanticsGroup(CallSemantics::kFunctionCall, "", 0, false);
+    value.defaultCallSemantics = MakeCallSemanticsGroup(CallSemantics::kFunctionCall, "", 0);
     value.defaultGrpcTimeout = 0;
     value.environment = Environment::kUndefined;
     value.golangVersion = "1.26.4";
@@ -235,14 +235,14 @@ inline Config MakeConfig() {
     LinkConfig value{};
     value.from = kGetInventoryItemDataStreamId;
     value.to = kMergeInventoryResultStreamId;
-    value.callSemantics = MakeCallSemanticsGroup(CallSemantics::kFunctionCall, "", 0, false);
+    value.callSemantics = MakeCallSemanticsGroup(CallSemantics::kFunctionCall, "", 0);
     return value;
   }();
   cfg.links.processInventoryItemToGetInventoryItemData = [] {
     LinkConfig value{};
     value.from = kProcessInventoryItemStreamId;
     value.to = kGetInventoryItemDataStreamId;
-    value.callSemantics = MakeCallSemanticsGroup(CallSemantics::kFunctionCall, "Inventory Priority Workers", 10, false);
+    value.callSemantics = MakeCallSemanticsGroup(CallSemantics::kFunctionCall, "Inventory Priority Workers", 10);
     return value;
   }();
   cfg.modules.inventoryServiceApi = [] {

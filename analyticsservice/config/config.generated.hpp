@@ -210,7 +210,7 @@ inline Config MakeConfig() {
     value.id = kAnalyticsServiceServiceId;
     value.name = "Analytics Service";
     value.color = "#05ABF7";
-    value.defaultCallSemantics = MakeCallSemanticsGroup(CallSemantics::kFunctionCall, "", 0, false);
+    value.defaultCallSemantics = MakeCallSemanticsGroup(CallSemantics::kFunctionCall, "", 0);
     value.defaultGrpcTimeout = 0;
     value.environment = Environment::kUndefined;
     value.golangVersion = "1.26.4";
@@ -452,7 +452,7 @@ inline Config MakeConfig() {
     value.yPos = -1050;
     value.valueType = "AnalyticsResult";
     value.joinType = JoinType::kInner;
-    value.joinStorage = JoinStorageType::kHashMap;
+    value.joinStorage = JoinStorageGroup{.hashMap = HashMapJoinStorageConfig{}};
     value.ttl = 60000;
     value.renewTTL = true;
     value.functionPackage = "joinanalytics";
@@ -574,7 +574,7 @@ inline Config MakeConfig() {
     value.xPos = -812;
     value.yPos = -1446;
     value.valueType = "AnalyticsResult";
-    value.joinStorage = JoinStorageType::kHashMap;
+    value.joinStorage = JoinStorageGroup{.hashMap = HashMapJoinStorageConfig{}};
     value.ttl = 60000;
     value.renewTTL = true;
     value.functionPackage = "multijoinanalytics";

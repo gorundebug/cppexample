@@ -69,6 +69,9 @@ class ServiceGenerated
   servicelib::log::Logger& getLogger() override;
   servicelib::metrics::Metrics& getMetrics() override;
   servicelib::tracing::Tracing* getTracing() override;
+  userver::engine::TaskProcessor& getJoinStorageTaskProcessor() const {
+    return component_context_.GetTaskProcessor("fs-task-processor");
+  }
 
 
 

@@ -22,17 +22,18 @@ namespace example::order_service::config {
 
 inline constexpr int kOrderServiceServiceId = 4;
 inline constexpr int kProcessOrderItemErrorStreamId = 78;
-inline constexpr int kMapOrderItemResultToOrderStateStreamId = 79;
-inline constexpr int kMapToOrderProcessedStreamId = 80;
-inline constexpr int kMapToOrderStateStreamId = 81;
-inline constexpr int kMergeResultsStreamId = 82;
-inline constexpr int kProcessOrderStreamId = 83;
-inline constexpr int kProcessOrderItemStreamId = 84;
-inline constexpr int kProcessOrderItemsStreamId = 85;
-inline constexpr int kPublishOrderProcessedStreamId = 86;
-inline constexpr int kSoftDeadlineStreamId = 87;
-inline constexpr int kSplitOrderResultStreamId = 88;
-inline constexpr int kSplitPipelineStreamId = 89;
+inline constexpr int kConvertOrderStreamId = 79;
+inline constexpr int kMapOrderItemResultToOrderStateStreamId = 80;
+inline constexpr int kMapToOrderProcessedStreamId = 81;
+inline constexpr int kMapToOrderStateStreamId = 82;
+inline constexpr int kMergeResultsStreamId = 83;
+inline constexpr int kProcessOrderStreamId = 84;
+inline constexpr int kProcessOrderItemStreamId = 85;
+inline constexpr int kProcessOrderItemsStreamId = 86;
+inline constexpr int kPublishOrderProcessedStreamId = 87;
+inline constexpr int kSoftDeadlineStreamId = 88;
+inline constexpr int kSplitOrderResultStreamId = 89;
+inline constexpr int kSplitPipelineStreamId = 90;
 inline constexpr int kOrderProcessedEndpointId = 14;
 inline constexpr int kProcessOrderEndpointId = 15;
 inline constexpr int kProcessOrderItemEndpointId = 11;
@@ -47,6 +48,7 @@ class Config final : public servicelib::config::IConfig {
   } services;
 
   struct Streams final {
+    servicelib::config::ConvertStreamConfig convertOrder;
     servicelib::config::MapStreamConfig mapOrderItemResultToOrderState;
     servicelib::config::MapStreamConfig mapToOrderProcessed;
     servicelib::config::MapStreamConfig mapToOrderState;
@@ -77,8 +79,9 @@ class Config final : public servicelib::config::IConfig {
   } pools;
 
   struct Links final {
+    servicelib::config::LinkConfig convertOrderToSplitPipeline;
     servicelib::config::LinkConfig mergeResultsToSplitOrderResult;
-    servicelib::config::LinkConfig processOrderToSplitPipeline;
+    servicelib::config::LinkConfig processOrderToConvertOrder;
     servicelib::config::LinkConfig splitPipelineToProcessOrderItems;
     servicelib::config::LinkConfig splitPipelineToSoftDeadline;
   } links;
@@ -108,7 +111,7 @@ class Config final : public servicelib::config::IConfig {
 
   std::vector<servicelib::config::StreamConfigRef> GetStreams()
       const override {
-    return { streams.mapOrderItemResultToOrderState, streams.mapToOrderProcessed, streams.mapToOrderState, streams.mergeResults, streams.processOrder, streams.processOrderItem, streams.processOrderItems, streams.publishOrderProcessed, streams.softDeadline, streams.splitOrderResult, streams.splitPipeline,  };
+    return { streams.convertOrder, streams.mapOrderItemResultToOrderState, streams.mapToOrderProcessed, streams.mapToOrderState, streams.mergeResults, streams.processOrder, streams.processOrderItem, streams.processOrderItems, streams.publishOrderProcessed, streams.softDeadline, streams.splitOrderResult, streams.splitPipeline,  };
   }
 
   std::vector<servicelib::config::DataConnectorConfigRef> GetDataConnectors()
@@ -128,7 +131,7 @@ class Config final : public servicelib::config::IConfig {
 
   std::vector<const servicelib::config::LinkConfig*> GetLinks()
       const override {
-    return { &links.mergeResultsToSplitOrderResult, &links.processOrderToSplitPipeline, &links.splitPipelineToProcessOrderItems, &links.splitPipelineToSoftDeadline,  };
+    return { &links.convertOrderToSplitPipeline, &links.mergeResultsToSplitOrderResult, &links.processOrderToConvertOrder, &links.splitPipelineToProcessOrderItems, &links.splitPipelineToSoftDeadline,  };
   }
 
   std::vector<const servicelib::config::ModuleConfig*> GetModules()
@@ -152,7 +155,7 @@ inline Config MakeConfig() {
     value.id = kOrderServiceServiceId;
     value.name = "Order Service";
     value.color = "#FF5C00";
-    value.defaultCallSemantics = MakeCallSemanticsGroup(CallSemantics::kFunctionCall, "", 0, false);
+    value.defaultCallSemantics = MakeCallSemanticsGroup(CallSemantics::kFunctionCall, "", 0);
     value.defaultGrpcTimeout = 0;
     value.environment = Environment::kUndefined;
     value.golangVersion = "1.26.4";
@@ -168,6 +171,18 @@ inline Config MakeConfig() {
     value.modulePath = "github.com/gorundebug/cppexample-orderservice";
     value.shutdownTimeout = 30000;
     value.statusHandler = "status";
+    return value;
+  }();
+  cfg.streams.convertOrder = [] {
+    ConvertStreamConfig value{};
+    value.id = kConvertOrderStreamId;
+    value.name = "Convert Order";
+    value.pipeline = "order";
+    value.idService = kOrderServiceServiceId;
+    value.idSource = kProcessOrderStreamId;
+    value.xPos = -760;
+    value.yPos = -597;
+    value.valueType = "Order";
     return value;
   }();
   cfg.streams.mapOrderItemResultToOrderState = [] {
@@ -322,7 +337,7 @@ inline Config MakeConfig() {
     value.name = "Split Pipeline";
     value.pipeline = "order";
     value.idService = kOrderServiceServiceId;
-    value.idSource = kProcessOrderStreamId;
+    value.idSource = kConvertOrderStreamId;
     value.xPos = -640;
     value.yPos = -597;
     return value;
@@ -412,32 +427,41 @@ inline Config MakeConfig() {
     value.executorsCount = 2;
     return value;
   }();
+  cfg.links.convertOrderToSplitPipeline = [] {
+    LinkConfig value{};
+    value.from = kConvertOrderStreamId;
+    value.to = kSplitPipelineStreamId;
+    value.callSemantics = MakeCallSemanticsGroup(CallSemantics::kFunctionCall, "Default Pool", 1);
+    return value;
+  }();
   cfg.links.mergeResultsToSplitOrderResult = [] {
     LinkConfig value{};
     value.from = kMergeResultsStreamId;
     value.to = kSplitOrderResultStreamId;
-    value.callSemantics = MakeCallSemanticsGroup(CallSemantics::kFunctionCall, "", 0, false);
+    value.callSemantics = MakeCallSemanticsGroup(CallSemantics::kFunctionCall, "", 0);
     return value;
   }();
-  cfg.links.processOrderToSplitPipeline = [] {
+  cfg.links.processOrderToConvertOrder = [] {
     LinkConfig value{};
     value.from = kProcessOrderStreamId;
-    value.to = kSplitPipelineStreamId;
-    value.callSemantics = MakeCallSemanticsGroup(CallSemantics::kFunctionCall, "Default Pool", 1, false);
+    value.to = kConvertOrderStreamId;
+    value.callSemantics = MakeCallSemanticsGroup(CallSemantics::kFunctionCall, "", 0);
     return value;
   }();
   cfg.links.splitPipelineToProcessOrderItems = [] {
     LinkConfig value{};
     value.from = kSplitPipelineStreamId;
     value.to = kProcessOrderItemsStreamId;
-    value.callSemantics = MakeCallSemanticsGroup(CallSemantics::kFunctionCall, "", 0, false);
+    value.order = 2;
+    value.callSemantics = MakeCallSemanticsGroup(CallSemantics::kFunctionCall, "", 0);
     return value;
   }();
   cfg.links.splitPipelineToSoftDeadline = [] {
     LinkConfig value{};
     value.from = kSplitPipelineStreamId;
     value.to = kSoftDeadlineStreamId;
-    value.callSemantics = MakeCallSemanticsGroup(CallSemantics::kFunctionCall, "", 0, true);
+    value.order = 1;
+    value.callSemantics = MakeCallSemanticsGroup(CallSemantics::kFunctionCall, "", 0);
     return value;
   }();
   cfg.modules.inventoryServiceApi = [] {
@@ -644,6 +668,7 @@ servicelib::config::detail::ParseRemainingProperties(value, {"services", "stream
     }
   }
   ApplyCustomProperties(value["services"]["orderService"], config.services.orderService);
+  ApplyCustomProperties(value["streams"]["convertOrder"], config.streams.convertOrder);
   ApplyCustomProperties(value["streams"]["mapOrderItemResultToOrderState"], config.streams.mapOrderItemResultToOrderState);
   ApplyCustomProperties(value["streams"]["mapToOrderProcessed"], config.streams.mapToOrderProcessed);
   ApplyCustomProperties(value["streams"]["mapToOrderState"], config.streams.mapToOrderState);
@@ -662,8 +687,9 @@ servicelib::config::detail::ParseRemainingProperties(value, {"services", "stream
   ApplyCustomProperties(value["endpoints"]["processOrder"], config.endpoints.processOrder);
   ApplyCustomProperties(value["endpoints"]["processOrderItem"], config.endpoints.processOrderItem);
   ApplyCustomProperties(value["pools"]["defaultPool"], config.pools.defaultPool);
+  ApplyCustomProperties(value["links"]["convertOrderToSplitPipeline"], config.links.convertOrderToSplitPipeline);
   ApplyCustomProperties(value["links"]["mergeResultsToSplitOrderResult"], config.links.mergeResultsToSplitOrderResult);
-  ApplyCustomProperties(value["links"]["processOrderToSplitPipeline"], config.links.processOrderToSplitPipeline);
+  ApplyCustomProperties(value["links"]["processOrderToConvertOrder"], config.links.processOrderToConvertOrder);
   ApplyCustomProperties(value["links"]["splitPipelineToProcessOrderItems"], config.links.splitPipelineToProcessOrderItems);
   ApplyCustomProperties(value["links"]["splitPipelineToSoftDeadline"], config.links.splitPipelineToSoftDeadline);
   ApplyCustomProperties(value["modules"]["inventoryServiceApi"], config.modules.inventoryServiceApi);

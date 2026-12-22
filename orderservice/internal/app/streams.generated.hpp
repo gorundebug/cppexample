@@ -30,6 +30,7 @@ struct ServiceStreams final {
   void initStreams(const config::Config& cfg, ServiceGenerated& service);
   void build(const config::Config& cfg, ServiceGenerated& service, ServiceFunctions& functions, ServiceBindings& bindings);
   servicelib::InputStream<example::order_service::types::Order, example::order_service::types::OrderState, std::exception_ptr, ServiceGenerated>* process_order{};
+  servicelib::StreamBase* convert_order{nullptr};
   servicelib::StreamBase* split_pipeline{nullptr};
   servicelib::StreamBase* process_order_items{nullptr};
   servicelib::SinkEndpointStreamRef<example::model::types::OrderItem, example::model::types::OrderItemResult, example::order_service::types::OrderState> process_order_item;

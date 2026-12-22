@@ -41,8 +41,12 @@ void ServiceStreams::build(const config::Config& cfg, ServiceGenerated& service,
   using soft_deadline_stream = servicelib::Stream<example::order_service::types::Order, servicelib::StreamConsumer<example::order_service::types::Order>, ServiceGenerated>::DelayImpl<decltype(std::ref(*functions_.soft_deadline)), map_to_order_state_stream>;
   using split_pipeline_branch_1 = servicelib::Stream<example::order_service::types::Order, servicelib::StreamConsumer<example::order_service::types::Order>, ServiceGenerated>::SplitLinkImpl<example::order_service::types::Order, soft_deadline_stream, ServiceGenerated>;
   using split_pipeline_stream = servicelib::Stream<example::order_service::types::Order, servicelib::StreamConsumer<example::order_service::types::Order>, ServiceGenerated>::SplitImpl<std::tuple<split_pipeline_branch_0&, split_pipeline_branch_1&>>;
+  using convert_order_stream = servicelib::Stream<example::order_service::types::Order, servicelib::StreamConsumer<example::order_service::types::Order>, ServiceGenerated>::ConvertImpl<example::order_service::types::Order, split_pipeline_stream>;
   using map_order_item_result_to_order_state_stream = servicelib::Stream<example::model::types::OrderItemResult, servicelib::StreamConsumer<example::model::types::OrderItemResult>, ServiceGenerated>::MapImpl<example::order_service::types::OrderState, decltype(std::ref(*functions_.map_order_item_result_to_order_state)), merge_results_reference_link>;
-  auto split_pipeline_owner = service.makeStream<split_pipeline_stream>(cfg.streams.splitPipeline, static_cast<servicelib::StreamConsumer<example::order_service::types::Order>&>((*streams_.process_order)).getSerde(), &service, service.makeStream<split_pipeline_branch_0>(), service.makeStream<split_pipeline_branch_1>());
+  auto convert_order_owner = service.makeStream<convert_order_stream>(cfg.streams.convertOrder, static_cast<servicelib::StreamConsumer<example::order_service::types::Order>&>((*streams_.process_order)).getSerde(), &service);
+  auto& convert_order = *convert_order_owner;
+  streams_.convert_order = std::addressof(convert_order);
+  auto split_pipeline_owner = service.makeStream<split_pipeline_stream>(cfg.streams.splitPipeline, static_cast<servicelib::StreamConsumer<example::order_service::types::Order>&>(convert_order).getSerde(), &service, service.makeStream<split_pipeline_branch_0>(), service.makeStream<split_pipeline_branch_1>());
   auto& split_pipeline = *split_pipeline_owner;
   streams_.split_pipeline = std::addressof(split_pipeline);
   auto process_order_items_owner = service.makeStream<process_order_items_stream>(cfg.streams.processOrderItems, static_cast<servicelib::StreamConsumer<example::order_service::types::Order>&>(split_pipeline.template get<0>()).getSerde(), &service, servicelib::StreamFunction(std::ref(*functions_.process_order_items)));
@@ -79,7 +83,8 @@ void ServiceStreams::build(const config::Config& cfg, ServiceGenerated& service,
   split_pipeline.template get<1>().connect(std::move(soft_deadline_owner));
   process_order_item.connect(std::move(map_order_item_result_to_order_state_owner));
   split_pipeline.template get<0>().connect(std::move(process_order_items_owner));
-  (*streams_.process_order).connect(std::move(split_pipeline_owner));
+  convert_order.connect(std::move(split_pipeline_owner));
+  (*streams_.process_order).connect(std::move(convert_order_owner));
   streams_.process_order->setSource(split_order_result.template get<1>());
 
 }

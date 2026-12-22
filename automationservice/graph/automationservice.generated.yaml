@@ -427,12 +427,14 @@ services:
             link11:
                 callSemantics: FunctionCall
                 from: splitActivityAResult
+                order: 1
                 poolName: Default Pool
                 priority: 2
                 to: callFanOutActivityB
             link12:
                 callSemantics: FunctionCall
                 from: splitActivityAResult
+                order: 2
                 poolName: Default Pool
                 priority: 7
                 to: callFanOutActivityC

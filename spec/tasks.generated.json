@@ -1290,7 +1290,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -1318,7 +1318,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -1346,7 +1346,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -1374,7 +1374,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -1402,7 +1402,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -1430,7 +1430,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -1458,7 +1458,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -1486,7 +1486,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -1514,7 +1514,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -1542,7 +1542,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -1570,7 +1570,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -1598,7 +1598,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -1626,7 +1626,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -1654,7 +1654,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -1682,7 +1682,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -1710,7 +1710,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -1738,7 +1738,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -1766,7 +1766,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -1794,7 +1794,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -1822,7 +1822,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -1853,7 +1853,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -1884,7 +1884,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -1912,7 +1912,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -1943,7 +1943,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -1974,7 +1974,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -2005,7 +2005,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -2033,7 +2033,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -2061,7 +2061,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -2089,7 +2089,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -2117,7 +2117,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -2145,7 +2145,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -2173,7 +2173,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -3595,7 +3595,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -3621,14 +3621,14 @@
           },
           "declaration": {
             "callSemantics": "function-call",
-            "async": null,
+            "order": null,
             "poolName": null,
             "priority": null
           },
           "delivery": {
             "callSemantics": "function-call",
             "inherited": false,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -3656,7 +3656,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -3682,14 +3682,14 @@
           },
           "declaration": {
             "callSemantics": "function-call",
-            "async": null,
+            "order": null,
             "poolName": null,
             "priority": null
           },
           "delivery": {
             "callSemantics": "function-call",
             "inherited": false,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -3717,7 +3717,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -3743,14 +3743,14 @@
           },
           "declaration": {
             "callSemantics": "function-call",
-            "async": null,
+            "order": null,
             "poolName": null,
             "priority": null
           },
           "delivery": {
             "callSemantics": "function-call",
             "inherited": false,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -3778,7 +3778,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -3804,14 +3804,14 @@
           },
           "declaration": {
             "callSemantics": "function-call",
-            "async": null,
+            "order": null,
             "poolName": null,
             "priority": null
           },
           "delivery": {
             "callSemantics": "function-call",
             "inherited": false,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -3839,7 +3839,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -3867,7 +3867,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -3895,7 +3895,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -3923,7 +3923,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -3949,14 +3949,14 @@
           },
           "declaration": {
             "callSemantics": "function-call",
-            "async": null,
+            "order": null,
             "poolName": "Default Pool",
             "priority": null
           },
           "delivery": {
             "callSemantics": "function-call",
             "inherited": false,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -3982,14 +3982,14 @@
           },
           "declaration": {
             "callSemantics": "function-call",
-            "async": null,
+            "order": 1,
             "poolName": "Default Pool",
             "priority": 2
           },
           "delivery": {
             "callSemantics": "function-call",
             "inherited": false,
-            "async": false,
+            "order": 1,
             "pool": "",
             "priority": 0
           }
@@ -4015,14 +4015,14 @@
           },
           "declaration": {
             "callSemantics": "function-call",
-            "async": null,
+            "order": 2,
             "poolName": "Default Pool",
             "priority": 7
           },
           "delivery": {
             "callSemantics": "function-call",
             "inherited": false,
-            "async": false,
+            "order": 2,
             "pool": "",
             "priority": 0
           }
@@ -4050,7 +4050,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -4078,7 +4078,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -4106,7 +4106,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -4134,7 +4134,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -4162,7 +4162,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -4190,7 +4190,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -4216,14 +4216,14 @@
           },
           "declaration": {
             "callSemantics": "function-call",
-            "async": null,
+            "order": null,
             "poolName": null,
             "priority": null
           },
           "delivery": {
             "callSemantics": "function-call",
             "inherited": false,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -4251,7 +4251,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -4277,14 +4277,14 @@
           },
           "declaration": {
             "callSemantics": "function-call",
-            "async": null,
+            "order": null,
             "poolName": null,
             "priority": null
           },
           "delivery": {
             "callSemantics": "function-call",
             "inherited": false,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -4312,7 +4312,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -4340,7 +4340,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -4368,7 +4368,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -4396,7 +4396,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -4424,7 +4424,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -4452,7 +4452,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -4480,7 +4480,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -4506,14 +4506,14 @@
           },
           "declaration": {
             "callSemantics": "function-call",
-            "async": null,
+            "order": null,
             "poolName": "Default Pool",
             "priority": 2
           },
           "delivery": {
             "callSemantics": "function-call",
             "inherited": false,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -4539,14 +4539,14 @@
           },
           "declaration": {
             "callSemantics": "function-call",
-            "async": null,
+            "order": null,
             "poolName": "Default Pool",
             "priority": null
           },
           "delivery": {
             "callSemantics": "function-call",
             "inherited": false,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -4572,14 +4572,14 @@
           },
           "declaration": {
             "callSemantics": "function-call",
-            "async": null,
+            "order": null,
             "poolName": null,
             "priority": null
           },
           "delivery": {
             "callSemantics": "function-call",
             "inherited": false,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -4607,7 +4607,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -4633,14 +4633,14 @@
           },
           "declaration": {
             "callSemantics": "function-call",
-            "async": null,
+            "order": null,
             "poolName": "Default Pool",
             "priority": null
           },
           "delivery": {
             "callSemantics": "function-call",
             "inherited": false,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -4861,7 +4861,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -4887,14 +4887,14 @@
           },
           "declaration": {
             "callSemantics": "function-call",
-            "async": null,
+            "order": null,
             "poolName": null,
             "priority": null
           },
           "delivery": {
             "callSemantics": "function-call",
             "inherited": false,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -4922,7 +4922,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -4950,7 +4950,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -4978,7 +4978,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -5004,14 +5004,14 @@
           },
           "declaration": {
             "callSemantics": "function-call",
-            "async": null,
+            "order": null,
             "poolName": "Inventory Priority Workers",
             "priority": 10
           },
           "delivery": {
             "callSemantics": "function-call",
             "inherited": false,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -5057,6 +5057,43 @@
           "operator": "error",
           "pipeline": "default",
           "sourceIds": [
+            85
+          ],
+          "endpointId": null
+        },
+        {
+          "functionModule": "",
+          "declaredValueType": {
+            "kind": "named",
+            "name": "Order"
+          },
+          "declaredKeyType": null,
+          "serde": {
+            "mode": "output-type",
+            "sourceId": null,
+            "deferred": false
+          },
+          "component": "",
+          "outputType": {
+            "value": {
+              "kind": "named",
+              "name": "Order"
+            },
+            "key": null
+          },
+          "settings": {
+            "durationMilliseconds": null,
+            "ttlMilliseconds": null,
+            "renewTtl": null,
+            "joinType": "",
+            "joinStorage": "",
+            "processPattern": ""
+          },
+          "id": 79,
+          "name": "Convert Order",
+          "operator": "convert",
+          "pipeline": "order",
+          "sourceIds": [
             84
           ],
           "endpointId": null
@@ -5089,12 +5126,12 @@
             "joinStorage": "",
             "processPattern": ""
           },
-          "id": 79,
+          "id": 80,
           "name": "Map Order Item Result To Order State",
           "operator": "map",
           "pipeline": "order",
           "sourceIds": [
-            84
+            85
           ],
           "endpointId": null
         },
@@ -5126,12 +5163,12 @@
             "joinStorage": "",
             "processPattern": ""
           },
-          "id": 80,
+          "id": 81,
           "name": "MapToOrderProcessed",
           "operator": "map",
           "pipeline": "order",
           "sourceIds": [
-            88
+            89
           ],
           "endpointId": null
         },
@@ -5163,12 +5200,12 @@
             "joinStorage": "",
             "processPattern": ""
           },
-          "id": 81,
+          "id": 82,
           "name": "Map to Order State",
           "operator": "map",
           "pipeline": "order",
           "sourceIds": [
-            87
+            88
           ],
           "endpointId": null
         },
@@ -5178,7 +5215,7 @@
           "declaredKeyType": null,
           "serde": {
             "mode": "source",
-            "sourceId": 81,
+            "sourceId": 82,
             "deferred": false
           },
           "component": "",
@@ -5197,13 +5234,13 @@
             "joinStorage": "",
             "processPattern": ""
           },
-          "id": 82,
+          "id": 83,
           "name": "Merge Results",
           "operator": "merge",
           "pipeline": "order",
           "sourceIds": [
-            81,
-            79,
+            82,
+            80,
             78
           ],
           "endpointId": null
@@ -5236,12 +5273,12 @@
             "joinStorage": "",
             "processPattern": ""
           },
-          "id": 83,
+          "id": 84,
           "name": "Process Order",
           "operator": "input",
           "pipeline": "order",
           "sourceIds": [
-            88
+            89
           ],
           "endpointId": 15
         },
@@ -5273,12 +5310,12 @@
             "joinStorage": "",
             "processPattern": ""
           },
-          "id": 84,
+          "id": 85,
           "name": "Process Order Item",
           "operator": "sink",
           "pipeline": "order",
           "sourceIds": [
-            85
+            86
           ],
           "endpointId": 11
         },
@@ -5310,12 +5347,12 @@
             "joinStorage": "",
             "processPattern": ""
           },
-          "id": 85,
+          "id": 86,
           "name": "Process Order Items",
           "operator": "flatMap",
           "pipeline": "order",
           "sourceIds": [
-            89
+            90
           ],
           "endpointId": null
         },
@@ -5347,12 +5384,12 @@
             "joinStorage": "",
             "processPattern": ""
           },
-          "id": 86,
+          "id": 87,
           "name": "Publish Order Processed",
           "operator": "sink",
           "pipeline": "order",
           "sourceIds": [
-            80
+            81
           ],
           "endpointId": 14
         },
@@ -5362,7 +5399,7 @@
           "declaredKeyType": null,
           "serde": {
             "mode": "source",
-            "sourceId": 89,
+            "sourceId": 90,
             "deferred": false
           },
           "component": "",
@@ -5381,12 +5418,12 @@
             "joinStorage": "",
             "processPattern": ""
           },
-          "id": 87,
+          "id": 88,
           "name": "Soft Deadline",
           "operator": "delay",
           "pipeline": "order",
           "sourceIds": [
-            89
+            90
           ],
           "endpointId": null
         },
@@ -5396,7 +5433,7 @@
           "declaredKeyType": null,
           "serde": {
             "mode": "source",
-            "sourceId": 82,
+            "sourceId": 83,
             "deferred": false
           },
           "component": "",
@@ -5415,12 +5452,12 @@
             "joinStorage": "",
             "processPattern": ""
           },
-          "id": 88,
+          "id": 89,
           "name": "Split Order Result",
           "operator": "split",
           "pipeline": "order",
           "sourceIds": [
-            82
+            83
           ],
           "endpointId": null
         },
@@ -5430,7 +5467,7 @@
           "declaredKeyType": null,
           "serde": {
             "mode": "source",
-            "sourceId": 83,
+            "sourceId": 79,
             "deferred": false
           },
           "component": "",
@@ -5449,12 +5486,12 @@
             "joinStorage": "",
             "processPattern": ""
           },
-          "id": 89,
+          "id": 90,
           "name": "Split Pipeline",
           "operator": "split",
           "pipeline": "order",
           "sourceIds": [
-            83
+            79
           ],
           "endpointId": null
         }
@@ -5462,7 +5499,7 @@
       "links": [
         {
           "from": 78,
-          "to": 82,
+          "to": 83,
           "kind": "data",
           "sourcePort": {
             "kind": "output",
@@ -5483,14 +5520,47 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
         },
         {
           "from": 79,
-          "to": 82,
+          "to": 90,
+          "kind": "data",
+          "sourcePort": {
+            "kind": "output",
+            "index": null
+          },
+          "targetPort": {
+            "kind": "source",
+            "index": null
+          },
+          "messageType": {
+            "value": {
+              "kind": "named",
+              "name": "Order"
+            },
+            "key": null
+          },
+          "declaration": {
+            "callSemantics": "function-call",
+            "order": null,
+            "poolName": "Default Pool",
+            "priority": 1
+          },
+          "delivery": {
+            "callSemantics": "function-call",
+            "inherited": false,
+            "order": 0,
+            "pool": "",
+            "priority": 0
+          }
+        },
+        {
+          "from": 80,
+          "to": 83,
           "kind": "data",
           "sourcePort": {
             "kind": "output",
@@ -5511,14 +5581,14 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
         },
         {
-          "from": 80,
-          "to": 86,
+          "from": 81,
+          "to": 87,
           "kind": "data",
           "sourcePort": {
             "kind": "output",
@@ -5539,14 +5609,14 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
         },
         {
-          "from": 81,
-          "to": 82,
+          "from": 82,
+          "to": 83,
           "kind": "data",
           "sourcePort": {
             "kind": "output",
@@ -5567,40 +5637,7 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
-            "pool": "",
-            "priority": 0
-          }
-        },
-        {
-          "from": 82,
-          "to": 88,
-          "kind": "data",
-          "sourcePort": {
-            "kind": "output",
-            "index": null
-          },
-          "targetPort": {
-            "kind": "source",
-            "index": null
-          },
-          "messageType": {
-            "value": {
-              "kind": "named",
-              "name": "OrderState"
-            },
-            "key": null
-          },
-          "declaration": {
-            "callSemantics": "function-call",
-            "async": null,
-            "poolName": null,
-            "priority": null
-          },
-          "delivery": {
-            "callSemantics": "function-call",
-            "inherited": false,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
@@ -5620,26 +5657,59 @@
           "messageType": {
             "value": {
               "kind": "named",
-              "name": "Order"
+              "name": "OrderState"
             },
             "key": null
           },
           "declaration": {
             "callSemantics": "function-call",
-            "async": null,
-            "poolName": "Default Pool",
-            "priority": 1
+            "order": null,
+            "poolName": null,
+            "priority": null
           },
           "delivery": {
             "callSemantics": "function-call",
             "inherited": false,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
         },
         {
           "from": 84,
+          "to": 79,
+          "kind": "data",
+          "sourcePort": {
+            "kind": "output",
+            "index": null
+          },
+          "targetPort": {
+            "kind": "source",
+            "index": null
+          },
+          "messageType": {
+            "value": {
+              "kind": "named",
+              "name": "Order"
+            },
+            "key": null
+          },
+          "declaration": {
+            "callSemantics": "function-call",
+            "order": null,
+            "poolName": null,
+            "priority": null
+          },
+          "delivery": {
+            "callSemantics": "function-call",
+            "inherited": false,
+            "order": 0,
+            "pool": "",
+            "priority": 0
+          }
+        },
+        {
+          "from": 85,
           "to": 78,
           "kind": "error",
           "sourcePort": {
@@ -5661,14 +5731,14 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
         },
         {
-          "from": 84,
-          "to": 79,
+          "from": 85,
+          "to": 80,
           "kind": "data",
           "sourcePort": {
             "kind": "output",
@@ -5689,14 +5759,14 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
         },
         {
-          "from": 85,
-          "to": 84,
+          "from": 86,
+          "to": 85,
           "kind": "data",
           "sourcePort": {
             "kind": "output",
@@ -5717,14 +5787,14 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
         },
         {
-          "from": 87,
-          "to": 81,
+          "from": 88,
+          "to": 82,
           "kind": "data",
           "sourcePort": {
             "kind": "output",
@@ -5745,14 +5815,14 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
         },
         {
-          "from": 88,
-          "to": 80,
+          "from": 89,
+          "to": 81,
           "kind": "data",
           "sourcePort": {
             "kind": "output",
@@ -5773,14 +5843,14 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
         },
         {
-          "from": 88,
-          "to": 83,
+          "from": 89,
+          "to": 84,
           "kind": "endpoint-result",
           "sourcePort": {
             "kind": "output",
@@ -5801,14 +5871,14 @@
           "delivery": {
             "callSemantics": "function-call",
             "inherited": true,
-            "async": false,
+            "order": 0,
             "pool": "",
             "priority": 0
           }
         },
         {
-          "from": 89,
-          "to": 85,
+          "from": 90,
+          "to": 86,
           "kind": "data",
           "sourcePort": {
             "kind": "output",
@@ -5827,21 +5897,21 @@
           },
           "declaration": {
             "callSemantics": "function-call",
-            "async": null,
+            "order": 2,
             "poolName": null,
             "priority": null
           },
           "delivery": {
             "callSemantics": "function-call",
             "inherited": false,
-            "async": false,
+            "order": 2,
             "pool": "",
             "priority": 0
           }
         },
         {
-          "from": 89,
-          "to": 87,
+          "from": 90,
+          "to": 88,
           "kind": "data",
           "sourcePort": {
             "kind": "output",
@@ -5860,14 +5930,14 @@
           },
           "declaration": {
             "callSemantics": "function-call",
-            "async": true,
+            "order": 1,
             "poolName": null,
             "priority": null
           },
           "delivery": {
             "callSemantics": "function-call",
             "inherited": false,
-            "async": true,
+            "order": 1,
             "pool": "",
             "priority": 0
           }
@@ -7879,7 +7949,7 @@
           "descriptionPresent": true,
           "endpointId": null,
           "serviceId": 4,
-          "streamId": 79,
+          "streamId": 80,
           "pipeline": "order",
           "initializerGroup": "",
           "description": "Produce an order result containing one inventory result and preserving its order ID.\nMark it CONFIRMED when the item was reserved; otherwise mark it PARTIALLY_CONFIRMED.\nRecord the time when this result is produced.\n",
@@ -7909,7 +7979,7 @@
           "descriptionPresent": true,
           "endpointId": null,
           "serviceId": 4,
-          "streamId": 80,
+          "streamId": 81,
           "pipeline": "order",
           "initializerGroup": "",
           "description": "Create an OrderProcessed event from the final order state.\nPreserve the order ID, status, and processing time. Count all item results and reserved items; for unsuccessful orders use the final status as the failure reason.\n",
@@ -7939,7 +8009,7 @@
           "descriptionPresent": true,
           "endpointId": null,
           "serviceId": 4,
-          "streamId": 81,
+          "streamId": 82,
           "pipeline": "order",
           "initializerGroup": "",
           "description": "Produce a TIMED_OUT order result that preserves the order ID and submitted total.\nDo not add item results at this stage; results received before the timeout are included in the final response.\n",
@@ -7969,7 +8039,7 @@
           "descriptionPresent": true,
           "endpointId": null,
           "serviceId": 4,
-          "streamId": 85,
+          "streamId": 86,
           "pipeline": "order",
           "initializerGroup": "",
           "description": "Emit every order item independently for inventory processing.\nPreserve each item's data and assign the parent order ID.\n",
@@ -7999,7 +8069,7 @@
           "descriptionPresent": true,
           "endpointId": null,
           "serviceId": 4,
-          "streamId": 87,
+          "streamId": 88,
           "pipeline": "order",
           "initializerGroup": "",
           "description": "Trigger the timeout branch shortly before the request deadline, leaving the configured duration to assemble a response.\nWhen no request deadline exists, use the configured duration itself. Never wait past an existing deadline.\n",
@@ -8030,7 +8100,7 @@
           "descriptionPresent": true,
           "endpointId": 15,
           "serviceId": 4,
-          "streamId": 83,
+          "streamId": 84,
           "pipeline": "order",
           "initializerGroup": "",
           "description": "Accept orders with at least one item and positive quantities; reject malformed or invalid requests as client errors.\nReuse X-Request-ID when supplied, otherwise generate an order ID. Preserve customer, item, price, and X-Trace data, and apply the configured timeout of five seconds by default.\nReturn one response per order. When all items finish, use CONFIRMED only if every item was reserved; otherwise use PARTIALLY_CONFIRMED. If the deadline wins, return TIMED_OUT with the item results received so far.\nCalculate the total from processed item prices, falling back to the submitted total when no item result arrived, and include individual item failures in the response.\n",
@@ -8061,7 +8131,7 @@
           "descriptionPresent": true,
           "endpointId": 11,
           "serviceId": 4,
-          "streamId": 84,
+          "streamId": 85,
           "pipeline": "order",
           "initializerGroup": "",
           "description": "Reserve inventory for one order item using its order ID, item ID, SKU, and quantity.\nReturn the available quantity, reservation outcome, and status. The caller combines this response with the original identity, requested quantity, and unit price.\nIf the inventory call fails, the caller returns a non-reserved PROCESSING_ERROR result with the failure message.\n",
@@ -8092,7 +8162,7 @@
           "descriptionPresent": true,
           "endpointId": 14,
           "serviceId": 4,
-          "streamId": 86,
+          "streamId": 87,
           "pipeline": "order",
           "initializerGroup": "",
           "description": "Exchange OrderProcessed events keyed by order ID.\nProducers include the final status, processing time, total and confirmed item counts, and a failure reason for unsuccessful orders.\nConsumers decode the event and mark its Kafka message processed only after the pipeline handles it successfully.\n",
