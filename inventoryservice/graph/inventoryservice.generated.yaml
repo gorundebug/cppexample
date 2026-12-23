@@ -90,6 +90,7 @@ services:
                     source: processInventoryItem
                     type: Process
                     valueType: orderItemResult
+                    visualStyle: admit
                 getInventoryItemError:
                     name: Get Inventory Item Error
                     source: getInventoryItemData

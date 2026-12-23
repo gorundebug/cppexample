@@ -380,6 +380,7 @@ inline Config MakeConfig() {
     value.idSource = kConsumeOrderProcessedStreamId;
     value.xPos = -1695;
     value.yPos = -518;
+    value.visualStyle = VisualStyle::kAccount;
     value.functionPackage = "analytics";
     value.functionName = "CountOrderProcessed";
     value.functionDescription = "Count successful and unsuccessful orders independently, then return the event unchanged.\n";

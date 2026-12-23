@@ -34,8 +34,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 1,
           "name": "Consume Order Processed",
@@ -72,7 +71,7 @@
             "renewTtl": null,
             "joinType": "",
             "joinStorage": "",
-            "processPattern": ""
+            "visualStyle": "account"
           },
           "id": 2,
           "name": "Count Order Processed",
@@ -108,8 +107,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 3,
           "name": "Analytics Schedule",
@@ -143,8 +141,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 4,
           "name": "Analytics Orders",
@@ -178,8 +175,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 5,
           "name": "Analytics Payments",
@@ -213,8 +209,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 6,
           "name": "Analytics Shipments",
@@ -245,8 +240,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 7,
           "name": "Split Analytics Orders",
@@ -279,8 +273,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 8,
           "name": "Split Analytics Payments",
@@ -316,8 +309,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 9,
           "name": "Advance Cycle Analytics",
@@ -350,8 +342,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 10,
           "name": "Complete Cycle Analytics",
@@ -384,8 +375,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 11,
           "name": "Continue Cycle Analytics",
@@ -421,8 +411,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 12,
           "name": "Cycle Analytics Input",
@@ -453,8 +442,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 13,
           "name": "Cycle Analytics Link",
@@ -487,8 +475,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 14,
           "name": "Merge Cycle Analytics",
@@ -522,8 +509,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 15,
           "name": "Split Cycle Analytics",
@@ -559,8 +545,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 16,
           "name": "Write Cycle Analytics",
@@ -596,8 +581,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 17,
           "name": "Invoke Analytics Substream",
@@ -633,8 +617,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 18,
           "name": "Substream Analytics Input",
@@ -668,8 +651,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 19,
           "name": "Write Substream Analytics",
@@ -705,8 +687,7 @@
             "ttlMilliseconds": 60000,
             "renewTtl": true,
             "joinType": "inner",
-            "joinStorage": "hash-map",
-            "processPattern": ""
+            "joinStorage": "hash-map"
           },
           "id": 20,
           "name": "Join Order Payment Analytics",
@@ -749,8 +730,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 21,
           "name": "Key Orders For Join",
@@ -792,8 +772,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 22,
           "name": "Key Payments For Join",
@@ -829,8 +808,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 23,
           "name": "Write Joined Analytics",
@@ -866,8 +844,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 24,
           "name": "High Value Analytics",
@@ -909,8 +886,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 25,
           "name": "Key Orders For Multi Join",
@@ -952,8 +928,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 26,
           "name": "Key Payments For Multi Join",
@@ -995,8 +970,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 27,
           "name": "Key Shipments For Multi Join",
@@ -1032,8 +1006,7 @@
             "ttlMilliseconds": 60000,
             "renewTtl": true,
             "joinType": "",
-            "joinStorage": "hash-map",
-            "processPattern": ""
+            "joinStorage": "hash-map"
           },
           "id": 28,
           "name": "Multi Join Analytics Events",
@@ -1068,8 +1041,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 29,
           "name": "Route Analytics Result",
@@ -1105,8 +1077,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 30,
           "name": "Standard Analytics",
@@ -1142,8 +1113,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 31,
           "name": "Write High Value Analytics",
@@ -1179,8 +1149,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 32,
           "name": "Write Standard Analytics",
@@ -1216,8 +1185,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 33,
           "name": "Analyze Analytics Substream",
@@ -1253,8 +1221,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 34,
           "name": "Build Substream Analytics Result",
@@ -2208,8 +2175,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 35,
           "name": "Activity Pause",
@@ -2245,8 +2211,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 36,
           "name": "Consume Activity Job",
@@ -2282,8 +2247,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 37,
           "name": "Process Activity Job",
@@ -2319,8 +2283,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 38,
           "name": "Consume Fan-Out Activity A",
@@ -2356,8 +2319,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 39,
           "name": "Process Fan-Out Activity A",
@@ -2393,8 +2355,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 40,
           "name": "Consume Fan-Out Activity B",
@@ -2430,8 +2391,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 41,
           "name": "Process Fan-Out Activity B",
@@ -2467,8 +2427,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 42,
           "name": "Consume Fan-Out Activity C",
@@ -2504,8 +2463,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 43,
           "name": "Process Fan-Out Activity C",
@@ -2541,8 +2499,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 44,
           "name": "Call Fan-Out Activity A",
@@ -2578,8 +2535,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 45,
           "name": "Call Fan-Out Activity B",
@@ -2615,8 +2571,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 46,
           "name": "Call Fan-Out Activity C",
@@ -2652,8 +2607,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 47,
           "name": "Consume Fan-Out Workflow Job",
@@ -2687,8 +2641,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 48,
           "name": "Observe Fan-Out Activity B",
@@ -2724,8 +2677,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 49,
           "name": "Observe Fan-Out Activity C",
@@ -2758,8 +2710,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 50,
           "name": "Split Activity A Result",
@@ -2795,8 +2746,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 51,
           "name": "Process Scheduled Activity",
@@ -2829,8 +2779,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 52,
           "name": "Scheduled Activity Pause",
@@ -2866,8 +2815,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 53,
           "name": "Temporal Activity Schedule",
@@ -2903,8 +2851,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 54,
           "name": "Process Scheduled Workflow",
@@ -2937,8 +2884,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 55,
           "name": "Scheduled Workflow Pause",
@@ -2974,8 +2920,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 56,
           "name": "Temporal Workflow Schedule",
@@ -3011,8 +2956,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 57,
           "name": "Consume Sequential Activity A",
@@ -3048,8 +2992,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 58,
           "name": "Process Sequential Activity A",
@@ -3085,8 +3028,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 59,
           "name": "Consume Sequential Activity B",
@@ -3122,8 +3064,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 60,
           "name": "Process Sequential Activity B",
@@ -3159,8 +3100,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 61,
           "name": "Local Schedule",
@@ -3194,8 +3134,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 62,
           "name": "Observe Activity Result",
@@ -3231,8 +3170,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 63,
           "name": "Observe Workflow Result",
@@ -3265,8 +3203,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 64,
           "name": "Split On-Demand Jobs",
@@ -3302,8 +3239,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 65,
           "name": "Submit Activity Job",
@@ -3339,8 +3275,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 66,
           "name": "Submit Fan-Out Workflow Job",
@@ -3376,8 +3311,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 67,
           "name": "Submit Workflow Job",
@@ -3413,8 +3347,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 68,
           "name": "Call Sequential Activity A",
@@ -3450,8 +3383,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 69,
           "name": "Call Sequential Activity B",
@@ -3487,8 +3419,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 70,
           "name": "Consume Workflow Job",
@@ -3524,8 +3455,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 71,
           "name": "Process Workflow Job",
@@ -3558,8 +3488,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 72,
           "name": "Workflow Pause",
@@ -4679,7 +4608,7 @@
             "renewTtl": null,
             "joinType": "",
             "joinStorage": "",
-            "processPattern": ""
+            "visualStyle": "admit"
           },
           "id": 73,
           "name": "Get Inventory Item Data",
@@ -4715,8 +4644,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 74,
           "name": "Get Inventory Item Error",
@@ -4752,8 +4680,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 75,
           "name": "Map Inventory Item Error",
@@ -4786,8 +4713,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 76,
           "name": "Merge Inventory Result",
@@ -4824,8 +4750,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 77,
           "name": "Process Inventory Item",
@@ -5049,8 +4974,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 78,
           "name": "ProcessOrderItemError",
@@ -5086,8 +5010,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 79,
           "name": "Convert Order",
@@ -5123,8 +5046,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 80,
           "name": "Map Order Item Result To Order State",
@@ -5160,8 +5082,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 81,
           "name": "MapToOrderProcessed",
@@ -5197,8 +5118,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 82,
           "name": "Map to Order State",
@@ -5231,8 +5151,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 83,
           "name": "Merge Results",
@@ -5270,8 +5189,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 84,
           "name": "Process Order",
@@ -5307,8 +5225,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 85,
           "name": "Process Order Item",
@@ -5344,8 +5261,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 86,
           "name": "Process Order Items",
@@ -5381,8 +5297,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 87,
           "name": "Publish Order Processed",
@@ -5415,8 +5330,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 88,
           "name": "Soft Deadline",
@@ -5449,8 +5363,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 89,
           "name": "Split Order Result",
@@ -5483,8 +5396,7 @@
             "ttlMilliseconds": null,
             "renewTtl": null,
             "joinType": "",
-            "joinStorage": "",
-            "processPattern": ""
+            "joinStorage": ""
           },
           "id": 90,
           "name": "Split Pipeline",
