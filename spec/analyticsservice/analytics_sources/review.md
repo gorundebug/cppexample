@@ -1,0 +1,8 @@
+# Review: review
+
+- [x] SA-GRAPH-002 — `analyticsService/analyticsSources` — ok — `graph/example.generated.yaml:598` "analyticsSources:" / `graph/example.generated.yaml:602` "type: Input" / `graph/example.generated.yaml:600` "endpoint: analyticsOrders" — `subject:5c18e7137629 rule:2e78dd3a737a`
+- [x] SA-LIFECYCLE-003 — `analyticsService/analyticsSources/analyticsOrders` — ok — `graph/example.generated.yaml:602` "type: Input" / `analyticsservice/internal/functions/endpoint/analytics_orders_source.hpp:39` "void stop(servicelib::Context) override {}" — `subject:45633d88753d rule:ee358bb03985`
+- [x] SA-MODEL-002 — `analyticsService/analyticsSources/splitAnalyticsOrders` — ok — `graph/example.generated.yaml:617` "type: Split" / `graph/example.generated.yaml:723` "source: splitAnalyticsOrders" — `subject:534d99a2b337 rule:2a94a5f3f6aa`
+- [x] SA-LIFECYCLE-003 — `analyticsService/analyticsSources/analyticsPayments` — ok — `graph/example.generated.yaml:607` "type: Input" / `analyticsservice/internal/functions/endpoint/analytics_payments_source.hpp:39` "void stop(servicelib::Context) override {}" — `subject:0731ec9e94c2 rule:ee358bb03985`
+- [x] SA-MODEL-002 — `analyticsService/analyticsSources/splitAnalyticsPayments` — ok — `graph/example.generated.yaml:621` "type: Split" / `graph/example.generated.yaml:734` "source: splitAnalyticsPayments" — `subject:5b8efb356100 rule:2a94a5f3f6aa`
+- [x] SA-LIFECYCLE-003 — `analyticsService/analyticsSources/analyticsShipments` — ok — `graph/example.generated.yaml:612` "type: Input" / `analyticsservice/internal/functions/endpoint/analytics_shipments_source.hpp:39` "void stop(servicelib::Context) override {}" — `subject:29a5c26f3eac rule:ee358bb03985`

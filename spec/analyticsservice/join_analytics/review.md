@@ -1,0 +1,6 @@
+# Review: review
+
+- [x] SA-GRAPH-002 — `analyticsService/joinAnalytics` — ok — `graph/example.generated.yaml:698` "joinAnalytics:" / `graph/example.generated.yaml:713` "type: Join" / `graph/example.generated.yaml:709` "source: keyOrdersForJoin" — `subject:409bc11776f0 rule:2e78dd3a737a`
+- [x] SA-MODEL-004 — `analyticsService/joinAnalytics/joinOrderPaymentAnalytics` — ok — `graph/example.generated.yaml:705` "joinStorage: HashMap" / `graph/example.generated.yaml:712` "ttl: 60000" / `graph/example.generated.yaml:708` "renewTTL: true" / `graph/example.generated.yaml:706` "joinType: Inner" — `subject:3dadc38ce0d6 rule:8c922581bf4a`
+- [x] SA-RETENTION-001 — `analyticsService/joinAnalytics/joinOrderPaymentAnalytics` — ok — `graph/example.generated.yaml:705` "joinStorage: HashMap" / `graph/example.generated.yaml:712` "ttl: 60000" / `graph/example.generated.yaml:708` "renewTTL: true" / `graph/example.generated.yaml:706` "joinType: Inner" — `subject:9035f7ffcc8c rule:71c0cf6a5ea6`
+- [x] SA-LIFECYCLE-003 — `analyticsService/joinAnalytics/writeJoinedAnalytics` — ok — `graph/example.generated.yaml:741` "type: Sink" / `analyticsservice/internal/functions/endpoint/joined_analytics_sink.hpp:47` "void endRequest(" — `subject:787be8409b99 rule:ee358bb03985`

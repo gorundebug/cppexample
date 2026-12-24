@@ -13,6 +13,9 @@ run=("${compose[@]}" run --rm --no-deps -T --user "$(id -u):$(id -g)")
 verify=0
 for argument in "$@"; do
     if [[ "$argument" == --verify-task ]]; then verify=1; fi
+    if [[ "$argument" == --review-answer ]]; then
+        exec "${run[@]}" -v "$project/spec:/project/spec" architecture-check "$@"
+    fi
 done
 if [[ "$verify" -eq 0 ]]; then
     exec "${run[@]}" architecture-check "$@"

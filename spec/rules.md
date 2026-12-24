@@ -1,6 +1,8 @@
 # Implementation Rules
 
-These rules apply to every `spec/*/task*.md`. The generated graph and transport
+Follow `spec/implementation-order.md` and the implementation order in each service and pipeline.
+
+These rules apply to every `spec/*/*/task-*.md`. The generated graph and transport
 contracts are the source of truth; business implementations and their tests are
 user-owned extension points.
 
@@ -25,6 +27,12 @@ user-owned extension points.
   and then record their checklist and successful verification evidence.
 - Run `make architecture-check` before completion. The generated
   `scripts/architecture-rules.generated.json` is the authoritative rule catalog.
+- Review the applicable units after implementation. Run `make architecture-check
+  ARCHITECTURE_CHECK_ARGS="--review-queue --task <stable task ID>"`; submit the
+  issued subject and rule fingerprints, verdict, exact file/line/fragment citations
+  and optional note as JSON to `--review-answer -` through stdin, or use the
+  MCP review tools. Findings identify the guidance to read; stale and unanswered
+  subjects are still open. Keep the Markdown review records beside the tasks.
   See `make architecture-check ARCHITECTURE_CHECK_ARGS=--help` for task verification.
 
 ## Services

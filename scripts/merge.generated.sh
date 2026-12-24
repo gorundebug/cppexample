@@ -288,7 +288,7 @@ while IFS= read -r src; do
     ownership_policy="$(template_policy "$rel" incoming)"
     if [[ ! -f "$dst" ]]; then
         default_action="ADD"
-    elif [[ "$rel" == spec/*/task*.md ]] && grep -Fxq -- "$rel" "$PREPARED_TASKS"; then
+    elif grep -Fxq -- "$rel" "$PREPARED_TASKS"; then
         default_action="UPD"
     elif [[ "$ownership_policy" == "create-only" ]]; then
         default_action="SKP"

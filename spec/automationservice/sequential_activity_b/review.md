@@ -1,0 +1,5 @@
+# Review: review
+
+- [x] SA-GRAPH-002 — `automationService/sequentialActivityB` — ok — `graph/example.generated.yaml:1260` "sequentialActivityB:" / `graph/example.generated.yaml:1265` "type: Input" / `graph/example.generated.yaml:1262` "endpoint: sequentialActivityB" — `subject:5eaef683e9af rule:2e78dd3a737a`
+- [x] SA-EFFECT-001 — `automationService/sequentialActivityB/consumeSequentialActivityB` — ok — `graph/example.generated.yaml:352` "temporalExecutionType: Activity" / `automationservice/internal/functions/activity/sequentialactivitybendpointsource.go:24` "sc.Collect(ctx, value)" — `subject:f7db0bc5cd56 rule:a23fdf0f101d`
+- [x] SA-MODEL-005 — `automationService/sequentialActivityB/consumeSequentialActivityB` — ok — `graph/example.generated.yaml:352` "temporalExecutionType: Activity" / `graph/example.generated.yaml:344` "maximumAttempts: 3" / `graph/example.generated.yaml:351` "taskQueue: automation-activity-jobs" / `graph/example.generated.yaml:337` "activityStartToCloseTimeout: 30000" — `subject:10e8f178d213 rule:58d502fc37f2`

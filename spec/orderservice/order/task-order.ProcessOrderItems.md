@@ -1,0 +1,41 @@
+# Task: `ProcessOrderItems`
+
+> Rules: [`spec/rules.md`](../../rules.md)
+
+Paths and commands below are relative to the generated project root.
+
+| Field | Value |
+|-------|-------|
+| Language | `C++/userver` |
+| Kind | `flatMap` |
+| File | `orderservice/internal/functions/order/process_order_items.hpp` |
+| Test | `orderservice/internal/functions/order/process_order_items_test.cpp` |
+| Service | `Order Service` |
+
+
+## Behaviour
+
+Emit every order item independently for inventory processing.
+Preserve each item's data and assign the parent order ID.
+
+
+
+
+
+## Stream types
+- Input: `Order` — `orderservice/internal/types/order.hpp`
+- Output: `OrderItem` — `model_cpp/include/example/model/types/order_item.hpp`
+
+## Checklist
+
+- [x] Read `servicegen://semantics/operator-selection` for the `flatMap` task before implementation
+- [x] Read [`spec/rules.md`](../../rules.md), especially the `C++/userver` section
+- [x] Open `orderservice/internal/functions/order/process_order_items.hpp` and preserve its generated contract
+- [x] Inspect input type `Order` in `orderservice/internal/types/order.hpp`
+- [x] Inspect output type `OrderItem` in `model_cpp/include/example/model/types/order_item.hpp`
+- [x] Implement the C++ function object without retaining borrowed payload/context references
+- [x] Run `./scripts/test.generated.sh`
+- [x] Implement meaningful assertions in `orderservice/internal/functions/order/process_order_items_test.cpp`
+- [x] Re-read this checklist
+- [x] Answer the current review units via `make architecture-check ARCHITECTURE_CHECK_ARGS="--review-queue --task orderservice/cppUserver/order/ProcessOrderItems/operator"` and record answers through the checker (task ledger `review-order.ProcessOrderItems.md`, model ledgers per subject)
+- [x] Append to `spec/progress.md`: `- [x] orderservice/order/task-order.ProcessOrderItems.md — ProcessOrderItems — C++/userver — done`

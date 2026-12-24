@@ -235,7 +235,8 @@ task inventory is in `spec/tasks.generated.json`.
 make architecture-check
 make architecture-check ARCHITECTURE_CHECK_ARGS='--format json'
 make architecture-check ARCHITECTURE_CHECK_ARGS='--base HEAD'
-make architecture-check ARCHITECTURE_CHECK_ARGS='--verify-task spec/service/task1.md'
+# Set TASK_PATH to the selected task path from spec/tasks.generated.json.
+make architecture-check ARCHITECTURE_CHECK_ARGS="--verify-task $TASK_PATH"
 ```
 
 Use the actual task path from the inventory for verification. The command runs

@@ -33,10 +33,10 @@ FINGERPRINT_SUFFIXES = CODE_SUFFIXES | {
 }
 SKIP_DIRS = {".git", ".servicegen", ".service-architect", ".venv", "venv", "tools", "node_modules", "__pycache__",
              "build", "dist", "target", ".dependencies", ".artifacts", ".cache", ".pytest_cache", ".mypy_cache", ".ruff_cache"}
-TASK_HEADING = re.compile(r"^# Task \d+/\d+: `([^`]+)`$", re.M)
+TASK_HEADING = re.compile(r"^# Task(?: \d+/\d+)?: `([^`]+)`$", re.M)
 TASK_FIELD = re.compile(r"^\|\s*([^|]+?)\s*\|\s*`([^`]+)`\s*\|$", re.M)
 CHECKBOX = re.compile(r"^- \[([ xX])\] (.*)$", re.M)
-COMPLETE = re.compile(r"^- \[x\] (\S+/task\d+\.md)[ \t]+[-–—][ \t]+(.+?)[ \t]+[-–—][ \t]+(.+?)[ \t]+[-–—][ \t]+done[ \t]*$", re.M)
+COMPLETE = re.compile(r"^- \[x\] (\S+/task(?:\d+|-[^\s/]+)\.md)[ \t]+[-–—][ \t]+(.+?)[ \t]+[-–—][ \t]+(.+?)[ \t]+[-–—][ \t]+done[ \t]*$", re.M)
 RUN = re.compile(r"^Run `([^`]+)`")
 # Accept only known generated commands, never arbitrary shell text in a task.
 VERIFICATION_COMMANDS = {
@@ -92,7 +92,7 @@ def progress_identity(task: dict) -> tuple[str, str, str]:
 
 
 def completed(progress: str) -> set[tuple[str, str, str]]:
-    return {(str(Path(path).parent), name, language) for path, name, language in COMPLETE.findall(progress)}
+    return {(Path(path).parts[0], name, language) for path, name, language in COMPLETE.findall(progress)}
 
 
 def task_entry(task: dict) -> str:
@@ -164,6 +164,8 @@ class Report:
         self.review: set[str] = set()
         self.analyzed_tasks = 0
         self.not_applicable: set[str] = set()
+        self.review_results: dict = {}
+        self.review_pending_tasks: set[str] = set()
 
     def check(self, *rules: str):
         self.applied.update(rules)
@@ -192,6 +194,8 @@ class Report:
             code = rule["id"]
             if code in violations:
                 status = "violation"
+            elif code in self.review_results:
+                status = self.review_results[code]["status"]
             elif code in self.unverified:
                 status = "unverified"
             elif code in self.not_applicable:
@@ -203,9 +207,10 @@ class Report:
             else:
                 status = "not_applicable"
             results.append({"code": code, "title": rule["title"], "status": status, "check": rule["check"],
-                            "coverageIncomplete": code in self.unverified,
+                            "coverageIncomplete": code in self.unverified or status == "unverified",
                             "requirement": rule["requirement"], "remediation": rule["remediation"],
-                            "verificationMode": rule["verificationMode"], "coverage": rule["coverage"]})
+                            "verificationMode": rule["verificationMode"], "coverage": rule["coverage"],
+                            **({"review": self.review_results[code]} if code in self.review_results else {})})
         return results
 
 
@@ -292,12 +297,12 @@ def section(document: str, heading: str) -> str:
     return match.group(1).strip() if match else ""
 
 
-def normalize_task_numbering(document: str) -> str:
-    normalized = TASK_HEADING.sub(lambda match: f"# Task 0/0: `{match.group(1)}`", stable_document(document), count=1)
+def normalize_task_layout(document: str) -> str:
+    normalized = TASK_HEADING.sub(lambda match: f"# Task: `{match.group(1)}`", stable_document(document), count=1)
     return update_checklist(normalized, lambda match: "- [ ] Append to `spec/progress.md`: `SA_TASK_PROGRESS_ENTRY`" if match.group(2).startswith("Append to `spec/progress.md`") else match.group(0))
 
 
-def restore_task_numbering(document: str, template: str) -> str:
+def restore_task_layout(document: str, template: str) -> str:
     heading = TASK_HEADING.search(template)
     if heading:
         document = TASK_HEADING.sub(lambda _: heading.group(0), document, count=1)
@@ -319,43 +324,83 @@ def prepare_spec_merge(project: Path, incoming: Path):
     old_tasks = read_json(old_index_path).get("tasks", []) if old_index_path.is_file() else []
     old_by_id = {task["id"]: task for task in old_tasks}
     legacy = {}
-    for path in sorted((project / "spec").glob("*/task*.md")):
+    for path in sorted((project / "spec").rglob("task*.md")):
         if not path.resolve().is_relative_to(project):
             continue
         document = path.read_text(encoding="utf-8")
         heading = TASK_HEADING.search(document)
         language = task_fields(document).get("Language")
         if heading and language:
-            identity = (path.parent.name, heading.group(1), language, task_fields(document).get("File"))
-            if identity in legacy and legacy[identity] != document:
-                raise ValueError(f"Multiple existing task documents have identity {identity}; reconcile them before generation")
-            legacy[identity] = document
+            owner = path.relative_to(project / "spec").parts[0]
+            identity = (owner, heading.group(1), language, task_fields(document).get("File"))
+            legacy.setdefault(identity, []).append((path, document))
+    moved_progress = {}
     for task in new_index["tasks"]:
         destination = confined(incoming, task["path"])
         fresh = destination.read_text(encoding="utf-8")
         previous = old_by_id.get(task["id"])
-        old_document = legacy.get((*progress_identity(task), task.get("implementation")), "")
+        old_path = confined(project, previous["path"]) if previous else None
+        old_document = old_path.read_text(encoding="utf-8") if old_path and old_path.is_file() else ""
+        if old_document and (not TASK_HEADING.search(old_document) or TASK_HEADING.search(old_document).group(1) != task["name"] or task_fields(old_document).get("Language") != task["language"]):
+            old_document = ""
+        if old_document and task_fields(old_document).get("File") != task.get("implementation"):
+            # A renamed implementation can still be resolved through its stable task receipt.
+            if previous.get("implementation") != task_fields(old_document).get("File"):
+                old_document = ""
+        if not old_document:
+            matches = legacy.get((*progress_identity(task), task.get("implementation")), [])
+            if len(matches) > 1:
+                raise ValueError(f"Multiple existing task documents match {task['path']}; reconcile them before generation")
+            if matches:
+                old_path, old_document = matches[0]
         print(task["path"])
         if not old_document:
             continue
-        old_unchecked = stable_document(old_document)
         baseline = previous.get("document") if previous else None
+        if len(Path(task["path"]).parts) > 3:
+            old_document = old_document.replace("](../rules.md)", "](../../rules.md)")
+            if baseline:
+                baseline = baseline.replace("](../rules.md)", "](../../rules.md)")
+        old_unchecked = stable_document(old_document)
         if baseline:
             with tempfile.TemporaryDirectory(prefix="sa-spec-merge-") as temporary:
                 paths = [Path(temporary) / name for name in ("current", "base", "incoming")]
-                for path, content in zip(paths, (normalize_task_numbering(old_document), normalize_task_numbering(baseline), normalize_task_numbering(fresh))):
+                for path, content in zip(paths, (normalize_task_layout(old_document), normalize_task_layout(baseline), normalize_task_layout(fresh))):
                     path.write_text(content, encoding="utf-8")
                 result = subprocess.run(["git", "merge-file", "--stdout", *map(str, paths)], capture_output=True, text=True, check=False)
                 if result.returncode:
                     raise ValueError(f"Task {task['path']} has overlapping changes in the generated and user-edited specification; reconcile the old task before merging")
-                merged = restore_task_numbering(result.stdout, fresh)
+                merged = restore_task_layout(result.stdout, fresh)
         else:
-            # Without the previous generated revision we cannot identify manual
-            # additions. Keep the existing document, changing only task numbering.
-            merged = restore_task_numbering(old_unchecked, fresh)
+            merged = restore_task_layout(old_unchecked, fresh)
         checked = {item for status, item in CHECKBOX.findall(section(old_document, "Checklist")) if status.lower() == "x"}
-        merged = update_checklist(merged, lambda match: "- [x] " + match.group(2) if match.group(2) in checked else match.group(0))
+        append_checked = any(item.startswith("Append to `spec/progress.md`") for item in checked)
+        merged = update_checklist(merged, lambda match: "- [x] " + match.group(2)
+                                  if match.group(2) in checked or
+                                  (append_checked and match.group(2).startswith("Append to `spec/progress.md`"))
+                                  else match.group(0))
         destination.write_text(merged, encoding="utf-8")
+        old_relative = old_path.relative_to(project / "spec").as_posix()
+        new_relative = task["path"].removeprefix("spec/")
+        if old_relative != new_relative:
+            moved_progress[(old_relative, task["name"], task["language"])] = new_relative
+
+    progress_path = confined(project, PROGRESS)
+    if progress_path.is_file():
+        progress = progress_path.read_text(encoding="utf-8")
+        migrated = COMPLETE.sub(lambda match: match.group(0).replace(match.group(1), moved_progress.get(match.groups(), match.group(1)), 1), progress)
+        for old_example in ("owner/taskN.md", "owner/pipeline/task-FunctionName.md"):
+            migrated = migrated.replace(
+                f"{old_example} — FunctionName — Language — done",
+                "<task path relative to spec> — FunctionName — Language — done",
+            )
+        migrated = migrated.replace(
+            "**Every task uses its language-qualified completion line:**",
+            "**Every task uses its language-qualified completion line.** The path is the actual generated filename, including its function package when present:",
+        )
+        if migrated != progress:
+            confined(incoming, PROGRESS).write_text(migrated, encoding="utf-8")
+            print(PROGRESS)
 
 
 def task_document(project: Path, task: dict, report: Report) -> str | None:
@@ -459,7 +504,7 @@ def check_tasks(project: Path, index: dict, report: Report, changed: set[str], *
     identities = Counter(progress_identity(task) for task in tasks)
     progress_paths = {path for path, _, _ in COMPLETE.findall(read_text(confined(project, PROGRESS)))}
     known_paths = {task["path"] for task in tasks}
-    for path in sorted((project / "spec").glob("*/task*.md")):
+    for path in sorted((project / "spec").rglob("task*.md")):
         relative = path.relative_to(project).as_posix()
         if relative not in known_paths:
             report.issue("SA-TASK-001", "Existing task is absent from the current generated task index; review obsolete task ownership", file=relative, severity="warning")
@@ -481,7 +526,7 @@ def check_tasks(project: Path, index: dict, report: Report, changed: set[str], *
         receipt = evidence["tasks"].get(task["id"])
         if recorded and receipt and revision is None:
             revision = fingerprint(project)
-        verified = recorded and revision is not None and valid_evidence(task, document, receipt, revision) and not manual_checklist(document)
+        verified = recorded and revision is not None and valid_evidence(task, document, receipt, revision) and not manual_checklist(document) and task["id"] not in report.review_pending_tasks
         if verified:
             counts["complete"] += 1
             verified_tasks.add(task["id"])
@@ -590,13 +635,16 @@ def record_verification(project: Path, report: Report, tasks: list[dict], docume
         evidence["tasks"][task["id"]] = {"sourceFingerprint": revision,
             "taskFingerprint": digest(stable_document(document).encode()), "commands": task["commands"], "results": results}
         document = update_checklist(document, lambda match: "- [x] " + match.group(2) if RUN.match(match.group(2)) else match.group(0))
-        if manual_checklist(document):
+        if task["id"] in report.review_pending_tasks:
+            report.issue("SA-TASK-002", "Verification passed; current review queue items remain unanswered, stale or blocked", file=task["path"], task=task)
+            all_done = False
+        elif manual_checklist(document):
             report.issue("SA-TASK-002", "Verification passed; manual checklist items remain open", file=task["path"], task=task)
             all_done = False
         else:
             document = update_checklist(document, lambda match: "- [x] " + match.group(2) if match.group(2).startswith("Append to `spec/progress.md`") else match.group(0))
             identity = progress_identity(task)
-            progress = COMPLETE.sub(lambda match: "" if (str(Path(match.group(1)).parent), match.group(2), match.group(3)) == identity and (identities[identity] == 1 or match.group(1) == task["path"].removeprefix("spec/")) else match.group(0), progress)
+            progress = COMPLETE.sub(lambda match: "" if (Path(match.group(1)).parts[0], match.group(2), match.group(3)) == identity and (identities[identity] == 1 or match.group(1) == task["path"].removeprefix("spec/")) else match.group(0), progress)
             progress = progress.rstrip() + "\n" + task_entry(task) + "\n"
         path.write_text(document, encoding="utf-8")
     confined(project, EVIDENCE).write_text(json.dumps(evidence, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -624,7 +672,11 @@ def print_report(report: Report, counts: dict, base: str | None, format_name: st
         if counts:
             print(f'Tasks: {counts["complete"]} current verified, {counts["stale"]} stale, {counts["pending"]} pending / {counts["total"]}; {counts["changed"]} directly changed')
         for rule in result["rules"]:
-            print(f'{rule["code"]} {rule["status"]}: {rule["title"]}')
+            detail = rule.get("review", {})
+            suffix = f' — {detail["total"]} subjects: {detail["counts"]}' if detail else ""
+            if detail.get("gate") or detail.get("reason"):
+                suffix += f' — {detail.get("gate") or detail.get("reason")}'
+            print(f'{rule["code"]} {rule["status"]}: {rule["title"]}{suffix}')
     return 1 if errors else 0
 
 
@@ -642,6 +694,15 @@ def main(argv=None) -> int:
     parser.add_argument("--verification-plan", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--record-verification", help=argparse.SUPPRESS)
     parser.add_argument("--catalog", action="store_true", help="Print the complete versioned rule catalog")
+    parser.add_argument("--review-queue", action="store_true", help="Return current review subjects and counts")
+    parser.add_argument("--review-answer", help="Record a JSON answer including the issued fingerprints and citations")
+    parser.add_argument("--review-summary", action="store_true", help="Return review counts only")
+    parser.add_argument("--review-next", action="store_true", help="Return the next actionable review item")
+    parser.add_argument("--task", help="Filter review subjects by generated task ID or path")
+    parser.add_argument("--owner", help="Filter review subjects by service directory")
+    parser.add_argument("--rule", help="Filter review subjects by rule ID")
+    parser.add_argument("--subject", help="Select a stable review subject")
+    parser.add_argument("--review-filter-stdin", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     if args.prepare_spec_merge:
         try:
@@ -662,6 +723,45 @@ def main(argv=None) -> int:
         index = read_json(confined(project, INDEX))
         if index.get("schemaVersion") != "1.0":
             raise ValueError(f"Unsupported architecture task index: {INDEX}")
+        from architecture_review import ReviewQueue
+        integrity = read_json(confined(project, INTEGRITY))["files"]
+        queue = ReviewQueue(project, index, catalog, project_files(project), integrity)
+        if args.review_answer:
+            raw = sys.stdin.read() if args.review_answer == "-" else args.review_answer
+            answer = json.loads(raw)
+            result = queue.answer_many(answer) if isinstance(answer,list) else queue.answer(answer)
+            print(json.dumps(result,ensure_ascii=False))
+            return 0
+        if args.review_queue or args.review_summary or args.review_next:
+            if args.review_filter_stdin:
+                filters = json.load(sys.stdin)
+                if set(filters) - {"owner", "rule", "task", "subject"}:
+                    raise ValueError("Unknown review filter")
+                args.owner, args.rule, args.task, args.subject = (filters.get(k) for k in ("owner","rule","task","subject"))
+            task_id = args.task
+            if task_id:
+                task_id = next((t["id"] for t in index["tasks"] if task_id in {t["id"], t["path"]}), None)
+                if task_id is None:
+                    raise ValueError("Unknown task selection")
+            if args.rule and args.rule not in queue.rules:
+                raise ValueError("Unknown review rule")
+            units = queue.units(rule_id=args.rule,owner=args.owner,task=task_id,subject=args.subject)
+            summaries = queue.summaries(units)
+            if args.rule:
+                summaries = {args.rule: summaries[args.rule]}
+            result = {"rules": summaries}
+            if args.review_next:
+                result = {"item": queue.item_view(next((u for u in units if args.subject or u["state"] in {"unanswered","stale"}), None))}
+            elif not args.review_summary:
+                result["items"] = units
+            print(json.dumps(result, ensure_ascii=False, indent=2 if args.format == "human" else None))
+            return 0
+        review_units = queue.units()
+        report.review_results = queue.summaries(review_units)
+        report.review_pending_tasks = {
+            task_id for unit in review_units if unit["state"] in {"unanswered","stale","blocked"}
+            for task_id in unit["tasks"]
+        }
         check_integrity(project, report)
         changed, base = changed_files(project, args.base)
         selected = [task for task in index["tasks"] if task["id"] in args.verify_task or task["path"] in args.verify_task]
@@ -691,6 +791,7 @@ def main(argv=None) -> int:
             if not blocking and args.record_verification:
                 record_verification(project, report, selected, documents, evidence, args.record_verification)
                 final_task_report = Report(catalog)
+                final_task_report.review_pending_tasks = report.review_pending_tasks
                 _, _, counts, _ = check_tasks(project, index, final_task_report, changed,
                     all_tasks=args.all, require_complete=args.require_complete, verifying=set(), base=base)
                 report.diagnostics = [diagnostic for diagnostic in report.diagnostics if diagnostic["code"] != "SA-TASK-004"]
@@ -698,6 +799,9 @@ def main(argv=None) -> int:
             elif not args.verification_plan and not args.record_verification:
                 raise ValueError("Run --verify-task through the generated architecture-check launcher")
     except (OSError, ValueError, KeyError, TypeError) as error:
+        if args.review_queue or args.review_answer or args.review_summary or args.review_next:
+            print(json.dumps({"status":"failed","error":str(error)},ensure_ascii=False))
+            return 1
         report.issue("SA-ANALYSIS-001", str(error))
         report.unverified.update(rule["id"] for rule in catalog["rules"] if rule["severity"] != "review" and rule["id"] not in report.applied)
     return print_report(report, counts, base, args.format, args.diagnostic_limit)
