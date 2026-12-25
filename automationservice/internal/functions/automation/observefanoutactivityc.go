@@ -22,8 +22,8 @@ func (f *ObserveFanoutActivityC) Map(ctx context.Context, _ runtime.Stream, valu
 type ObserveFanoutActivityCDependencies struct{}
 
 // MakeObserveFanoutActivityC is instantiated once at application startup via its maker function.
-// Fields of this struct are not protected by any synchronization — do not use
-// shared mutable state here without external synchronization.
+// The returned instance has no built-in synchronization. Protect shared
+// mutable state accessed by its handlers with external synchronization.
 func MakeObserveFanoutActivityC(ctx context.Context, cfg *runtimecfg.MapStreamConfig, env environment.ServiceEnvironment, _ *ObserveFanoutActivityCDependencies) (*ObserveFanoutActivityC, error) {
 	return &ObserveFanoutActivityC{}, nil
 }
