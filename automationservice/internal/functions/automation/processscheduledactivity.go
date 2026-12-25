@@ -19,11 +19,12 @@ func (f *ProcessScheduledActivity) Map(ctx context.Context, _ runtime.Stream, va
 	out.Out(ctx, "activity:processed:"+value)
 }
 
+// ProcessScheduledActivityDependencies contains application-owned dependencies for this maker.
+type ProcessScheduledActivityDependencies struct{}
+
 // MakeProcessScheduledActivity is instantiated once at application startup via its maker function.
 // Fields of this struct are not protected by any synchronization — do not use
 // shared mutable state here without external synchronization.
-type ProcessScheduledActivityDependencies struct{}
-
 func MakeProcessScheduledActivity(ctx context.Context, cfg *runtimecfg.MapStreamConfig, env environment.ServiceEnvironment, _ *ProcessScheduledActivityDependencies) (*ProcessScheduledActivity, error) {
 	return &ProcessScheduledActivity{}, nil
 }

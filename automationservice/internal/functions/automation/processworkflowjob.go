@@ -23,11 +23,12 @@ func (f *ProcessWorkflowJob) Map(ctx context.Context, _ runtime.Stream, value st
 	out.Out(ctx, "workflow:processed:"+strings.Replace(value, continuedPrefix, "", 1))
 }
 
+// ProcessWorkflowJobDependencies contains application-owned dependencies for this maker.
+type ProcessWorkflowJobDependencies struct{}
+
 // MakeProcessWorkflowJob is instantiated once at application startup via its maker function.
 // Fields of this struct are not protected by any synchronization — do not use
 // shared mutable state here without external synchronization.
-type ProcessWorkflowJobDependencies struct{}
-
 func MakeProcessWorkflowJob(ctx context.Context, cfg *runtimecfg.MapStreamConfig, env environment.ServiceEnvironment, _ *ProcessWorkflowJobDependencies) (*ProcessWorkflowJob, error) {
 	return &ProcessWorkflowJob{}, nil
 }

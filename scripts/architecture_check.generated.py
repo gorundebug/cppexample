@@ -580,11 +580,15 @@ def check_sources(project: Path, index: dict, report: Report, documents: dict, c
         except (ImportError, KeyError, ValueError, OSError) as exc:
             report.issue("SA-ANALYSIS-001", f"Cannot parse {task['target']} source: {exc}", file=relative, task=task)
             report.unverified.update({"SA-ANALYSIS-001", "SA-MAKER-001", "SA-MAKER-002", "SA-CONTEXT-001", "SA-CONFIG-001", "SA-TRANSPORT-001"})
+            if task["target"] == "golang":
+                report.unverified.add("SA-MAKER-007")
             continue
         if syntax.has_unresolved_syntax():
             report.issue("SA-ANALYSIS-001", "Syntax parser did not fully parse this file; use the language compiler to resolve coverage",
                          file=relative, task=task, severity="warning")
             report.unverified.update({"SA-ANALYSIS-001", "SA-MAKER-001", "SA-MAKER-002", "SA-CONTEXT-001", "SA-CONFIG-001", "SA-TRANSPORT-001"})
+            if task["target"] == "golang":
+                report.unverified.add("SA-MAKER-007")
             continue
         workflow = any((use["serviceId"], use["streamId"]) in workflow_nodes for use in task.get("uses") or [])
         completing = task["id"] in verifying or progress_identity(task) in progress
@@ -746,6 +750,7 @@ def main(argv=None) -> int:
             if args.rule and args.rule not in queue.rules:
                 raise ValueError("Unknown review rule")
             units = queue.units(rule_id=args.rule,owner=args.owner,task=task_id,subject=args.subject)
+            queue.persist_reanchors()
             summaries = queue.summaries(units)
             if args.rule:
                 summaries = {args.rule: summaries[args.rule]}
@@ -779,7 +784,7 @@ def main(argv=None) -> int:
             all_tasks=args.all, require_complete=args.require_complete, verifying=verifying, base=base)
         check_sources(project, index, report, documents, changed, not args.changed_only or args.all or base is None or args.require_complete, verifying, workflow_nodes)
         if args.changed_only and report.analyzed_tasks < sum(bool(task.get("implementation")) for task in index["tasks"]):
-            report.unverified.update({"SA-MAKER-001", "SA-MAKER-002", "SA-MAKER-004", "SA-CONTEXT-001", "SA-TRANSPORT-001", "SA-CONFIG-001", "SA-TASK-005"})
+            report.unverified.update({"SA-MAKER-001", "SA-MAKER-002", "SA-MAKER-004", "SA-MAKER-007", "SA-CONTEXT-001", "SA-TRANSPORT-001", "SA-CONFIG-001", "SA-TASK-005"})
         if selected:
             blocking = [item for item in report.diagnostics if item["severity"] == "error" and item["code"] not in {"SA-TASK-002", "SA-TASK-003"}]
             if not blocking and args.verification_plan:

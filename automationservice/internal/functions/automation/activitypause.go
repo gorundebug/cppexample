@@ -26,10 +26,11 @@ func (f *ActivityPause) Duration(_ context.Context, _ runtime.Stream, value stri
 func (f *ActivityPause) DelayError(_ context.Context, _ runtime.Stream, _ string, _ error, _ runtime.Collect[string]) {
 }
 
-// MakeActivityPause creates a separate instance for each node at application startup.
-// Duration updates are synchronized with concurrent requests.
+// ActivityPauseDependencies contains application-owned dependencies for this maker.
 type ActivityPauseDependencies struct{}
 
+// MakeActivityPause creates a separate instance for each node at application startup.
+// Duration updates are synchronized with concurrent requests.
 func MakeActivityPause(ctx context.Context, cfg *runtimecfg.DelayStreamConfig, env environment.ServiceEnvironment, _ *ActivityPauseDependencies) (*ActivityPause, error) {
 	f := &ActivityPause{}
 	f.durationMillis.Store(int64(cfg.Duration))

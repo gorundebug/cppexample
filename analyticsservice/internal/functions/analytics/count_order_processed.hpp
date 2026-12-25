@@ -27,6 +27,8 @@ namespace example::analytics_service::functions {
 
 // User-owned callable. Its operator is checked by servicelib::StreamFunction
 // when the generated stream graph binds it to an operator.
+// Count distinct result events within a 65536-ID instance-local FIFO window.
+// Eviction, restart or partition reassignment may recount older events.
 struct CountOrderProcessed final {
   CountOrderProcessed(std::unique_ptr<servicelib::metrics::Int64Counter> successful,
                       std::unique_ptr<servicelib::metrics::Int64Counter> unsuccessful)

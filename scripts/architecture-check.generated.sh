@@ -13,7 +13,7 @@ run=("${compose[@]}" run --rm --no-deps -T --user "$(id -u):$(id -g)")
 verify=0
 for argument in "$@"; do
     if [[ "$argument" == --verify-task ]]; then verify=1; fi
-    if [[ "$argument" == --review-answer ]]; then
+    if [[ "$argument" == --review-answer || "$argument" == --review-queue || "$argument" == --review-summary || "$argument" == --review-next ]]; then
         exec "${run[@]}" -v "$project/spec:/project/spec" architecture-check "$@"
     fi
 done

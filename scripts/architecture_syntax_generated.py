@@ -329,6 +329,21 @@ def go_struct_violations(syntax: Syntax):
             yield node, "Non-empty struct literal fields must be on separate lines"
 
 
+def go_maker_documentation_violations(syntax):
+    for node in syntax.nodes:
+        if node.type not in {"type_declaration", "type_spec"}:
+            continue
+        comments = []
+        previous = node.prev_named_sibling
+        start_row = node.start_point.row
+        while previous and previous.type == "comment" and previous.end_point.row + 1 == start_row:
+            comments.append(syntax.source(previous))
+            start_row = previous.start_point.row
+            previous = previous.prev_named_sibling
+        if comments and re.match(r"(?:/\*|//)\s*Make[A-Za-z_]\w*\b", comments[-1]):
+            yield node
+
+
 def scan_task(report, task: dict, syntax: Syntax, transports: set[str], workflow: bool, completing: bool = False):
     file = task["implementation"]
     aliases = syntax.aliases()
@@ -381,7 +396,9 @@ def scan_task(report, task: dict, syntax: Syntax, transports: set[str], workflow
         report.issue("SA-MAKER-004", "Maker accepts missing dependencies but rejects a missing field when dependencies are supplied", file=file,
                      line=node.start_point.row + 1, task=task)
     if syntax.target == "golang":
-        report.check("SA-GO-STYLE-001")
+        report.check("SA-GO-STYLE-001", "SA-MAKER-007")
+        for node in go_maker_documentation_violations(syntax):
+            report.issue("SA-MAKER-007", "Maker documentation is attached to a type declaration; move it above the maker function", file=file, line=node.start_point.row + 1, task=task)
         for node, message in go_struct_violations(syntax):
             report.issue("SA-GO-STYLE-001", message, file=file, line=node.start_point.row + 1, task=task)
     if workflow:

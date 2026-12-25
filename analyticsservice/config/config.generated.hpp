@@ -383,7 +383,7 @@ inline Config MakeConfig() {
     value.visualStyle = VisualStyle::kAccount;
     value.functionPackage = "analytics";
     value.functionName = "CountOrderProcessed";
-    value.functionDescription = "Count successful and unsuccessful order result events once per event ID in a bounded window of the last 65536 distinct IDs per service instance, then return every event unchanged for acknowledgement.\nThis is local observability state; restart, rebalance to another instance or eviction may allow recounting.\n";
+    value.functionDescription = "Count successful and unsuccessful order result events using the event ID to recognize redelivery, then return every event unchanged for acknowledgement.\n";
     value.functionInitializerGroup = "";
     value.functionModule = "";
     return value;
@@ -875,7 +875,7 @@ inline Config MakeConfig() {
     value.functionName = "OrderProcessedEndpoint";
     value.functionPackage = "endpoint";
     value.publicFunction = false;
-    value.functionDescription = "Exchange at-least-once OrderProcessed events keyed by order ID for partitioning. The payload has a stable event ID for consumer deduplication. Repeated publication of the same result is allowed; analytics counts each identity once within its recent-ID window.\nProducers include the final status, processing time, total and confirmed item counts, and a failure reason for unsuccessful orders.\nConsumers decode the event and mark its Kafka message processed only after the pipeline handles it successfully.\n";
+    value.functionDescription = "Exchange at-least-once OrderProcessed events keyed by order ID for partitioning. Include a stable event ID so consumers can recognize redelivery of the same result.\nProducers include the final status, processing time, total and confirmed item counts, and a failure reason for unsuccessful orders.\nConsumers decode the event and mark its Kafka message processed only after the pipeline handles it successfully.\n";
     value.functionInitializerGroup = "";
     return value;
   }();

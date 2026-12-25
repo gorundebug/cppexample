@@ -15,8 +15,7 @@ Paths and commands below are relative to the generated project root.
 
 ## Behaviour
 
-Count successful and unsuccessful order result events once per event ID in a bounded window of the last 65536 distinct IDs per service instance, then return every event unchanged for acknowledgement.
-This is local observability state; restart, rebalance to another instance or eviction may allow recounting.
+Count successful and unsuccessful order result events using the event ID to recognize redelivery, then return every event unchanged for acknowledgement.
 
 
 

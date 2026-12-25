@@ -118,7 +118,7 @@ dataConnectors:
                 createTopic: true
                 enabled: true
                 functionDescription: |
-                    Exchange at-least-once OrderProcessed events keyed by order ID for partitioning. The payload has a stable event ID for consumer deduplication. Repeated publication of the same result is allowed; analytics counts each identity once within its recent-ID window.
+                    Exchange at-least-once OrderProcessed events keyed by order ID for partitioning. Include a stable event ID so consumers can recognize redelivery of the same result.
                     Producers include the final status, processing time, total and confirmed item counts, and a failure reason for unsuccessful orders.
                     Consumers decode the event and mark its Kafka message processed only after the pipeline handles it successfully.
                 functionInitializerGroup: ""
@@ -280,8 +280,7 @@ services:
                     valueType: orderProcessed
                 countOrderProcessed:
                     functionDescription: |
-                        Count successful and unsuccessful order result events once per event ID in a bounded window of the last 65536 distinct IDs per service instance, then return every event unchanged for acknowledgement.
-                        This is local observability state; restart, rebalance to another instance or eviction may allow recounting.
+                        Count successful and unsuccessful order result events using the event ID to recognize redelivery, then return every event unchanged for acknowledgement.
                     functionInitializerGroup: ""
                     functionModule: ""
                     functionName: CountOrderProcessed

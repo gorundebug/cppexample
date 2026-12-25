@@ -77,6 +77,41 @@ def matches_code(form, relative, source):
         not form.get("contains") or any(symbol in source for symbol in form["contains"]))
 
 
+def has_unreturned_cpp_async(syntax, pattern):
+    for node in syntax.nodes:
+        if node.type != "call_expression":
+            continue
+        function = syntax.source(node.child_by_field_name("function"))
+        if not re.search(pattern, function + "("):
+            continue
+        # A directly returned userver task transfers lifetime ownership to its
+        # caller. The generated maker wrapper is not detached child work.
+        if function in {"userver::utils::Async", "userver::utils::AsyncNoSpan"} and node.parent and node.parent.type == "return_statement":
+            continue
+        return True
+    return False
+
+
+def in_sources(citation, sources):
+    return any(s["file"] == citation["file"] and s["first"] <= citation["line"] <= s["last"] for s in sources)
+
+
+def code_evidence(citations, sources):
+    suffixes = set().union(*TARGET_SUFFIXES.values())
+    return sum(Path(c["file"]).suffix in suffixes and in_sources(c, sources) for c in citations)
+
+
+def write_ledger(path, text):
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as handle:
+        handle.write(text)
+        temporary = Path(handle.name)
+    try:
+        temporary.chmod(0o644)
+        os.replace(temporary, path)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
 def contains_scalar_dependency(syntax):
     # Inspect the declared type, never generic type arguments such as map[string]Capability.
     declarations = syntax.declared_types()
@@ -199,6 +234,7 @@ class ReviewQueue:
             for endpoint, definition in connector.get("endpoints", {}).items():
                 self.endpoints[endpoint].append((key, connector, definition))
         self.ledger = self.read_ledger()
+        self.reanchors = defaultdict(dict)
         self.source_lines = {}
         self.generated_makers = defaultdict(list)
         for relative in integrity:
@@ -246,6 +282,7 @@ class ReviewQueue:
                 if not row["subject"]:
                     continue
                 row["file"] = path.relative_to(self.project).as_posix()
+                row["line"] = line
                 row["cite"] = [{"file": item.group(1), "line": int(item.group(2)), "fragment": json.loads(item.group(3))}
                                for item in CITATION.finditer(row["evidence"])]
                 key = (row["rule"], row["subject"])
@@ -254,7 +291,7 @@ class ReviewQueue:
                 ledger[key] = row
         return ledger
 
-    def audit(self, citations, *, reanchor=False):
+    def audit(self, citations, *, reanchor=False, sources=()):
         for citation in citations:
             relative = citation["file"]
             if relative not in self.source_lines:
@@ -263,13 +300,35 @@ class ReviewQueue:
             line, fragment = citation["line"], citation["fragment"]
             if not isinstance(line, int) or not isinstance(fragment, str) or not fragment.strip() or line < 1:
                 return False
-            if line <= len(lines) and fragment in lines[line - 1]:
+            scoped = any(s["file"] == relative for s in sources)
+            if line <= len(lines) and fragment in lines[line - 1] and (not reanchor or not scoped or in_sources(citation, sources)):
                 continue
-            matches = [number for number, content in enumerate(lines, 1) if fragment in content] if reanchor else []
+            matches = [number for number, content in enumerate(lines, 1)
+                       if fragment in content and in_sources({**citation,"line":number},sources)] if reanchor else []
             if len(matches) != 1:
                 return False
             citation["line"] = matches[0]
         return True
+
+    def persist_reanchors(self):
+        # Only rewrite an unchanged ledger row with the same verdict and both
+        # fingerprints; concurrent new answers always win.
+        for relative, replacements in sorted(self.reanchors.items()):
+            path = self.safe_file(relative)
+            fd = os.open(path.parent, os.O_RDONLY)
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX)
+                original = path.read_text(encoding="utf-8")
+                rows = []
+                for line in original.splitlines(keepends=True):
+                    content = line.rstrip("\r\n")
+                    rows.append(replacements.get(content, content) + line[len(content):])
+                updated = "".join(rows)
+                if updated != original:
+                    write_ledger(path, updated)
+            finally:
+                os.close(fd)
+        self.reanchors.clear()
 
     def make_unit(self, rule, subject, owner, pipeline, ledger, content, excerpts, tasks=()):
         key = (rule["id"], subject)
@@ -287,8 +346,8 @@ class ReviewQueue:
                 unit["state"] = "stale"
             else:
                 try:
-                    citations = old["cite"]
-                    valid = self.audit(citations,reanchor=True)
+                    citations = [dict(c) for c in old["cite"]]
+                    valid = self.audit(citations,reanchor=True,sources=excerpts)
                     if old["verdict"]=="ok":
                         valid = valid and len({(c["file"],c["line"],c["fragment"]) for c in citations}) >= rule["evidence"]["cite"]
                     if old["verdict"]=="finding":
@@ -296,12 +355,18 @@ class ReviewQueue:
                     if old["verdict"]=="not_found":
                         valid = valid and not citations
                     if citations:
-                        valid = valid and bool({c["file"] for c in citations}.intersection(source["file"] for source in excerpts))
+                        valid = valid and any(in_sources(c, excerpts) for c in citations)
+                    if old["verdict"] in {"ok", "finding"}:
+                        valid = valid and code_evidence(citations, excerpts) >= rule["evidence"].get("codeCite", 0)
                 except (OSError, ValueError):
                     valid = False
                 unit["state"] = old["verdict"] if valid else "stale"
                 if valid:
-                    unit["citations"] = old["cite"]
+                    unit["citations"] = citations
+                    if citations != old["cite"]:
+                        new_lines = iter(c["line"] for c in citations)
+                        replacement = CITATION.sub(lambda m: f'`{m.group(1)}:{next(new_lines)}` {m.group(3)}', old["line"])
+                        self.reanchors[old["file"]][old["line"]] = replacement
             if unit["state"] in {"finding", "not_found"}:
                 unit["guidance"] = rule["guidance"]
         return unit
@@ -321,6 +386,8 @@ class ReviewQueue:
                 continue
             syntax, code = self.syntax(relative,owner,source)
             if not matches_code(form,relative,code):
+                continue
+            if form.get("excludeReturnedTasks") and not has_unreturned_cpp_async(syntax, form["declares"]):
                 continue
             if form.get("scalarDependency") and not contains_scalar_dependency(syntax):
                 continue
@@ -760,7 +827,9 @@ class ReviewQueue:
             raise ValueError("Duplicate citations")
         if not self.audit(citations):
             raise ValueError("Citation fragment does not resolve at the cited line")
-        if citations and not {c["file"] for c in citations}.intersection(source["file"] for source in unit["sources"]):
+        if verdict in {"ok", "finding"} and code_evidence(citations, unit["sources"]) < unit["evidence"].get("codeCite", 0):
+            raise ValueError("Review requires a citation to issued implementation code")
+        if citations and not any(in_sources(c, unit["sources"]) for c in citations):
             raise ValueError("At least one citation must refer to the issued review subject")
         if any("\n" in c["file"] or "`" in c["file"] for c in citations) or "\n" in note:
             raise ValueError("Review fields must fit on one ledger line")
@@ -792,14 +861,7 @@ class ReviewQueue:
                     break
             else:
                 rows.append(line)
-            with tempfile.NamedTemporaryFile(mode="w",encoding="utf-8",dir=path.parent,delete=False) as handle:
-                handle.write("\n".join(rows)+"\n")
-                temporary = Path(handle.name)
-            try:
-                temporary.chmod(0o644)
-                os.replace(temporary,path)
-            finally:
-                temporary.unlink(missing_ok=True)
+            write_ledger(path, "\n".join(rows)+"\n")
         finally:
             os.close(fd)
         result = {"subject":unit["subject"],"rule":unit["rule"],"verdict":verdict,"ledger":unit["ledger"]}

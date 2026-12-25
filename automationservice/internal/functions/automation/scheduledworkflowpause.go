@@ -26,10 +26,11 @@ func (f *ScheduledWorkflowPause) Duration(_ context.Context, _ runtime.Stream, v
 func (f *ScheduledWorkflowPause) DelayError(_ context.Context, _ runtime.Stream, _ string, _ error, _ runtime.Collect[string]) {
 }
 
-// MakeScheduledWorkflowPause creates a separate instance for each node at application startup.
-// Duration updates are synchronized with concurrent requests.
+// ScheduledWorkflowPauseDependencies contains application-owned dependencies for this maker.
 type ScheduledWorkflowPauseDependencies struct{}
 
+// MakeScheduledWorkflowPause creates a separate instance for each node at application startup.
+// Duration updates are synchronized with concurrent requests.
 func MakeScheduledWorkflowPause(ctx context.Context, cfg *runtimecfg.DelayStreamConfig, env environment.ServiceEnvironment, _ *ScheduledWorkflowPauseDependencies) (*ScheduledWorkflowPause, error) {
 	f := &ScheduledWorkflowPause{}
 	f.durationMillis.Store(int64(cfg.Duration))

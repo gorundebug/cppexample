@@ -18,11 +18,12 @@ func (f *ObserveFanoutActivityC) Map(ctx context.Context, _ runtime.Stream, valu
 	out.Out(ctx, value)
 }
 
+// ObserveFanoutActivityCDependencies contains application-owned dependencies for this maker.
+type ObserveFanoutActivityCDependencies struct{}
+
 // MakeObserveFanoutActivityC is instantiated once at application startup via its maker function.
 // Fields of this struct are not protected by any synchronization — do not use
 // shared mutable state here without external synchronization.
-type ObserveFanoutActivityCDependencies struct{}
-
 func MakeObserveFanoutActivityC(ctx context.Context, cfg *runtimecfg.MapStreamConfig, env environment.ServiceEnvironment, _ *ObserveFanoutActivityCDependencies) (*ObserveFanoutActivityC, error) {
 	return &ObserveFanoutActivityC{}, nil
 }

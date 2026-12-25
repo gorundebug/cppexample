@@ -18,11 +18,12 @@ func (f *ProcessSequentialActivityB) Map(ctx context.Context, _ runtime.Stream, 
 	out.Out(ctx, "sequential:b:"+value)
 }
 
+// ProcessSequentialActivityBDependencies contains application-owned dependencies for this maker.
+type ProcessSequentialActivityBDependencies struct{}
+
 // MakeProcessSequentialActivityB is instantiated once at application startup via its maker function.
 // Fields of this struct are not protected by any synchronization — do not use
 // shared mutable state here without external synchronization.
-type ProcessSequentialActivityBDependencies struct{}
-
 func MakeProcessSequentialActivityB(ctx context.Context, cfg *runtimecfg.MapStreamConfig, env environment.ServiceEnvironment, _ *ProcessSequentialActivityBDependencies) (*ProcessSequentialActivityB, error) {
 	return &ProcessSequentialActivityB{}, nil
 }

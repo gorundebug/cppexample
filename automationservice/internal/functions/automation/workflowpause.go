@@ -26,10 +26,11 @@ func (f *WorkflowPause) Duration(_ context.Context, _ runtime.Stream, value stri
 func (f *WorkflowPause) DelayError(_ context.Context, _ runtime.Stream, _ string, _ error, _ runtime.Collect[string]) {
 }
 
-// MakeWorkflowPause creates a separate instance for each node at application startup.
-// Duration updates are synchronized with concurrent requests.
+// WorkflowPauseDependencies contains application-owned dependencies for this maker.
 type WorkflowPauseDependencies struct{}
 
+// MakeWorkflowPause creates a separate instance for each node at application startup.
+// Duration updates are synchronized with concurrent requests.
 func MakeWorkflowPause(ctx context.Context, cfg *runtimecfg.DelayStreamConfig, env environment.ServiceEnvironment, _ *WorkflowPauseDependencies) (*WorkflowPause, error) {
 	f := &WorkflowPause{}
 	f.durationMillis.Store(int64(cfg.Duration))
