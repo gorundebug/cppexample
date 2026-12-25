@@ -130,7 +130,7 @@ fi
 PREPARED_TASKS="$TMP_DIR/prepared-spec-tasks.txt"
 : > "$PREPARED_TASKS"
 if [[ -f "$SRC_ROOT/scripts/architecture_check.generated.py" && -f "$SRC_ROOT/spec/tasks.generated.json" ]]; then
-    python3 "$SRC_ROOT/scripts/architecture_check.generated.py" --project "$PROJECT_DIR" --prepare-spec-merge "$SRC_ROOT" > "$PREPARED_TASKS"
+    python3 -B "$SRC_ROOT/scripts/architecture_check.generated.py" --project "$PROJECT_DIR" --prepare-spec-merge "$SRC_ROOT" > "$PREPARED_TASKS"
 fi
 
 validate_relative_path() {
