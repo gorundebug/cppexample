@@ -10,7 +10,6 @@
 # service-name/config/config.yaml
 scripts/merge-overwrite.txt
 scripts/dependency-source-cache.generated.sh
-Makefile
 docker-compose.yml
 prometheus.yml
 docker-compose.kubernetes.yml

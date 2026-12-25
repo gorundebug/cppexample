@@ -134,8 +134,9 @@ user-owned extension points.
 - Internal stream types belong to the language backend's model package.
 - Convert between external and internal types in endpoint handlers.
 - Add serialization only where data crosses a process/storage boundary.
-- For source endpoints, verify a real request and include the command in the
-  task completion entry when the task asks for it.
+- The task of an HTTP or gRPC Input contains a `Call example`. Complete the
+  command, run it against the running project and record the response there.
+  `make architecture-check` does not accept the task without it.
 
 ## Priority of truth
 

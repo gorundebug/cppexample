@@ -297,6 +297,65 @@ def section(document: str, heading: str) -> str:
     return match.group(1).strip() if match else ""
 
 
+CALL_EXAMPLE = "Call example"
+CODE_BLOCK = re.compile(r"^```[^\n]*\n(.*?)^```[ \t]*$", re.M | re.S)
+HTTP_TARGET = re.compile(r"https?://[^/\s'\"]+(/[^\s'\"?]*)?")
+GRPC_TARGET = re.compile(r"[\w.]+\.\w+/\w+(?=['\"\s]|$)")
+
+
+def call_command(example: str) -> str:
+    blocks = CODE_BLOCK.findall(example)
+    return re.sub(r"\\\n\s*", " ", blocks[0]).strip() if blocks else ""
+
+
+def call_example_problem(task: dict, document: str) -> str | None:
+    """What is missing in the call example of an HTTP or gRPC Input.
+
+    The checker cannot prove that the call was made. It verifies that the
+    command calls the modeled endpoint and that a response is recorded.
+    """
+    expected = call_command(section(task.get("document", ""), CALL_EXAMPLE))
+    if not expected:
+        return None
+    blocks = CODE_BLOCK.findall(section(document, CALL_EXAMPLE))
+    command = call_command(section(document, CALL_EXAMPLE))
+    if not command:
+        return "the call example is missing"
+    if "TODO_REQUEST" in command:
+        return "the call example has no request"
+    if expected.startswith("grpcurl"):
+        method = GRPC_TARGET.search(expected.rsplit(maxsplit=1)[-1])
+        called = command.startswith("grpcurl ") and method is not None and method.group(0) in GRPC_TARGET.findall(command)
+    else:
+        path = HTTP_TARGET.search(expected).group(1) or "/"
+        pattern = "".join("[^/{}]+" if part.startswith("{") else re.escape(part) for part in re.split(r"(\{[^}]*\})", path))
+        called = command.startswith("curl ") and any(re.fullmatch(pattern, found or "/") for found in HTTP_TARGET.findall(command))
+    if not called:
+        return "the call example does not call the endpoint of this task"
+    if len(blocks) < 2 or not blocks[1].strip() or "TODO_RESPONSE" in blocks[1]:
+        return "the call example has no recorded response"
+    return None
+
+
+def merge_call_example(document: str, baseline: str, fresh: str) -> tuple[str, str | None]:
+    """Take the completed example out of the text merge and return what to put back.
+
+    When the generated address or route changes, the request is kept, but the
+    recorded response belongs to the previous endpoint and must be replaced.
+    """
+    current, old, new = (section(text, CALL_EXAMPLE) for text in (document, baseline, fresh))
+    if not (current and old and new) or current == old:
+        return document, None
+    neutral = document.replace(current, old, 1)
+    if old == new:
+        return neutral, current
+    blocks = CODE_BLOCK.findall(current)
+    request = re.search(r"(?<=-d )('[^']*'|\"(?:\\.|[^\"\\])*\")", call_command(current)) if blocks else None
+    if request and "-d 'TODO_REQUEST'" in new:
+        return neutral, new.replace("'TODO_REQUEST'", request.group(1), 1)
+    return neutral, new
+
+
 def normalize_task_layout(document: str) -> str:
     normalized = TASK_HEADING.sub(lambda match: f"# Task: `{match.group(1)}`", stable_document(document), count=1)
     return update_checklist(normalized, lambda match: "- [ ] Append to `spec/progress.md`: `SA_TASK_PROGRESS_ENTRY`" if match.group(2).startswith("Append to `spec/progress.md`") else match.group(0))
@@ -362,7 +421,9 @@ def prepare_spec_merge(project: Path, incoming: Path):
             if baseline:
                 baseline = baseline.replace("](../rules.md)", "](../../rules.md)")
         old_unchecked = stable_document(old_document)
+        example = None
         if baseline:
+            old_document, example = merge_call_example(old_document, baseline, fresh)
             with tempfile.TemporaryDirectory(prefix="sa-spec-merge-") as temporary:
                 paths = [Path(temporary) / name for name in ("current", "base", "incoming")]
                 for path, content in zip(paths, (normalize_task_layout(old_document), normalize_task_layout(baseline), normalize_task_layout(fresh))):
@@ -379,6 +440,8 @@ def prepare_spec_merge(project: Path, incoming: Path):
                                   if match.group(2) in checked or
                                   (append_checked and match.group(2).startswith("Append to `spec/progress.md`"))
                                   else match.group(0))
+        if example:
+            merged = merged.replace(section(merged, CALL_EXAMPLE), example, 1)
         destination.write_text(merged, encoding="utf-8")
         old_relative = old_path.relative_to(project / "spec").as_posix()
         new_relative = task["path"].removeprefix("spec/")
@@ -526,7 +589,7 @@ def check_tasks(project: Path, index: dict, report: Report, changed: set[str], *
         receipt = evidence["tasks"].get(task["id"])
         if recorded and receipt and revision is None:
             revision = fingerprint(project)
-        verified = recorded and revision is not None and valid_evidence(task, document, receipt, revision) and not manual_checklist(document) and task["id"] not in report.review_pending_tasks
+        verified = recorded and revision is not None and valid_evidence(task, document, receipt, revision) and not manual_checklist(document) and call_example_problem(task, document) is None and task["id"] not in report.review_pending_tasks
         if verified:
             counts["complete"] += 1
             verified_tasks.add(task["id"])
@@ -541,7 +604,9 @@ def check_tasks(project: Path, index: dict, report: Report, changed: set[str], *
             if not recorded:
                 report.issue("SA-TASK-002", "Affected task has no completion in spec/progress.md", task=task, file=task["path"])
             elif not verified:
-                report.issue("SA-TASK-003", "Task completion lacks current verification evidence or has an open checklist", task=task, file=task["path"])
+                problem = call_example_problem(task, document)
+                report.issue("SA-TASK-003", f"Task completion is not accepted: {problem}" if problem else
+                             "Task completion lacks current verification evidence or has an open checklist", task=task, file=task["path"])
     if not base and not require_complete:
         report.unverified.add("SA-TASK-002")
     elif not require_complete and not direct:
@@ -641,6 +706,9 @@ def record_verification(project: Path, report: Report, tasks: list[dict], docume
         document = update_checklist(document, lambda match: "- [x] " + match.group(2) if RUN.match(match.group(2)) else match.group(0))
         if task["id"] in report.review_pending_tasks:
             report.issue("SA-TASK-002", "Verification passed; current review queue items remain unanswered, stale or blocked", file=task["path"], task=task)
+            all_done = False
+        elif problem := call_example_problem(task, document):
+            report.issue("SA-TASK-002", f"Checks passed, but {problem}", file=task["path"], task=task)
             all_done = False
         elif manual_checklist(document):
             report.issue("SA-TASK-002", "Verification passed; manual checklist items remain open", file=task["path"], task=task)

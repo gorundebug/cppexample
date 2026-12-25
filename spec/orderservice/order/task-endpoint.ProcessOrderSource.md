@@ -33,6 +33,25 @@ Calculate the total from processed item prices, falling back to the submitted to
 | Response | `handlers::order_service_api::processorder::Response` |
 
 
+
+## Call example
+
+Complete this command so that it can be copied and run from the project root while the project is running.
+Replace `TODO_REQUEST` and every `{parameter}` with valid values, run the command and
+replace `TODO_RESPONSE` with the response you received.
+
+```bash
+curl --fail-with-body -sS -X POST 'http://localhost:9091/v1/processorder' \
+  -H 'Content-Type: application/json' \
+  -d 'TODO_REQUEST'
+```
+
+Response:
+
+```text
+TODO_RESPONSE
+```
+
 ## Stream types
 - Emits into graph: `Order` — `orderservice/internal/types/order.hpp`
 - Receives graph result: `OrderState` — `orderservice/internal/types/order_state.hpp`
@@ -48,6 +67,7 @@ Calculate the total from processed item prices, falling back to the submitted to
 - [x] Run `./scripts/test.generated.sh`
 - [x] Implement meaningful assertions in `orderservice/internal/functions/endpoint/process_order_source_test.cpp`
 - [x] Verify the endpoint/result lifecycle, including completion and error paths
+- [ ] Start the project, run the command from `Call example` and record the response there
 - [x] Re-read this checklist
 - [x] Answer the current review units via `make architecture-check ARCHITECTURE_CHECK_ARGS="--review-queue --task orderservice/cppUserver/endpoint/ProcessOrderSource/source"` and record answers through the checker (task ledger `review-endpoint.ProcessOrderSource.md`, model ledgers per subject)
 - [x] Append to `spec/progress.md`: `- [x] orderservice/order/task-endpoint.ProcessOrderSource.md — ProcessOrderSource — C++/userver — done`
