@@ -1,4 +1,6 @@
 #include <chrono>
+#include <exception>
+#include <stdexcept>
 
 #include <gtest/gtest.h>
 
@@ -36,6 +38,16 @@ TEST(SoftDeadline, FiresBeforeRequestDeadline) {
       function(context, stream, example::order_service::types::Order{});
   EXPECT_GE(delay, 350ms);
   EXPECT_LE(delay, 400ms);
+}
+
+TEST(SoftDeadline, DropsTheOrderWhenTheDelayIsRejected) {
+  SoftDeadline function;
+  test::Stream stream;
+  int output = 0;
+  EXPECT_NO_THROW(function.delayError(servicelib::MessageContext{}, stream,
+                      example::order_service::types::Order{},
+                      std::make_exception_ptr(std::runtime_error("rejected")),
+                      output));
 }
 
 }  // namespace example::order_service::functions

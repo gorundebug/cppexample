@@ -5,6 +5,7 @@
 #include <atomic>
 #include <chrono>
 #include <cstddef>
+#include <exception>
 #include <stdexcept>
 #include <tuple>
 #include <utility>
@@ -45,6 +46,11 @@ struct SoftDeadline final {
         *context.deadline() - std::chrono::steady_clock::now() - margin;
     return std::max(remaining, std::chrono::steady_clock::duration::zero());
   }
+
+  // Drops the order: the timeout branch already handles it, or it is stale.
+  void delayError(servicelib::MessageContext, servicelib::IStream&,
+                  const example::order_service::types::Order&,
+                  std::exception_ptr, auto&&) const {}
 
   void observe(servicelib::IServiceEnvironment& environment, int id) {
     auto parse = [id](auto snapshot) {

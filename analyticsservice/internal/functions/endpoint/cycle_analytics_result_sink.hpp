@@ -24,11 +24,6 @@ struct CycleAnalyticsResultSink final
  {
   using State = std::monostate;
 
-  std::string getStreamId(
-      servicelib::MessageContext, const example::analytics_service::types::AnalyticsEvent&) const {
-    return {};
-  }
-
   servicelib::BeginResult<State> beginRequest(
       servicelib::MessageContext context, auto&) const {
     return {std::move(context), {}};

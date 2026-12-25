@@ -74,8 +74,10 @@ struct ProcessOrderItemSource final {
 
   void eof(servicelib::MessageContext, auto&, State&) const noexcept {}
 
-  void endRequest(servicelib::MessageContext, auto&, std::exception_ptr,
-                  State&) const noexcept {}
+  void endRequest(servicelib::MessageContext, auto&, std::exception_ptr error,
+                  State&) const {
+    if (error) std::rethrow_exception(error);
+  }
 };
 
 struct ProcessOrderItemSourceDependencies {};

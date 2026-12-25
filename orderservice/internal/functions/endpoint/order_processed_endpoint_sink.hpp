@@ -25,12 +25,6 @@ namespace example::order_service::functions {
 struct OrderProcessedEndpointSink final {
   using State = std::monostate;
 
-  std::string getStreamId(
-      servicelib::MessageContext,
-      const example::model::types::OrderProcessed& value) const {
-    return value.order_id;
-  }
-
   servicelib::BeginResult<State> beginRequest(
       servicelib::MessageContext context, auto&) const {
     return {std::move(context), {}};

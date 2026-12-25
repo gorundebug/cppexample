@@ -96,7 +96,8 @@ TEST(ProcessOrderItemSource, ReturnsOutOfStockAndEndsFailedTransportWithoutReply
   function.endRequest(begin.context, stream, {}, begin.state);
   auto failed = function.beginRequest({}, stream);
   const auto error = std::make_exception_ptr(std::runtime_error("transport cancelled"));
-  function.endRequest(failed.context, stream, error, failed.state);
+  EXPECT_THROW(function.endRequest(failed.context, stream, error, failed.state),
+               std::runtime_error);
   EXPECT_EQ(sender.values.size(), 1U);
 }
 

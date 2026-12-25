@@ -11,7 +11,6 @@ TEST(SubstreamAnalyticsResultSink, AcceptsExpectedResultAndRejectsIncorrectValue
   const types::AnalyticsResult good{"substream", 14, "substream"};
   const types::AnalyticsResult bad{"substream", 13, "substream"};
   auto begin = function.beginRequest({}, stream);
-  EXPECT_TRUE(function.getStreamId({}, good).empty());
   EXPECT_NO_THROW(function.consumeMessage(begin.context, stream, begin.state, good));
   EXPECT_THROW(function.consumeMessage(begin.context, stream, begin.state, bad), std::runtime_error);
   function.endRequest(begin.context, stream, {}, begin.state);

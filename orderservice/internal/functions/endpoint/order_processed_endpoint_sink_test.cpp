@@ -24,7 +24,6 @@ UTEST(OrderProcessedEndpointSink, SerializesJsonAndPublishesWithOrderKey) {
         return DeliveryResult{};
       }, tasks);
   const example::model::types::OrderProcessed order{"order-1", "CONFIRMED", "2026-08-24T00:00:00Z", 2, 2, ""};
-  EXPECT_EQ(function.getStreamId({}, order), "order-1");
   auto begin = function.beginRequest({}, stream);
   function.consumeMessage(begin.context, stream, begin.state, order, message);
   ASSERT_TRUE(delivered.WaitForEventFor(userver::utest::kMaxTestWaitTime));
