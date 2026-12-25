@@ -40,6 +40,7 @@ TEST(MapToOrderProcessed, ProducesEvent) {
 
   ASSERT_TRUE(out.value.has_value());
   EXPECT_EQ(out.value->order_id, "order-1");
+  EXPECT_EQ(out.value->event_id, "7:order-15:items6:item-16:item-2");
   EXPECT_EQ(out.value->status, "PARTIALLY_CONFIRMED");
   EXPECT_EQ(out.value->processed_at, "2026-08-16T12:30:00Z");
   EXPECT_EQ(out.value->total_items, 2U);

@@ -5,6 +5,7 @@ bin/
 build/
 dist/
 node_modules/
+__pycache__/
 *.tsbuildinfo
 compile_commands.json
 .ccache/

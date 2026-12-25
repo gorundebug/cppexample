@@ -2,6 +2,7 @@ package workflow
 
 import (
 	"context"
+	"fmt"
 	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 
 	"github.com/gorundebug/servicelib/datasource"
@@ -44,10 +45,7 @@ func (f *TemporalWorkflowScheduleSource) ConsumeMessage(
 	state TemporalWorkflowScheduleSourceHandlerState,
 	trigger runtime.ScheduleTrigger,
 ) error {
-	// Payload mapping is not implemented in this hybrid example.
-	_ = ctx
-	_ = sc
-	_ = trigger
+	sc.Collect(ctx, fmt.Sprintf("scheduled-workflow:%s:%s", trigger.ScheduleID, trigger.TriggerID))
 	return nil
 }
 

@@ -48,7 +48,8 @@ struct OrderProcessedEndpointSource final {
     auto value = userver::formats::json::FromString(message.value())
                      .template As<
                          example::model::types::OrderProcessed>();
-    const auto message_id = value.order_id;
+    if (value.event_id.empty()) throw std::invalid_argument("order processed event ID is required");
+    const auto message_id = value.event_id;
     result.setResultCallback(
         message_id,
         [message, result](servicelib::MessageContext, auto&, State&,
@@ -63,7 +64,7 @@ struct OrderProcessedEndpointSource final {
   std::string getMessageId(
       servicelib::MessageContext, auto&, State&,
       const example::model::types::OrderProcessed& value) const {
-    return value.order_id;
+    return value.event_id;
   }
 
   void endRequest(

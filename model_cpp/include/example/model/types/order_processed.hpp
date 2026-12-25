@@ -17,6 +17,7 @@ struct OrderProcessed final {
   std::size_t total_items{};
   std::size_t confirmed_items{};
   std::string failure_reason;
+  std::string event_id;
 };
 
 inline OrderProcessed Parse(const userver::formats::json::Value& json,
@@ -26,7 +27,8 @@ inline OrderProcessed Parse(const userver::formats::json::Value& json,
           json["processed_at"].As<std::string>(),
           json["total_items"].As<std::size_t>(),
           json["confirmed_items"].As<std::size_t>(),
-          json["failure_reason"].As<std::string>()};
+          json["failure_reason"].As<std::string>(std::string{}),
+          json["event_id"].As<std::string>()};
 }
 
 inline userver::formats::json::Value Serialize(
@@ -39,6 +41,7 @@ inline userver::formats::json::Value Serialize(
   json["total_items"] = value.total_items;
   json["confirmed_items"] = value.confirmed_items;
   json["failure_reason"] = value.failure_reason;
+  json["event_id"] = value.event_id;
   return json.ExtractValue();
 }
 

@@ -21,14 +21,14 @@
 namespace example::order_service::config {
 
 inline constexpr int kOrderServiceServiceId = 4;
-inline constexpr int kProcessOrderItemErrorStreamId = 78;
-inline constexpr int kConvertOrderStreamId = 79;
-inline constexpr int kMapOrderItemResultToOrderStateStreamId = 80;
-inline constexpr int kMapToOrderProcessedStreamId = 81;
-inline constexpr int kMapToOrderStateStreamId = 82;
-inline constexpr int kMergeResultsStreamId = 83;
-inline constexpr int kProcessOrderStreamId = 84;
-inline constexpr int kProcessOrderItemStreamId = 85;
+inline constexpr int kConvertOrderStreamId = 78;
+inline constexpr int kMapOrderItemResultToOrderStateStreamId = 79;
+inline constexpr int kMapToOrderProcessedStreamId = 80;
+inline constexpr int kMapToOrderStateStreamId = 81;
+inline constexpr int kMergeResultsStreamId = 82;
+inline constexpr int kProcessOrderStreamId = 83;
+inline constexpr int kProcessOrderItemStreamId = 84;
+inline constexpr int kProcessOrderItemErrorStreamId = 85;
 inline constexpr int kProcessOrderItemsStreamId = 86;
 inline constexpr int kPublishOrderProcessedStreamId = 87;
 inline constexpr int kSoftDeadlineStreamId = 88;
@@ -214,7 +214,7 @@ inline Config MakeConfig() {
     value.valueType = "OrderProcessed";
     value.functionPackage = "order";
     value.functionName = "MapToOrderProcessed";
-    value.functionDescription = "Create an OrderProcessed event from the final order state.\nPreserve the order ID, status, and processing time. Count all item results and reserved items; for unsuccessful orders use the final status as the failure reason.\n";
+    value.functionDescription = "Create an OrderProcessed event from each order result or timeout.\nGive each result a deterministic event ID derived from the order ID, result kind and sorted item IDs. The same logical result retains its identity on replay.\nPreserve the order ID, status, and processing time. Count all item results and reserved items; for unsuccessful orders use the final status as the failure reason.\n";
     value.functionInitializerGroup = "";
     value.functionModule = "";
     return value;
@@ -389,7 +389,7 @@ inline Config MakeConfig() {
     value.functionName = "OrderProcessedEndpoint";
     value.functionPackage = "endpoint";
     value.publicFunction = false;
-    value.functionDescription = "Exchange OrderProcessed events keyed by order ID.\nProducers include the final status, processing time, total and confirmed item counts, and a failure reason for unsuccessful orders.\nConsumers decode the event and mark its Kafka message processed only after the pipeline handles it successfully.\n";
+    value.functionDescription = "Exchange at-least-once OrderProcessed events keyed by order ID for partitioning. The payload has a stable event ID for consumer deduplication. Repeated publication of the same result is allowed; analytics counts each identity once within its recent-ID window.\nProducers include the final status, processing time, total and confirmed item counts, and a failure reason for unsuccessful orders.\nConsumers decode the event and mark its Kafka message processed only after the pipeline handles it successfully.\n";
     value.functionInitializerGroup = "";
     return value;
   }();
@@ -403,7 +403,7 @@ inline Config MakeConfig() {
     value.functionName = "ProcessOrder";
     value.functionPackage = "endpoint";
     value.publicFunction = false;
-    value.functionDescription = "Accept orders with at least one item and positive quantities; reject malformed or invalid requests as client errors.\nReuse X-Request-ID when supplied, otherwise generate an order ID. Preserve customer, item, price, and X-Trace data, and apply the configured timeout of five seconds by default.\nReturn one response per order. When all items finish, use CONFIRMED only if every item was reserved; otherwise use PARTIALLY_CONFIRMED. If the deadline wins, return TIMED_OUT with the item results received so far.\nCalculate the total from processed item prices, falling back to the submitted total when no item result arrived, and include individual item failures in the response.\n";
+    value.functionDescription = "Accept orders with at least one item, unique nonempty item IDs and positive quantities; reject malformed or invalid requests as client errors.\nRedact internal failure details in public item responses.\nReuse X-Request-ID when supplied, otherwise generate an order ID. Preserve customer, item, price, and X-Trace data, and apply the configured timeout of five seconds by default.\nReturn one response per order. When all items finish, use CONFIRMED only if every item was reserved; otherwise use PARTIALLY_CONFIRMED. If the deadline wins, return TIMED_OUT with the item results received so far.\nCalculate the total from processed item prices, falling back to the submitted total when no item result arrived, and include individual item failures in the response.\n";
     value.functionInitializerGroup = "";
     return value;
   }();

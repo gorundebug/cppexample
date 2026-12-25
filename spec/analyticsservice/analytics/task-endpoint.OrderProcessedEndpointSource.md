@@ -15,7 +15,7 @@ Paths and commands below are relative to the generated project root.
 
 ## Behaviour
 
-Exchange OrderProcessed events keyed by order ID.
+Exchange at-least-once OrderProcessed events keyed by order ID for partitioning. The payload has a stable event ID for consumer deduplication. Repeated publication of the same result is allowed; analytics counts each identity once within its recent-ID window.
 Producers include the final status, processing time, total and confirmed item counts, and a failure reason for unsuccessful orders.
 Consumers decode the event and mark its Kafka message processed only after the pipeline handles it successfully.
 

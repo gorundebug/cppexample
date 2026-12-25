@@ -35,6 +35,13 @@ struct MapToOrderProcessed final {
     const auto confirmed_items = static_cast<std::size_t>(std::count_if(
         value.confirmed_items.begin(), value.confirmed_items.end(),
         [](const auto& item) { return item.reserved; }));
+    std::vector<std::string> item_ids;
+    for (const auto& item : value.confirmed_items) item_ids.push_back(item.item_id);
+    std::sort(item_ids.begin(), item_ids.end());
+    const std::string kind = value.status == "TIMED_OUT" ? "timeout" : "items";
+    auto frame = [](const std::string& part) { return std::to_string(part.size()) + ":" + part; };
+    auto event_id = frame(value.order_id) + frame(kind);
+    for (const auto& item_id : item_ids) event_id += frame(item_id);
     out.out(
         std::move(context),
         example::model::types::OrderProcessed{
@@ -44,6 +51,7 @@ struct MapToOrderProcessed final {
             value.confirmed_items.size(),
             confirmed_items,
             value.status == "CONFIRMED" ? std::string{} : value.status,
+            std::move(event_id),
         });
   }
 };

@@ -1,4 +1,5 @@
 #pragma once
+#include <unordered_set>
 
 #include <algorithm>
 #include <chrono>
@@ -86,17 +87,22 @@ struct ProcessOrderSource final {
       order.created_at = nowString();
       order.items.reserve(itemsJson.GetSize());
 
+      std::unordered_set<std::string> item_ids;
       for (const auto& itemJson : itemsJson) {
         const auto quantity = intField(itemJson, "quantity");
         if (quantity <= 0) {
           throw std::invalid_argument("all quantities must be positive");
+        }
+        const auto item_id = stringField(itemJson, "item_id", "itemId");
+        if (item_id.empty() || !item_ids.insert(item_id).second) {
+          throw std::invalid_argument("item IDs must be nonempty and unique");
         }
         const auto unitPrice =
             doubleField(itemJson, "unit_price", "unitPrice", 0.0);
         order.items.push_back(
             example::model::types::OrderItem{
                 order.id,
-                stringField(itemJson, "item_id", "itemId"),
+                item_id,
                 stringField(itemJson, "sku", "sku"),
                 quantity,
                 unitPrice,
@@ -268,7 +274,9 @@ struct ProcessOrderSource final {
         item["available_qty"] = result.available_qty;
         item["reserved"] = result.reserved;
         item["status"] = result.status;
-        if (!result.error.empty()) item["error"] = result.error;
+        if (!result.error.empty()) {
+          item["error"] = result.status == "OUT_OF_STOCK" ? "Insufficient stock" : "Order item processing failed";
+        }
         json["confirmed_items"].PushBack(std::move(item));
       }
     }

@@ -15,7 +15,8 @@ Paths and commands below are relative to the generated project root.
 
 ## Behaviour
 
-Create an OrderProcessed event from the final order state.
+Create an OrderProcessed event from each order result or timeout.
+Give each result a deterministic event ID derived from the order ID, result kind and sorted item IDs. The same logical result retains its identity on replay.
 Preserve the order ID, status, and processing time. Count all item results and reserved items; for unsuccessful orders use the final status as the failure reason.
 
 

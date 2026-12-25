@@ -2,6 +2,7 @@ package cron
 
 import (
 	"context"
+	"fmt"
 	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 
 	"github.com/gorundebug/servicelib/datasource"
@@ -44,10 +45,7 @@ func (f *LocalScheduleSource) ConsumeMessage(
 	state LocalScheduleSourceHandlerState,
 	trigger runtime.ScheduleTrigger,
 ) error {
-	// Payload mapping is not implemented in this hybrid example.
-	_ = ctx
-	_ = sc
-	_ = trigger
+	sc.Collect(ctx, fmt.Sprintf("local:%s:%s", trigger.ScheduleID, trigger.TriggerID))
 	return nil
 }
 

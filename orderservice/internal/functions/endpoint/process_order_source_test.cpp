@@ -79,7 +79,7 @@ UTEST(ProcessOrderSource, SharesOrderAndPreservesAggregatedResponse) {
   OrderState second{
       "order-123",
       "OUT_OF_STOCK",
-      {{"order-123", "two", "missing", 1, 0, false, "OUT_OF_STOCK", 7, {}}},
+      {{"order-123", "two", "missing", 1, 0, false, "PROCESSING_ERROR", 7, "private upstream host and credentials"}},
       7,
       {}};
   EXPECT_TRUE(result->callback(second, data));
@@ -89,6 +89,7 @@ UTEST(ProcessOrderSource, SharesOrderAndPreservesAggregatedResponse) {
   EXPECT_EQ(json["status"].As<std::string>(), "PARTIALLY_CONFIRMED");
   EXPECT_EQ(json["total_amount"].As<double>(), 27);
   EXPECT_EQ(json["confirmed_items"].GetSize(), 2);
+  EXPECT_EQ(json["confirmed_items"][1]["error"].As<std::string>(), "Order item processing failed");
   const auto response = data.responseBody;
   EXPECT_TRUE(result->callback(second, data));
   EXPECT_EQ(data.responseBody, response);

@@ -24,11 +24,12 @@ TEST(CountOrderProcessed, CountsAndForwardsBothOutcomesUnchanged) {
   test::Stream stream;
   test::Collector<Order> out;
   test::Collector<std::exception_ptr> errors;
-  const Order successful{"order-1", "CONFIRMED", "2026-08-24T00:00:00Z", 1, 1, ""};
-  const Order unsuccessful{"order-2", "FAILED", "2026-08-24T00:00:00Z", 1, 0, "FAILED"};
+  const Order successful{"order-1", "CONFIRMED", "2026-08-24T00:00:00Z", 1, 1, "", "order-1-item-a"};
+  const Order unsuccessful{"order-1", "FAILED", "2026-08-24T00:00:00Z", 1, 0, "FAILED", "order-1-item-b"};
   function({}, stream, successful, out, errors);
   function({}, stream, unsuccessful, out, errors);
-  ASSERT_EQ(out.values.size(), 2U);
+  function({}, stream, successful, out, errors);
+  ASSERT_EQ(out.values.size(), 3U);
   EXPECT_EQ(out.values[0].order_id, successful.order_id);
   EXPECT_EQ(out.values[0].status, successful.status);
   EXPECT_EQ(out.values[1].order_id, unsuccessful.order_id);

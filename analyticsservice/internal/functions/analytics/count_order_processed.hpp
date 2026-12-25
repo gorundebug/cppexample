@@ -1,6 +1,9 @@
 #pragma once
 
 #include <chrono>
+#include <deque>
+#include <mutex>
+#include <unordered_set>
 #include <memory>
 #include <cstddef>
 #include <cstdint>
@@ -37,12 +40,25 @@ struct CountOrderProcessed final {
                   ErrorOutput&& errors) const {
     (void)stream;
     (void)errors;
-    auto& counter = value.status == "CONFIRMED" ? successful_ : unsuccessful_;
-    counter->inc();
+    {
+      std::scoped_lock lock(mutex_);
+      if (seen_.insert(value.event_id).second) {
+        if (recent_.size() == 65536) {
+          seen_.erase(recent_.front());
+          recent_.pop_front();
+        }
+        recent_.push_back(value.event_id);
+        auto& counter = value.status == "CONFIRMED" ? successful_ : unsuccessful_;
+        counter->inc();
+      }
+    }
     out.out(std::move(context), value);
   }
 
  private:
+  mutable std::mutex mutex_;
+  mutable std::unordered_set<std::string> seen_;
+  mutable std::deque<std::string> recent_;
   std::unique_ptr<servicelib::metrics::Int64Counter> successful_;
   std::unique_ptr<servicelib::metrics::Int64Counter> unsuccessful_;
 };
@@ -59,8 +75,8 @@ inline userver::engine::TaskWithResult<std::unique_ptr<CountOrderProcessed>> Mak
   (void)context;
         auto metrics = environment.getMetrics().scope("analytics", {});
         return std::make_unique<CountOrderProcessed>(
-            metrics->counter("orders_total", "Number of processed orders by result", {{"result", "successful"}}),
-            metrics->counter("orders_total", "Number of processed orders by result", {{"result", "unsuccessful"}}));
+            metrics->counter("orders_total", "Distinct order result events observed by result (recent ID window)", {{"result", "successful"}}),
+            metrics->counter("orders_total", "Distinct order result events observed by result (recent ID window)", {{"result", "unsuccessful"}}));
       });
 }
 
