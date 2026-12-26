@@ -180,7 +180,7 @@ class Report:
         if line:
             diagnostic["line"] = line
         if task:
-            diagnostic.update(task=task["path"], taskId=task["id"], function=task["name"], uses=[{key: use[key] for key in ("serviceId", "streamId", "pipeline") if key in use} for use in task.get("uses") or []])
+            diagnostic.update(task=task["path"], taskId=task["id"], function=task["name"], uses=[{key: use[key] for key in ("service", "pipeline", "stream") if key in use} for use in task.get("uses") or []])
         if service:
             diagnostic["service"] = service["name"]
         self.diagnostics.append(diagnostic)
@@ -231,15 +231,15 @@ def check_integrity(project: Path, report: Report):
             report.issue(code, "Generator-owned file differs from its generated content", file=relative)
 
 
-def graph_reachability(service: dict) -> dict[int, set[int]]:
+def graph_reachability(service: dict) -> dict[str, set[str]]:
     adjacency = defaultdict(set)
     for stream in service.get("streams") or []:
-        for source in stream.get("sourceIds") or []:
-            adjacency[source].add(stream["id"])
+        for source in stream.get("sources") or []:
+            adjacency[source].add(stream["key"])
     return adjacency
 
 
-def descendants(adjacency: dict, start: int) -> set[int]:
+def descendants(adjacency: dict, start: str) -> set[str]:
     visited = set()
     pending = [start]
     while pending:
@@ -250,21 +250,21 @@ def descendants(adjacency: dict, start: int) -> set[int]:
     return visited
 
 
-def check_graph(index: dict, report: Report) -> set[tuple[int, int]]:
+def check_graph(index: dict, report: Report) -> set[tuple[str, str]]:
     workflow_nodes = set()
-    workflow_entries = {(use["serviceId"], use["streamId"]) for task in index["tasks"]
+    workflow_entries = {(use["service"], use["stream"]) for task in index["tasks"]
                         if task.get("executionDomain", "").lower() == "workflow" for use in task.get("uses") or []}
     for service in index["services"]:
-        streams = {stream["id"]: stream for stream in service.get("streams") or []}
+        streams = {stream["key"]: stream for stream in service.get("streams") or []}
         adjacency = graph_reachability(service)
         entries = [stream for stream in streams.values() if stream["operator"].lower() in {"input", "substream"}]
         if entries:
             report.check("SA-GRAPH-001")
         by_pipeline = defaultdict(list)
         for entry in entries:
-            domain = (service["id"], entry["id"])
+            domain = (service["key"], entry["key"])
             if domain in workflow_entries:
-                workflow_nodes.update((service["id"], node) for node in descendants(adjacency, entry["id"]))
+                workflow_nodes.update((service["key"], node) for node in descendants(adjacency, entry["key"]))
             if not entry.get("pipeline"):
                 report.issue("SA-GRAPH-001", f'Entry {entry["name"]} has no named pipeline', service=service)
             else:
@@ -272,7 +272,7 @@ def check_graph(index: dict, report: Report) -> set[tuple[int, int]]:
         for pipeline, group in by_pipeline.items():
             if len(group) < 2:
                 continue
-            reach = [descendants(adjacency, entry["id"]) for entry in group]
+            reach = [descendants(adjacency, entry["key"]) for entry in group]
             separate_entries = set()
             # Intentional modeled business joins are legitimate. An independent
             # pair without a shared explicit join must own separate pipelines.
@@ -531,28 +531,28 @@ def check_shared_impact(index: dict, report: Report, shared: set[str], verified_
         return
     report.check("SA-TASK-004")
     tasks = index["tasks"]
-    services = {service["id"]: service for service in index["services"]}
+    services = {service["key"]: service for service in index["services"]}
     tasks_by_service = defaultdict(list)
     for task in tasks:
-        for service_id in {use["serviceId"] for use in task.get("uses") or []}:
-            tasks_by_service[service_id].append(task)
+        for service_key in {use["service"] for use in task.get("uses") or []}:
+            tasks_by_service[service_key].append(task)
     by_service = defaultdict(list)
     for relative in sorted(shared):
         owners = [service for service in services.values() if relative.startswith(service["directory"] + "/")]
         owner = max(owners, key=lambda service: len(service["directory"]), default=None)
-        if owner and owner["id"] not in tasks_by_service:
+        if owner and owner["key"] not in tasks_by_service:
             owner = None
-        by_service[owner["id"] if owner else None].append(relative)
+        by_service[owner["key"] if owner else None].append(relative)
 
     # Project-level shared code can affect any service. Its verification scope
     # already includes every service-level change, so report it only once.
     if None in by_service:
         by_service = {None: sorted(shared)}
-    for service_id, files in by_service.items():
-        affected = tasks if service_id is None else tasks_by_service[service_id]
+    for service_key, files in by_service.items():
+        affected = tasks if service_key is None else tasks_by_service[service_key]
         pending = [task["path"] for task in affected if task["id"] not in verified_tasks]
         if pending:
-            scope = services.get(service_id)
+            scope = services.get(service_key)
             message = (f"Shared-code impact requires current verification for {len(pending)} of "
                        f"{len(affected)} potentially affected tasks ({len(files)} changed files)")
             diagnostic = report.issue("SA-TASK-004", message, file=files[0], service=scope)
@@ -616,7 +616,7 @@ def check_tasks(project: Path, index: dict, report: Report, changed: set[str], *
 
 
 def check_sources(project: Path, index: dict, report: Report, documents: dict, changed: set[str], all_tasks: bool,
-                  verifying: set[str], workflow_nodes: set[tuple[int, int]]):
+                  verifying: set[str], workflow_nodes: set[tuple[str, str]]):
     cache = {}
     parsed = {}
     direct, _ = tasks_for_changes(index, changed)
@@ -655,7 +655,7 @@ def check_sources(project: Path, index: dict, report: Report, documents: dict, c
             if task["target"] == "golang":
                 report.unverified.add("SA-MAKER-007")
             continue
-        workflow = any((use["serviceId"], use["streamId"]) in workflow_nodes for use in task.get("uses") or [])
+        workflow = any((use["service"], use["stream"]) in workflow_nodes for use in task.get("uses") or [])
         completing = task["id"] in verifying or progress_identity(task) in progress
         report.analyzed_tasks += 1
         scan_task(report, task, syntax, transports[task["target"]], workflow, completing)
@@ -793,7 +793,7 @@ def main(argv=None) -> int:
     counts, base = {}, None
     try:
         index = read_json(confined(project, INDEX))
-        if index.get("schemaVersion") != "1.0":
+        if index.get("schemaVersion") != "2.0":
             raise ValueError(f"Unsupported architecture task index: {INDEX}")
         from architecture_review import ReviewQueue
         integrity = read_json(confined(project, INTEGRITY))["files"]

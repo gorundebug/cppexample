@@ -195,10 +195,10 @@ class ReviewQueue:
             if task.get("implementation"):
                 self.tasks_by_file[task["implementation"]].append(task)
             for use in task.get("uses", []):
-                self.tasks_by_node[(use["serviceId"], use["streamId"])].append(task)
+                self.tasks_by_node[(use["service"], use["stream"])].append(task)
         self.services = {item["directory"]: item for item in index["services"]}
-        self.services_by_id = {item["id"]: item for item in index["services"]}
-        self.streams_by_use = {(item["id"],stream["id"]):stream for item in index["services"] for stream in item["streams"]}
+        self.services_by_key = {item["key"]: item for item in index["services"]}
+        self.streams_by_use = {(item["key"],stream["key"]):stream for item in index["services"] for stream in item["streams"]}
         self.source = {}
         self.parsers = {}
         self.syntax_cache = {}
@@ -209,7 +209,7 @@ class ReviewQueue:
                 task = self.tasks_by_file[relative][0]
                 service = task["owner"]
                 if service not in self.services:
-                    service = next((self.services_by_id[use["serviceId"]]["directory"] for use in task.get("uses",[]) if use["serviceId"] in self.services_by_id),None)
+                    service = next((self.services_by_key[use["service"]]["directory"] for use in task.get("uses",[]) if use["service"] in self.services_by_key),None)
             if not service or relative in integrity or test_file(relative):
                 continue
             if path.suffix not in TARGET_SUFFIXES.get(self.services[service]["target"], set()):
@@ -434,8 +434,8 @@ class ReviewQueue:
                         continue
                     maker_uses[(owner,maker)]
                     for use in task_item.get("uses",[]):
-                        service = self.services_by_id.get(use["serviceId"])
-                        stream = self.streams_by_use.get((use["serviceId"],use["streamId"]))
+                        service = self.services_by_key.get(use["service"])
+                        stream = self.streams_by_use.get((use["service"],use["stream"]))
                         if service and stream:
                             maker_uses[(service["directory"],maker)].add(stream["name"])
                 for (used_owner,maker),aliases in sorted(maker_uses.items()):
@@ -473,21 +473,7 @@ class ReviewQueue:
             if not indexed:
                 continue
             owner = indexed["directory"]
-            by_label = defaultdict(list)
-            for stream in indexed["streams"]:
-                by_label[(stream["pipeline"],stream["name"])].append(stream)
-            by_key, names = {}, {}
-            for pipeline, nodes in service.get("pipelines", {}).items():
-                for key, node in nodes.items():
-                    if not isinstance(node, dict) or "type" not in node:
-                        continue
-                    matches = by_label[(pipeline,node.get("name"))]
-                    if len(matches) > 1:
-                        raise ValueError(f"Ambiguous graph label {service_key}/{pipeline}/{key}; task index must expose the authored node key")
-                    match = matches[0] if matches else {}
-                    by_key[(pipeline,key)] = match
-                    if match:
-                        names[match["id"]] = f"{pipeline}/{key}"
+            names = {stream["key"]: f'{stream["pipeline"]}/{stream["key"]}' for stream in indexed["streams"]}
             edges = defaultdict(list)
             for edge in indexed.get("links",[]):
                 normalized = {**edge,"from":names.get(edge["from"]),"to":names.get(edge["to"])}
@@ -496,11 +482,10 @@ class ReviewQueue:
                     edges[edge["to"]].append(normalized)
             for pipeline,nodes in service.get("pipelines",{}).items():
                 for key,node in nodes.items():
-                    if (pipeline,key) not in by_key:
+                    if not isinstance(node, dict) or "type" not in node:
                         continue
-                    matching = by_key[(pipeline,key)]
-                    tasks = self.tasks_by_node.get((indexed["id"],matching.get("id")),[])
-                    connections = edges[matching.get("id")]
+                    tasks = self.tasks_by_node.get((indexed["key"],key),[])
+                    connections = edges[key]
                     endpoints = self.endpoints.get(node.get("endpoint"),[])
                     entries.append((service_key,owner,pipeline,key,node,endpoints,connections,tasks))
         return entries
@@ -703,7 +688,7 @@ class ReviewQueue:
                 for pipeline, nodes in service.get("pipelines", {}).items():
                     if selector.get("selector") == "headless" and any(isinstance(n,dict) and (n.get("endpoint") or n.get("type") in {"Input","SubStream"}) for n in nodes.values()):
                         continue
-                    tasks = [t for t in self.tasks if any(u["serviceId"] == indexed["id"] and u.get("pipeline") == pipeline for u in t.get("uses",[]))]
+                    tasks = [t for t in self.tasks if any(u["service"] == indexed["key"] and u.get("pipeline") == pipeline for u in t.get("uses",[]))]
                     content=[normalize(nodes)]
                     excerpts=[self.graph_excerpt(("services",service_key,"pipelines",pipeline))]
                     if "implementation" in rule.get("fingerprint",[]):
