@@ -111,7 +111,7 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
         "service-function-maker-process_order",
         [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.process_order(maker_context, cfg.endpoints.processOrder, environment.configListenerEnvironment("endpoint", cfg.endpoints.processOrder.id, cfg.endpoints.processOrder.name));
+            auto maker_task = makers_.process_order(maker_context, cfg.endpoints.processOrder, environment.configListenerEnvironment("endpoint", cfg.endpoints.processOrder.id, cfg.endpoints.processOrder.name, servicelib::SubStreamCall::Stream{cfg.streams.processOrder.id, cfg.streams.processOrder.name}));
             functions_.process_order = maker_task.Get();
             if (!functions_.process_order) throw std::logic_error("function maker ProcessOrderSource returned null");
           } catch (...) {
@@ -125,7 +125,7 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
         "service-function-maker-process_order_item",
         [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.process_order_item(maker_context, cfg.endpoints.processOrderItem, environment.configListenerEnvironment("endpoint", cfg.endpoints.processOrderItem.id, cfg.endpoints.processOrderItem.name));
+            auto maker_task = makers_.process_order_item(maker_context, cfg.endpoints.processOrderItem, environment.configListenerEnvironment("endpoint", cfg.endpoints.processOrderItem.id, cfg.endpoints.processOrderItem.name, servicelib::SubStreamCall::Stream{cfg.streams.processOrderItem.id, cfg.streams.processOrderItem.name}));
             functions_.process_order_item = maker_task.Get();
             if (!functions_.process_order_item) throw std::logic_error("function maker ProcessOrderItemSink returned null");
           } catch (...) {
@@ -153,7 +153,7 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
         "service-function-maker-publish_order_processed",
         [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.publish_order_processed(maker_context, cfg.endpoints.orderProcessed, environment.configListenerEnvironment("endpoint", cfg.endpoints.orderProcessed.id, cfg.endpoints.orderProcessed.name));
+            auto maker_task = makers_.publish_order_processed(maker_context, cfg.endpoints.orderProcessed, environment.configListenerEnvironment("endpoint", cfg.endpoints.orderProcessed.id, cfg.endpoints.orderProcessed.name, servicelib::SubStreamCall::Stream{cfg.streams.publishOrderProcessed.id, cfg.streams.publishOrderProcessed.name}));
             functions_.publish_order_processed = maker_task.Get();
             if (!functions_.publish_order_processed) throw std::logic_error("function maker OrderProcessedEndpointSink returned null");
           } catch (...) {

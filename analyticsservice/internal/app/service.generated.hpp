@@ -82,7 +82,7 @@ class ServiceGenerated
     return component_context_.GetTaskProcessor("fs-task-processor");
   }
 
-  std::shared_ptr<servicelib::ISubStream<example::analytics_service::types::AnalyticsEvent, example::analytics_service::types::AnalyticsResult>>
+  std::shared_ptr<servicelib::ISubStreamHandle<example::analytics_service::types::AnalyticsEvent, example::analytics_service::types::AnalyticsResult>>
   getAnalyzeAnalyticsSubstreamSubStream() const noexcept {
     return substreams_.getAnalyzeAnalyticsSubstreamSubStream();
   }

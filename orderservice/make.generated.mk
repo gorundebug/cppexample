@@ -28,7 +28,7 @@ export MODULE_ORDER_SERVICE_API_SOURCE_CONTEXT := ../order_service_api
 endif
 
 ifneq ($(strip $(DEPENDENCY_PROXY_DIR)),)
-export SERVICELIB_SOURCE_CONTEXT ?= $(DEPENDENCY_GIT_MIRROR_DOCKER_BASE)/github.com/gorundebug/cppservicelib.git\#v0.2.211
+export SERVICELIB_SOURCE_CONTEXT ?= $(DEPENDENCY_GIT_MIRROR_DOCKER_BASE)/github.com/gorundebug/cppservicelib.git\#v0.2.212
 export USERVER_SOURCE_CONTEXT ?= $(DEPENDENCY_GIT_MIRROR_DOCKER_BASE)/github.com/userver-framework/userver.git\#19472cc41deda3fb1c7aa7d13d53235a0161a224
 endif
 
@@ -86,13 +86,11 @@ tsan-test: ## Run standalone service tests with TSan in Docker
 
 release-up: release-build ## Build the optimized service
 
-lint: ## Run generated clang-format and clang-tidy targets
-	@cmake --build "$(BUILD_DIR)" --target clang-format-check clang-tidy 2>/dev/null || \
-	  { echo "lint targets are not available for this standalone project"; exit 1; }
+lint: ## [Docker] Run generated clang-format and clang-tidy targets
+	@./scripts/lint.generated.sh
 
-fmt: ## Format C++ sources
-	@find . -type f \( -name '*.cpp' -o -name '*.hpp' \) -not -path './build/*' \
-		-exec clang-format -i {} +
+fmt: ## [Docker] Format C++ sources
+	@./scripts/format.generated.sh
 
 clean: ## Remove CMake build artifacts
 	@cmake -E remove_directory "$(BUILD_DIR)"

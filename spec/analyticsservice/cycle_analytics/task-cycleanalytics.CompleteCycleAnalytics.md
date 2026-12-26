@@ -32,7 +32,7 @@ Keep the terminal analytics event once its cycle counter reaches three.
 - [x] Inspect input type `AnalyticsEvent` in `analyticsservice/internal/types/analytics_event.hpp`
 - [x] Inspect output type `AnalyticsEvent` in `analyticsservice/internal/types/analytics_event.hpp`
 - [x] Implement the C++ function object without retaining borrowed payload/context references
-- [x] Run `./scripts/test.generated.sh`
+- [ ] Run `make test`
 - [x] Implement meaningful assertions in `analyticsservice/internal/functions/cycleanalytics/complete_cycle_analytics_test.cpp`
 - [x] Re-read this checklist
 - [x] Answer the current review units via `make architecture-check ARCHITECTURE_CHECK_ARGS="--review-queue --task analyticsservice/cppUserver/cycleanalytics/CompleteCycleAnalytics/operator"` and record answers through the checker (task ledger `review-cycleanalytics.CompleteCycleAnalytics.md`, model ledgers per subject)

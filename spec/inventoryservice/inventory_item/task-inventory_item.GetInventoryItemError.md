@@ -34,7 +34,7 @@ Preserve the order and item identity, requested quantity, unit price, and failur
 - [x] Inspect input type `InventoryFailure` in `inventoryservice/internal/types/inventory_failure.hpp`
 - [x] Inspect output type `OrderItemResult` in `model_cpp/include/example/model/types/order_item_result.hpp`
 - [x] Implement the C++ function object without retaining borrowed payload/context references
-- [x] Run `./scripts/test.generated.sh`
+- [ ] Run `make test`
 - [x] Implement meaningful assertions in `inventoryservice/internal/functions/inventory_item/get_inventory_item_error_test.cpp`
 - [x] Re-read this checklist
 - [x] Answer the current review units via `make architecture-check ARCHITECTURE_CHECK_ARGS="--review-queue --task inventoryservice/cppUserver/inventoryItem/GetInventoryItemError/operator"` and record answers through the checker (task ledger `review-inventory_item.GetInventoryItemError.md`, model ledgers per subject)

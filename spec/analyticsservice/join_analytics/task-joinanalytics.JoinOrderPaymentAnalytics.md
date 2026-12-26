@@ -33,7 +33,7 @@ Join matching order and payment analytics events and emit their combined total.
 - [x] Inspect input type `AnalyticsEvent` in `analyticsservice/internal/types/analytics_event.hpp`
 - [x] Inspect output type `AnalyticsResult` in `analyticsservice/internal/types/analytics_result.hpp`
 - [x] Implement the C++ function object without retaining borrowed payload/context references
-- [x] Run `./scripts/test.generated.sh`
+- [ ] Run `make test`
 - [x] Implement meaningful assertions in `analyticsservice/internal/functions/joinanalytics/join_order_payment_analytics_test.cpp`
 - [x] Re-read this checklist
 - [x] Answer the current review units via `make architecture-check ARCHITECTURE_CHECK_ARGS="--review-queue --task analyticsservice/cppUserver/joinanalytics/JoinOrderPaymentAnalytics/operator"` and record answers through the checker (task ledger `review-joinanalytics.JoinOrderPaymentAnalytics.md`, model ledgers per subject)

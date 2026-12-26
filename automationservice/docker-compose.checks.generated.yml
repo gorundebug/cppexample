@@ -1,0 +1,5 @@
+services:
+  automationservice:
+    image: automationservice:${CHECK_TARGET:-test}
+    build:
+      target: ${CHECK_TARGET:-test}

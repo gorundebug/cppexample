@@ -155,7 +155,7 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
         "service-function-maker-analytics_orders",
         [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.analytics_orders(maker_context, cfg.endpoints.analyticsOrders, environment.configListenerEnvironment("endpoint", cfg.endpoints.analyticsOrders.id, cfg.endpoints.analyticsOrders.name));
+            auto maker_task = makers_.analytics_orders(maker_context, cfg.endpoints.analyticsOrders, environment.configListenerEnvironment("endpoint", cfg.endpoints.analyticsOrders.id, cfg.endpoints.analyticsOrders.name, servicelib::SubStreamCall::Stream{cfg.streams.analyticsOrders.id, cfg.streams.analyticsOrders.name}));
             functions_.analytics_orders = maker_task.Get();
             if (!functions_.analytics_orders) throw std::logic_error("function maker AnalyticsOrdersSource returned null");
           } catch (...) {
@@ -169,7 +169,7 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
         "service-function-maker-analytics_payments",
         [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.analytics_payments(maker_context, cfg.endpoints.analyticsPayments, environment.configListenerEnvironment("endpoint", cfg.endpoints.analyticsPayments.id, cfg.endpoints.analyticsPayments.name));
+            auto maker_task = makers_.analytics_payments(maker_context, cfg.endpoints.analyticsPayments, environment.configListenerEnvironment("endpoint", cfg.endpoints.analyticsPayments.id, cfg.endpoints.analyticsPayments.name, servicelib::SubStreamCall::Stream{cfg.streams.analyticsPayments.id, cfg.streams.analyticsPayments.name}));
             functions_.analytics_payments = maker_task.Get();
             if (!functions_.analytics_payments) throw std::logic_error("function maker AnalyticsPaymentsSource returned null");
           } catch (...) {
@@ -183,7 +183,7 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
         "service-function-maker-analytics_schedule",
         [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.analytics_schedule(maker_context, cfg.endpoints.analyticsSchedule, environment.configListenerEnvironment("endpoint", cfg.endpoints.analyticsSchedule.id, cfg.endpoints.analyticsSchedule.name));
+            auto maker_task = makers_.analytics_schedule(maker_context, cfg.endpoints.analyticsSchedule, environment.configListenerEnvironment("endpoint", cfg.endpoints.analyticsSchedule.id, cfg.endpoints.analyticsSchedule.name, servicelib::SubStreamCall::Stream{cfg.streams.analyticsSchedule.id, cfg.streams.analyticsSchedule.name}));
             functions_.analytics_schedule = maker_task.Get();
             if (!functions_.analytics_schedule) throw std::logic_error("function maker AnalyticsScheduleSource returned null");
           } catch (...) {
@@ -197,7 +197,7 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
         "service-function-maker-analytics_shipments",
         [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.analytics_shipments(maker_context, cfg.endpoints.analyticsShipments, environment.configListenerEnvironment("endpoint", cfg.endpoints.analyticsShipments.id, cfg.endpoints.analyticsShipments.name));
+            auto maker_task = makers_.analytics_shipments(maker_context, cfg.endpoints.analyticsShipments, environment.configListenerEnvironment("endpoint", cfg.endpoints.analyticsShipments.id, cfg.endpoints.analyticsShipments.name, servicelib::SubStreamCall::Stream{cfg.streams.analyticsShipments.id, cfg.streams.analyticsShipments.name}));
             functions_.analytics_shipments = maker_task.Get();
             if (!functions_.analytics_shipments) throw std::logic_error("function maker AnalyticsShipmentsSource returned null");
           } catch (...) {
@@ -239,7 +239,7 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
         "service-function-maker-consume_order_processed",
         [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.consume_order_processed(maker_context, cfg.endpoints.orderProcessed, environment.configListenerEnvironment("endpoint", cfg.endpoints.orderProcessed.id, cfg.endpoints.orderProcessed.name));
+            auto maker_task = makers_.consume_order_processed(maker_context, cfg.endpoints.orderProcessed, environment.configListenerEnvironment("endpoint", cfg.endpoints.orderProcessed.id, cfg.endpoints.orderProcessed.name, servicelib::SubStreamCall::Stream{cfg.streams.consumeOrderProcessed.id, cfg.streams.consumeOrderProcessed.name}));
             functions_.consume_order_processed = maker_task.Get();
             if (!functions_.consume_order_processed) throw std::logic_error("function maker OrderProcessedEndpointSource returned null");
           } catch (...) {
@@ -281,7 +281,7 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
         "service-function-maker-cycle_analytics_input",
         [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.cycle_analytics_input(maker_context, cfg.endpoints.cycleAnalyticsInput, environment.configListenerEnvironment("endpoint", cfg.endpoints.cycleAnalyticsInput.id, cfg.endpoints.cycleAnalyticsInput.name));
+            auto maker_task = makers_.cycle_analytics_input(maker_context, cfg.endpoints.cycleAnalyticsInput, environment.configListenerEnvironment("endpoint", cfg.endpoints.cycleAnalyticsInput.id, cfg.endpoints.cycleAnalyticsInput.name, servicelib::SubStreamCall::Stream{cfg.streams.cycleAnalyticsInput.id, cfg.streams.cycleAnalyticsInput.name}));
             functions_.cycle_analytics_input = maker_task.Get();
             if (!functions_.cycle_analytics_input) throw std::logic_error("function maker CycleAnalyticsInputSource returned null");
           } catch (...) {
@@ -421,7 +421,7 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
         "service-function-maker-substream_analytics_input",
         [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.substream_analytics_input(maker_context, cfg.endpoints.substreamAnalyticsInput, environment.configListenerEnvironment("endpoint", cfg.endpoints.substreamAnalyticsInput.id, cfg.endpoints.substreamAnalyticsInput.name));
+            auto maker_task = makers_.substream_analytics_input(maker_context, cfg.endpoints.substreamAnalyticsInput, environment.configListenerEnvironment("endpoint", cfg.endpoints.substreamAnalyticsInput.id, cfg.endpoints.substreamAnalyticsInput.name, servicelib::SubStreamCall::Stream{cfg.streams.substreamAnalyticsInput.id, cfg.streams.substreamAnalyticsInput.name}));
             functions_.substream_analytics_input = maker_task.Get();
             if (!functions_.substream_analytics_input) throw std::logic_error("function maker SubstreamAnalyticsInputSource returned null");
           } catch (...) {
@@ -435,7 +435,7 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
         "service-function-maker-write_cycle_analytics",
         [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.write_cycle_analytics(maker_context, cfg.endpoints.cycleAnalyticsResult, environment.configListenerEnvironment("endpoint", cfg.endpoints.cycleAnalyticsResult.id, cfg.endpoints.cycleAnalyticsResult.name));
+            auto maker_task = makers_.write_cycle_analytics(maker_context, cfg.endpoints.cycleAnalyticsResult, environment.configListenerEnvironment("endpoint", cfg.endpoints.cycleAnalyticsResult.id, cfg.endpoints.cycleAnalyticsResult.name, servicelib::SubStreamCall::Stream{cfg.streams.writeCycleAnalytics.id, cfg.streams.writeCycleAnalytics.name}));
             functions_.write_cycle_analytics = maker_task.Get();
             if (!functions_.write_cycle_analytics) throw std::logic_error("function maker CycleAnalyticsResultSink returned null");
           } catch (...) {
@@ -449,7 +449,7 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
         "service-function-maker-write_high_value_analytics",
         [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.write_high_value_analytics(maker_context, cfg.endpoints.highValueAnalytics, environment.configListenerEnvironment("endpoint", cfg.endpoints.highValueAnalytics.id, cfg.endpoints.highValueAnalytics.name));
+            auto maker_task = makers_.write_high_value_analytics(maker_context, cfg.endpoints.highValueAnalytics, environment.configListenerEnvironment("endpoint", cfg.endpoints.highValueAnalytics.id, cfg.endpoints.highValueAnalytics.name, servicelib::SubStreamCall::Stream{cfg.streams.writeHighValueAnalytics.id, cfg.streams.writeHighValueAnalytics.name}));
             functions_.write_high_value_analytics = maker_task.Get();
             if (!functions_.write_high_value_analytics) throw std::logic_error("function maker HighValueAnalyticsSink returned null");
           } catch (...) {
@@ -463,7 +463,7 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
         "service-function-maker-write_joined_analytics",
         [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.write_joined_analytics(maker_context, cfg.endpoints.joinedAnalytics, environment.configListenerEnvironment("endpoint", cfg.endpoints.joinedAnalytics.id, cfg.endpoints.joinedAnalytics.name));
+            auto maker_task = makers_.write_joined_analytics(maker_context, cfg.endpoints.joinedAnalytics, environment.configListenerEnvironment("endpoint", cfg.endpoints.joinedAnalytics.id, cfg.endpoints.joinedAnalytics.name, servicelib::SubStreamCall::Stream{cfg.streams.writeJoinedAnalytics.id, cfg.streams.writeJoinedAnalytics.name}));
             functions_.write_joined_analytics = maker_task.Get();
             if (!functions_.write_joined_analytics) throw std::logic_error("function maker JoinedAnalyticsSink returned null");
           } catch (...) {
@@ -477,7 +477,7 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
         "service-function-maker-write_standard_analytics",
         [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.write_standard_analytics(maker_context, cfg.endpoints.standardAnalytics, environment.configListenerEnvironment("endpoint", cfg.endpoints.standardAnalytics.id, cfg.endpoints.standardAnalytics.name));
+            auto maker_task = makers_.write_standard_analytics(maker_context, cfg.endpoints.standardAnalytics, environment.configListenerEnvironment("endpoint", cfg.endpoints.standardAnalytics.id, cfg.endpoints.standardAnalytics.name, servicelib::SubStreamCall::Stream{cfg.streams.writeStandardAnalytics.id, cfg.streams.writeStandardAnalytics.name}));
             functions_.write_standard_analytics = maker_task.Get();
             if (!functions_.write_standard_analytics) throw std::logic_error("function maker StandardAnalyticsSink returned null");
           } catch (...) {
@@ -491,7 +491,7 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
         "service-function-maker-write_substream_analytics",
         [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.write_substream_analytics(maker_context, cfg.endpoints.substreamAnalyticsResult, environment.configListenerEnvironment("endpoint", cfg.endpoints.substreamAnalyticsResult.id, cfg.endpoints.substreamAnalyticsResult.name));
+            auto maker_task = makers_.write_substream_analytics(maker_context, cfg.endpoints.substreamAnalyticsResult, environment.configListenerEnvironment("endpoint", cfg.endpoints.substreamAnalyticsResult.id, cfg.endpoints.substreamAnalyticsResult.name, servicelib::SubStreamCall::Stream{cfg.streams.writeSubstreamAnalytics.id, cfg.streams.writeSubstreamAnalytics.name}));
             functions_.write_substream_analytics = maker_task.Get();
             if (!functions_.write_substream_analytics) throw std::logic_error("function maker SubstreamAnalyticsResultSink returned null");
           } catch (...) {

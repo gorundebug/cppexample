@@ -77,7 +77,7 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
         "service-function-maker-process_inventory_item",
         [&makers_, &functions_, &cfg, &environment, maker_context, &maker_cancellation, &maker_error_mutex, &first_maker_error] {
           try {
-            auto maker_task = makers_.process_inventory_item(maker_context, cfg.endpoints.processOrderItem, environment.configListenerEnvironment("endpoint", cfg.endpoints.processOrderItem.id, cfg.endpoints.processOrderItem.name));
+            auto maker_task = makers_.process_inventory_item(maker_context, cfg.endpoints.processOrderItem, environment.configListenerEnvironment("endpoint", cfg.endpoints.processOrderItem.id, cfg.endpoints.processOrderItem.name, servicelib::SubStreamCall::Stream{cfg.streams.processInventoryItem.id, cfg.streams.processInventoryItem.name}));
             functions_.process_inventory_item = maker_task.Get();
             if (!functions_.process_inventory_item) throw std::logic_error("function maker ProcessOrderItemSource returned null");
           } catch (...) {

@@ -33,7 +33,7 @@ Consumers decode the event and mark its Kafka message processed only after the p
 - [x] Open `orderservice/internal/functions/endpoint/order_processed_endpoint_sink.hpp` and preserve its generated contract
 - [x] Inspect input type `OrderProcessed` in `model_cpp/include/example/model/types/order_processed.hpp`
 - [x] Implement the C++ function object without retaining borrowed payload/context references
-- [x] Run `./scripts/test.generated.sh`
+- [ ] Run `make test`
 - [x] Implement meaningful assertions in `orderservice/internal/functions/endpoint/order_processed_endpoint_sink_test.cpp`
 - [x] Re-read this checklist
 - [x] Answer the current review units via `make architecture-check ARCHITECTURE_CHECK_ARGS="--review-queue --task orderservice/cppUserver/endpoint/OrderProcessedEndpointSink/sink"` and record answers through the checker (task ledger `review-endpoint.OrderProcessedEndpointSink.md`, model ledgers per subject)

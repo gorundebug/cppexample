@@ -30,7 +30,7 @@ Produce a deterministic order analytics event for the canonical join examples.
 - [x] Open `analyticsservice/internal/functions/endpoint/analytics_orders_source.hpp` and preserve its generated contract
 - [x] Inspect emitted message type `AnalyticsEvent` in `analyticsservice/internal/types/analytics_event.hpp`
 - [x] Implement the C++ function object without retaining borrowed payload/context references
-- [x] Run `./scripts/test.generated.sh`
+- [ ] Run `make test`
 - [x] Implement meaningful assertions in `analyticsservice/internal/functions/endpoint/analytics_orders_source_test.cpp`
 - [x] Re-read this checklist
 - [x] Answer the current review units via `make architecture-check ARCHITECTURE_CHECK_ARGS="--review-queue --task analyticsservice/cppUserver/endpoint/AnalyticsOrdersSource/source"` and record answers through the checker (task ledger `review-endpoint.AnalyticsOrdersSource.md`, model ledgers per subject)

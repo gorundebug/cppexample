@@ -4,6 +4,10 @@
 #include "analyticsservice/internal/app/service.generated.hpp"
 
 namespace example::analytics_service::app {
+void ServiceSubStreams::bindConfig(const std::shared_ptr<const config::Config>& config) {
+  analyze_analytics_substream_substream_->bindConfig({config, &config->streams.analyzeAnalyticsSubstream});
+}
+
 void ServiceSubStreams::bind(ServiceStreams& streams) {
   (void)streams;
   analyze_analytics_substream_substream_->bind(streams.analyze_analytics_substream);

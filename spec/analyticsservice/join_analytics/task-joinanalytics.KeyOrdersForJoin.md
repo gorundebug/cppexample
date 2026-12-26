@@ -32,7 +32,7 @@ Key the order analytics event by correlation key.
 - [x] Inspect input type `AnalyticsEvent` in `analyticsservice/internal/types/analytics_event.hpp`
 - [x] Inspect output type `AnalyticsEvent` in `analyticsservice/internal/types/analytics_event.hpp`
 - [x] Implement the C++ function object without retaining borrowed payload/context references
-- [x] Run `./scripts/test.generated.sh`
+- [ ] Run `make test`
 - [x] Implement meaningful assertions in `analyticsservice/internal/functions/joinanalytics/key_orders_for_join_test.cpp`
 - [x] Re-read this checklist
 - [x] Answer the current review units via `make architecture-check ARCHITECTURE_CHECK_ARGS="--review-queue --task analyticsservice/cppUserver/joinanalytics/KeyOrdersForJoin/operator"` and record answers through the checker (task ledger `review-joinanalytics.KeyOrdersForJoin.md`, model ledgers per subject)

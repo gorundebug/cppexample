@@ -11,8 +11,8 @@ make release-build  # [Docker] alias of make docker-build
 make release-test   # [Docker] alias of make test
 make asan-test      # [Docker] AddressSanitizer + UndefinedBehaviorSanitizer
 make tsan-test      # [Docker] ThreadSanitizer
-make lint           # [host] clang-format and clang-tidy checks of an existing build
-make fmt            # [host] format C++ sources
+make lint           # [Docker] clang-format and clang-tidy checks
+make fmt            # [Docker] format C++ sources
 make docker-build   # [Docker] build the optimized autonomous runtime image
 make docker-up      # [Docker] build and start only this service
 make docker-up-dev  # [Docker] start with sources mounted read-only

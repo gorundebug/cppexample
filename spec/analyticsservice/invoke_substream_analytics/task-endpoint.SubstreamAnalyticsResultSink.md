@@ -30,7 +30,7 @@ Validate the result returned by the service-local SubStream example.
 - [x] Open `analyticsservice/internal/functions/endpoint/substream_analytics_result_sink.hpp` and preserve its generated contract
 - [x] Inspect input type `AnalyticsResult` in `analyticsservice/internal/types/analytics_result.hpp`
 - [x] Implement the C++ function object without retaining borrowed payload/context references
-- [x] Run `./scripts/test.generated.sh`
+- [ ] Run `make test`
 - [x] Implement meaningful assertions in `analyticsservice/internal/functions/endpoint/substream_analytics_result_sink_test.cpp`
 - [x] Re-read this checklist
 - [x] Answer the current review units via `make architecture-check ARCHITECTURE_CHECK_ARGS="--review-queue --task analyticsservice/cppUserver/endpoint/SubstreamAnalyticsResultSink/sink"` and record answers through the checker (task ledger `review-endpoint.SubstreamAnalyticsResultSink.md`, model ledgers per subject)

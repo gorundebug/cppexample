@@ -517,6 +517,8 @@ class ReviewQueue:
         if "connector" in selector:
             return any(connector["type"] in selector["connector"] for _, connector, _ in endpoints)
         kind = selector.get("selector")
+        if kind == "declared-calls":
+            return bool(node.get("calls")) or any(endpoint.get("calls") for _,_,endpoint in endpoints)
         if kind == "async":
             return any(edge.get("delivery", {}).get("callSemantics") not in {None, "function-call"} for edge in connections)
         if kind == "external-resource":

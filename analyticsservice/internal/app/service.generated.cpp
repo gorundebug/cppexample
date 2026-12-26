@@ -81,6 +81,7 @@ void ServiceGenerated::initRuntime(servicelib::Context context) {
     throw std::runtime_error("servicelib runtime config has unexpected type");
   }
   initInfrastructure(context, *config_snapshot);
+  substreams_.bindConfig(config_snapshot);
   initFunctions(context, *config_snapshot);
   customFunctionsInit(context);
   initStreams(*config_snapshot);
@@ -93,6 +94,7 @@ void ServiceGenerated::initStreams(const config::Config& cfg) {
   streams_.initStreams(cfg, *this);
   streams_.build(cfg, *this, functions_, bindings_);
   substreams_.bind(streams_);
+  finishSubStreamCalls();
 }
 
 void ServiceGenerated::initDataSinks(const config::Config& cfg) {

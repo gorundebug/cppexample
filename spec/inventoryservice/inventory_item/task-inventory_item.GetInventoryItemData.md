@@ -36,7 +36,7 @@ The example starts with SKU-001: 100, SKU-002: 50, and SKU-003: 25.
 - [x] Inspect input type `OrderItem` in `model_cpp/include/example/model/types/order_item.hpp`
 - [x] Inspect output type `OrderItemResult` in `model_cpp/include/example/model/types/order_item_result.hpp`
 - [x] Implement the C++ function object without retaining borrowed payload/context references
-- [x] Run `./scripts/test.generated.sh`
+- [ ] Run `make test`
 - [x] Implement meaningful assertions in `inventoryservice/internal/functions/inventory_item/get_inventory_item_data_test.cpp`
 - [x] Re-read this checklist
 - [x] Answer the current review units via `make architecture-check ARCHITECTURE_CHECK_ARGS="--review-queue --task inventoryservice/cppUserver/inventoryItem/GetInventoryItemData/operator"` and record answers through the checker (task ledger `review-inventory_item.GetInventoryItemData.md`, model ledgers per subject)

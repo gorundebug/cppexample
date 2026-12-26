@@ -63,6 +63,11 @@ user-owned extension points.
   infrastructure makers additionally receive their typed configuration. Runtime-owned router, handler
   or owner values are additional explicit typed arguments where required;
   makers must not recover these inputs from globals.
+- Never lose the cause of a failure. When you return or raise an error from
+  another call, wrap the original one and say what was being done:
+  `fmt.Errorf("load order %s: %w", id, err)`, with `%w` and not `%v`.
+  Do not replace it with a new general message, turn it into text, or ignore it.
+  A public response may hide the details, but log the complete error first.
 - Use generated `Makefile` targets:
   - regenerate: `make gen`
   - build: `make build`
@@ -82,10 +87,15 @@ user-owned extension points.
 - Treat `servicelib::MessageContext` as request/message metadata and propagate
   it through collectors. Respect `Payload<T>` ownership; do not retain borrowed
   references beyond a synchronous call.
+- Never lose the cause of a failure. When you return or raise an error from
+  another call, wrap the original one and say what was being done:
+  `std::throw_with_nested(std::runtime_error("load order " + id))` inside `catch`.
+  Do not replace it with a new general message, turn it into text, or ignore it.
+  A public response may hide the details, but log the complete error first.
 - C++ builds and tests are Docker-canonical:
-  - build: `./scripts/build.generated.sh`
-  - test: `./scripts/test.generated.sh`
-  - lint: `./scripts/lint.generated.sh`
+  - build: `make build`
+  - test: `make test`
+  - lint: `make lint`
 - Regenerate protobuf/OpenAPI bindings through the generated CMake/Docker
   workflow, never by invoking `protoc` or runtime-specific generators manually.
 - Implement the adjacent `*_test.cpp` file with userver `utest`.

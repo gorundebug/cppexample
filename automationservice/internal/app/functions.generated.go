@@ -222,77 +222,77 @@ func (functions *serviceFunctions) scheduleFunctions(tasks makerTaskGroup, ctx c
 	if makers.consumeActivityJobMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.consumeActivityJob, err = makers.consumeActivityJobMaker(egCtx, &cfg.Endpoints.ActivityJob, runtime.EndpointMakerEnvironment(env, &cfg.Endpoints.ActivityJob))
+			functions.consumeActivityJob, err = makers.consumeActivityJobMaker(egCtx, &cfg.Endpoints.ActivityJob, runtime.EndpointMakerEnvironment(env, &cfg.Streams.ConsumeActivityJob, &cfg.Endpoints.ActivityJob))
 			return err
 		})
 	}
 	if makers.consumeFanOutActivityAMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.consumeFanOutActivityA, err = makers.consumeFanOutActivityAMaker(egCtx, &cfg.Endpoints.FanOutActivityA, runtime.EndpointMakerEnvironment(env, &cfg.Endpoints.FanOutActivityA))
+			functions.consumeFanOutActivityA, err = makers.consumeFanOutActivityAMaker(egCtx, &cfg.Endpoints.FanOutActivityA, runtime.EndpointMakerEnvironment(env, &cfg.Streams.ConsumeFanOutActivityA, &cfg.Endpoints.FanOutActivityA))
 			return err
 		})
 	}
 	if makers.consumeFanOutActivityBMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.consumeFanOutActivityB, err = makers.consumeFanOutActivityBMaker(egCtx, &cfg.Endpoints.FanOutActivityB, runtime.EndpointMakerEnvironment(env, &cfg.Endpoints.FanOutActivityB))
+			functions.consumeFanOutActivityB, err = makers.consumeFanOutActivityBMaker(egCtx, &cfg.Endpoints.FanOutActivityB, runtime.EndpointMakerEnvironment(env, &cfg.Streams.ConsumeFanOutActivityB, &cfg.Endpoints.FanOutActivityB))
 			return err
 		})
 	}
 	if makers.consumeFanOutActivityCMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.consumeFanOutActivityC, err = makers.consumeFanOutActivityCMaker(egCtx, &cfg.Endpoints.FanOutActivityC, runtime.EndpointMakerEnvironment(env, &cfg.Endpoints.FanOutActivityC))
+			functions.consumeFanOutActivityC, err = makers.consumeFanOutActivityCMaker(egCtx, &cfg.Endpoints.FanOutActivityC, runtime.EndpointMakerEnvironment(env, &cfg.Streams.ConsumeFanOutActivityC, &cfg.Endpoints.FanOutActivityC))
 			return err
 		})
 	}
 	if makers.consumeFanOutWorkflowJobMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.consumeFanOutWorkflowJob, err = makers.consumeFanOutWorkflowJobMaker(egCtx, &cfg.Endpoints.FanOutWorkflowJob, runtime.EndpointMakerEnvironment(env, &cfg.Endpoints.FanOutWorkflowJob))
+			functions.consumeFanOutWorkflowJob, err = makers.consumeFanOutWorkflowJobMaker(egCtx, &cfg.Endpoints.FanOutWorkflowJob, runtime.EndpointMakerEnvironment(env, &cfg.Streams.ConsumeFanOutWorkflowJob, &cfg.Endpoints.FanOutWorkflowJob))
 			return err
 		})
 	}
 	if makers.temporalActivityScheduleMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.temporalActivitySchedule, err = makers.temporalActivityScheduleMaker(egCtx, &cfg.Endpoints.TemporalActivitySchedule, runtime.EndpointMakerEnvironment(env, &cfg.Endpoints.TemporalActivitySchedule))
+			functions.temporalActivitySchedule, err = makers.temporalActivityScheduleMaker(egCtx, &cfg.Endpoints.TemporalActivitySchedule, runtime.EndpointMakerEnvironment(env, &cfg.Streams.TemporalActivitySchedule, &cfg.Endpoints.TemporalActivitySchedule))
 			return err
 		})
 	}
 	if makers.temporalWorkflowScheduleMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.temporalWorkflowSchedule, err = makers.temporalWorkflowScheduleMaker(egCtx, &cfg.Endpoints.TemporalWorkflowSchedule, runtime.EndpointMakerEnvironment(env, &cfg.Endpoints.TemporalWorkflowSchedule))
+			functions.temporalWorkflowSchedule, err = makers.temporalWorkflowScheduleMaker(egCtx, &cfg.Endpoints.TemporalWorkflowSchedule, runtime.EndpointMakerEnvironment(env, &cfg.Streams.TemporalWorkflowSchedule, &cfg.Endpoints.TemporalWorkflowSchedule))
 			return err
 		})
 	}
 	if makers.consumeSequentialActivityAMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.consumeSequentialActivityA, err = makers.consumeSequentialActivityAMaker(egCtx, &cfg.Endpoints.SequentialActivityA, runtime.EndpointMakerEnvironment(env, &cfg.Endpoints.SequentialActivityA))
+			functions.consumeSequentialActivityA, err = makers.consumeSequentialActivityAMaker(egCtx, &cfg.Endpoints.SequentialActivityA, runtime.EndpointMakerEnvironment(env, &cfg.Streams.ConsumeSequentialActivityA, &cfg.Endpoints.SequentialActivityA))
 			return err
 		})
 	}
 	if makers.consumeSequentialActivityBMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.consumeSequentialActivityB, err = makers.consumeSequentialActivityBMaker(egCtx, &cfg.Endpoints.SequentialActivityB, runtime.EndpointMakerEnvironment(env, &cfg.Endpoints.SequentialActivityB))
+			functions.consumeSequentialActivityB, err = makers.consumeSequentialActivityBMaker(egCtx, &cfg.Endpoints.SequentialActivityB, runtime.EndpointMakerEnvironment(env, &cfg.Streams.ConsumeSequentialActivityB, &cfg.Endpoints.SequentialActivityB))
 			return err
 		})
 	}
 	if makers.localScheduleMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.localSchedule, err = makers.localScheduleMaker(egCtx, &cfg.Endpoints.LocalSchedule, runtime.EndpointMakerEnvironment(env, &cfg.Endpoints.LocalSchedule))
+			functions.localSchedule, err = makers.localScheduleMaker(egCtx, &cfg.Endpoints.LocalSchedule, runtime.EndpointMakerEnvironment(env, &cfg.Streams.LocalSchedule, &cfg.Endpoints.LocalSchedule))
 			return err
 		})
 	}
 	if makers.consumeWorkflowJobMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.consumeWorkflowJob, err = makers.consumeWorkflowJobMaker(egCtx, &cfg.Endpoints.WorkflowJob, runtime.EndpointMakerEnvironment(env, &cfg.Endpoints.WorkflowJob))
+			functions.consumeWorkflowJob, err = makers.consumeWorkflowJobMaker(egCtx, &cfg.Endpoints.WorkflowJob, runtime.EndpointMakerEnvironment(env, &cfg.Streams.ConsumeWorkflowJob, &cfg.Endpoints.WorkflowJob))
 			return err
 		})
 	}
@@ -300,56 +300,56 @@ func (functions *serviceFunctions) scheduleFunctions(tasks makerTaskGroup, ctx c
 	if makers.callFanOutActivityAMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.callFanOutActivityA, err = makers.callFanOutActivityAMaker(egCtx, &cfg.Endpoints.FanOutActivityA, runtime.EndpointMakerEnvironment(env, &cfg.Endpoints.FanOutActivityA))
+			functions.callFanOutActivityA, err = makers.callFanOutActivityAMaker(egCtx, &cfg.Endpoints.FanOutActivityA, runtime.EndpointMakerEnvironment(env, &cfg.Streams.CallFanOutActivityA, &cfg.Endpoints.FanOutActivityA))
 			return err
 		})
 	}
 	if makers.callFanOutActivityBMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.callFanOutActivityB, err = makers.callFanOutActivityBMaker(egCtx, &cfg.Endpoints.FanOutActivityB, runtime.EndpointMakerEnvironment(env, &cfg.Endpoints.FanOutActivityB))
+			functions.callFanOutActivityB, err = makers.callFanOutActivityBMaker(egCtx, &cfg.Endpoints.FanOutActivityB, runtime.EndpointMakerEnvironment(env, &cfg.Streams.CallFanOutActivityB, &cfg.Endpoints.FanOutActivityB))
 			return err
 		})
 	}
 	if makers.callFanOutActivityCMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.callFanOutActivityC, err = makers.callFanOutActivityCMaker(egCtx, &cfg.Endpoints.FanOutActivityC, runtime.EndpointMakerEnvironment(env, &cfg.Endpoints.FanOutActivityC))
+			functions.callFanOutActivityC, err = makers.callFanOutActivityCMaker(egCtx, &cfg.Endpoints.FanOutActivityC, runtime.EndpointMakerEnvironment(env, &cfg.Streams.CallFanOutActivityC, &cfg.Endpoints.FanOutActivityC))
 			return err
 		})
 	}
 	if makers.submitActivityJobMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.submitActivityJob, err = makers.submitActivityJobMaker(egCtx, &cfg.Endpoints.ActivityJob, runtime.EndpointMakerEnvironment(env, &cfg.Endpoints.ActivityJob))
+			functions.submitActivityJob, err = makers.submitActivityJobMaker(egCtx, &cfg.Endpoints.ActivityJob, runtime.EndpointMakerEnvironment(env, &cfg.Streams.SubmitActivityJob, &cfg.Endpoints.ActivityJob))
 			return err
 		})
 	}
 	if makers.submitFanOutWorkflowJobMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.submitFanOutWorkflowJob, err = makers.submitFanOutWorkflowJobMaker(egCtx, &cfg.Endpoints.FanOutWorkflowJob, runtime.EndpointMakerEnvironment(env, &cfg.Endpoints.FanOutWorkflowJob))
+			functions.submitFanOutWorkflowJob, err = makers.submitFanOutWorkflowJobMaker(egCtx, &cfg.Endpoints.FanOutWorkflowJob, runtime.EndpointMakerEnvironment(env, &cfg.Streams.SubmitFanOutWorkflowJob, &cfg.Endpoints.FanOutWorkflowJob))
 			return err
 		})
 	}
 	if makers.submitWorkflowJobMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.submitWorkflowJob, err = makers.submitWorkflowJobMaker(egCtx, &cfg.Endpoints.WorkflowJob, runtime.EndpointMakerEnvironment(env, &cfg.Endpoints.WorkflowJob))
+			functions.submitWorkflowJob, err = makers.submitWorkflowJobMaker(egCtx, &cfg.Endpoints.WorkflowJob, runtime.EndpointMakerEnvironment(env, &cfg.Streams.SubmitWorkflowJob, &cfg.Endpoints.WorkflowJob))
 			return err
 		})
 	}
 	if makers.callSequentialActivityAMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.callSequentialActivityA, err = makers.callSequentialActivityAMaker(egCtx, &cfg.Endpoints.SequentialActivityA, runtime.EndpointMakerEnvironment(env, &cfg.Endpoints.SequentialActivityA))
+			functions.callSequentialActivityA, err = makers.callSequentialActivityAMaker(egCtx, &cfg.Endpoints.SequentialActivityA, runtime.EndpointMakerEnvironment(env, &cfg.Streams.CallSequentialActivityA, &cfg.Endpoints.SequentialActivityA))
 			return err
 		})
 	}
 	if makers.callSequentialActivityBMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.callSequentialActivityB, err = makers.callSequentialActivityBMaker(egCtx, &cfg.Endpoints.SequentialActivityB, runtime.EndpointMakerEnvironment(env, &cfg.Endpoints.SequentialActivityB))
+			functions.callSequentialActivityB, err = makers.callSequentialActivityBMaker(egCtx, &cfg.Endpoints.SequentialActivityB, runtime.EndpointMakerEnvironment(env, &cfg.Streams.CallSequentialActivityB, &cfg.Endpoints.SequentialActivityB))
 			return err
 		})
 	}

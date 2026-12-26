@@ -35,7 +35,7 @@ Preserve the order ID, status, and processing time. Count all item results and r
 - [x] Inspect input type `OrderState` in `orderservice/internal/types/order_state.hpp`
 - [x] Inspect output type `OrderProcessed` in `model_cpp/include/example/model/types/order_processed.hpp`
 - [x] Implement the C++ function object without retaining borrowed payload/context references
-- [x] Run `./scripts/test.generated.sh`
+- [ ] Run `make test`
 - [x] Implement meaningful assertions in `orderservice/internal/functions/order/map_to_order_processed_test.cpp`
 - [x] Re-read this checklist
 - [x] Answer the current review units via `make architecture-check ARCHITECTURE_CHECK_ARGS="--review-queue --task orderservice/cppUserver/order/MapToOrderProcessed/operator"` and record answers through the checker (task ledger `review-order.MapToOrderProcessed.md`, model ledgers per subject)

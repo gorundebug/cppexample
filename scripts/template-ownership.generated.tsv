@@ -1,4 +1,6 @@
 # servicegen template ownership v1alpha1
+create-only	AGENTS.md
+create-only	CLAUDE.md
 create-only	automationservice/internal/config/config.go
 create-only	spec/progress.md
 generated	.github/workflows/architecture-check.generated.yml
