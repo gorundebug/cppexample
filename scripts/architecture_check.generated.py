@@ -257,7 +257,7 @@ def check_graph(index: dict, report: Report) -> set[tuple[str, str]]:
     for service in index["services"]:
         streams = {stream["key"]: stream for stream in service.get("streams") or []}
         adjacency = graph_reachability(service)
-        entries = [stream for stream in streams.values() if stream["operator"].lower() in {"input", "substream"}]
+        entries = [stream for stream in streams.values() if stream["operator"].lower() in {"input", "substream", "transaction"}]
         if entries:
             report.check("SA-GRAPH-001")
         by_pipeline = defaultdict(list)
@@ -841,7 +841,7 @@ def main(argv=None) -> int:
         if set(args.verify_task) - {value for task in selected for value in (task["id"], task["path"])}:
             raise ValueError("Unknown task selection")
         verifying = {task["id"] for task in selected}
-        if not any(task.get("role") == "query" for task in index["tasks"]):
+        if not any(task.get("role") == "query" or task.get("operator") == "statement" for task in index["tasks"]):
             report.not_applicable.update({"SA-QUERY-001", "SA-QUERY-002"})
         if not any(task.get("protocol") == "temporal" for task in index["tasks"]):
             report.not_applicable.add("SA-MODEL-005")

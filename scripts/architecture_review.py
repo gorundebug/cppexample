@@ -688,7 +688,7 @@ class ReviewQueue:
                     yield self.make_unit(rule, service_key, owner, "", f"spec/{owner}/review.md", content, excerpts, task_ids)
                     continue
                 for pipeline, nodes in service.get("pipelines", {}).items():
-                    if selector.get("selector") == "headless" and any(isinstance(n,dict) and (n.get("endpoint") or n.get("type") in {"Input","SubStream"}) for n in nodes.values()):
+                    if selector.get("selector") == "headless" and any(isinstance(n,dict) and (n.get("endpoint") or n.get("type") in {"Input","SubStream","Transaction"}) for n in nodes.values()):
                         continue
                     tasks = [t for t in self.tasks if any(u["service"] == indexed["key"] and u.get("pipeline") == pipeline for u in t.get("uses",[]))]
                     content=[normalize(nodes)]

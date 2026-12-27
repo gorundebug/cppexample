@@ -506,7 +506,11 @@ void ServiceFunctions::initFunctions(servicelib::Context context, const config::
     try {
       task.Get();
     } catch (...) {
-      // The task recorded the first failure before requesting cancellation.
+      // A failed maker has already recorded its error. A cancelled one has not:
+      // another component failed to start, and startup must stop here too.
+      maker_cancellation.request_stop();
+      const std::lock_guard lock(maker_error_mutex);
+      if (!first_maker_error) first_maker_error = std::current_exception();
     }
   }
   // Successful maker contexts retain the caller lifetime.
