@@ -9,12 +9,16 @@ namespace example::analytics_service::app {
 
 void Service::customMakersInit(servicelib::Context context) {
   (void)context;
-  makers_.invoke_analytics_substream = [substream =
-      getAnalyzeAnalyticsSubstreamSubStream()](
-      servicelib::Context context, const servicelib::config::MapStreamConfig& config, servicelib::IServiceEnvironment& environment) {
-    const functions::InvokeAnalyticsSubstreamDependencies dependencies{.analyzeAnalyticsSubstream = substream};
-    return functions::MakeInvokeAnalyticsSubstream(std::move(context), config, environment, &dependencies);
-  };
+  makers_.invoke_analytics_substream =
+      [substream = getAnalyzeAnalyticsSubstreamSubStream()](
+          servicelib::Context context,
+          const servicelib::config::MapStreamConfig& config,
+          servicelib::IServiceEnvironment& environment) {
+        const functions::InvokeAnalyticsSubstreamDependencies dependencies{
+            .analyzeAnalyticsSubstream = substream};
+        return functions::MakeInvokeAnalyticsSubstream(
+            std::move(context), config, environment, &dependencies);
+      };
 }
 
 void Service::customFunctionsInit(servicelib::Context context) {

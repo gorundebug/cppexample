@@ -10,18 +10,16 @@
 #include <userver/engine/task/task_with_result.hpp>
 #include <userver/utils/async.hpp>
 
+#include <servicelib/datasink/localsink/custom.hpp>
 #include <servicelib/runtime/common.hpp>
 #include <servicelib/runtime/config/endpoint_types.hpp>
 #include <servicelib/runtime/environment/environment.hpp>
-#include <servicelib/datasink/localsink/custom.hpp>
 
 #include <analyticsservice/internal/types/analytics_result.hpp>
 
-
 namespace example::analytics_service::functions {
 
-struct HighValueAnalyticsSink final
- {
+struct HighValueAnalyticsSink final {
   using State = std::monostate;
 
   servicelib::BeginResult<State> beginRequest(
@@ -38,20 +36,23 @@ struct HighValueAnalyticsSink final
     }
   }
 
-  void endRequest(
-      servicelib::MessageContext, auto&, std::exception_ptr,
-      State&) const noexcept {}
+  void endRequest(servicelib::MessageContext, auto&, std::exception_ptr,
+                  State&) const noexcept {}
 };
 
 struct HighValueAnalyticsSinkDependencies {};
 
-inline userver::engine::TaskWithResult<std::unique_ptr<HighValueAnalyticsSink>> MakeHighValueAnalyticsSink(
-    servicelib::Context context, const servicelib::config::CustomEndpointConfig& config, servicelib::IServiceEnvironment& environment,
+inline userver::engine::TaskWithResult<std::unique_ptr<HighValueAnalyticsSink>>
+MakeHighValueAnalyticsSink(
+    servicelib::Context context,
+    const servicelib::config::CustomEndpointConfig& config,
+    servicelib::IServiceEnvironment& environment,
     const HighValueAnalyticsSinkDependencies* dependencies) {
   (void)dependencies;
   (void)config;
   return userver::utils::Async(
-      "make-high_value_analytics_sink", [context = std::move(context), &environment]() mutable {
+      "make-high_value_analytics_sink",
+      [context = std::move(context), &environment]() mutable {
         (void)context;
 
         (void)environment;

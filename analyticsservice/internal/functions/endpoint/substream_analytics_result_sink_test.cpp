@@ -5,14 +5,17 @@
 
 namespace example::analytics_service::functions {
 
-TEST(SubstreamAnalyticsResultSink, AcceptsExpectedResultAndRejectsIncorrectValue) {
+TEST(SubstreamAnalyticsResultSink,
+     AcceptsExpectedResultAndRejectsIncorrectValue) {
   SubstreamAnalyticsResultSink function;
   test::Stream stream;
   const types::AnalyticsResult good{"substream", 14, "substream"};
   const types::AnalyticsResult bad{"substream", 13, "substream"};
   auto begin = function.beginRequest({}, stream);
-  EXPECT_NO_THROW(function.consumeMessage(begin.context, stream, begin.state, good));
-  EXPECT_THROW(function.consumeMessage(begin.context, stream, begin.state, bad), std::runtime_error);
+  EXPECT_NO_THROW(
+      function.consumeMessage(begin.context, stream, begin.state, good));
+  EXPECT_THROW(function.consumeMessage(begin.context, stream, begin.state, bad),
+               std::runtime_error);
   function.endRequest(begin.context, stream, {}, begin.state);
 }
 

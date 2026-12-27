@@ -8,7 +8,6 @@
 #include <unordered_map>
 #include <vector>
 
-
 namespace example::analytics_service::types {
 
 using AnalyticsKey = std::string;

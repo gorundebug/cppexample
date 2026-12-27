@@ -13,7 +13,6 @@
 
 namespace example::inventory_service::app {
 
-  struct ServiceBindings final {
-  };
+struct ServiceBindings final {};
 
 }  // namespace example::inventory_service::app

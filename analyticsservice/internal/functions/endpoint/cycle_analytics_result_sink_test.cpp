@@ -11,8 +11,10 @@ TEST(CycleAnalyticsResultSink, AcceptsExpectedResultAndRejectsIncorrectValue) {
   const types::AnalyticsEvent good{"cycle", 3, "cycle"};
   const types::AnalyticsEvent bad{"cycle", 2, "cycle"};
   auto begin = function.beginRequest({}, stream);
-  EXPECT_NO_THROW(function.consumeMessage(begin.context, stream, begin.state, good));
-  EXPECT_THROW(function.consumeMessage(begin.context, stream, begin.state, bad), std::runtime_error);
+  EXPECT_NO_THROW(
+      function.consumeMessage(begin.context, stream, begin.state, good));
+  EXPECT_THROW(function.consumeMessage(begin.context, stream, begin.state, bad),
+               std::runtime_error);
   function.endRequest(begin.context, stream, {}, begin.state);
 }
 

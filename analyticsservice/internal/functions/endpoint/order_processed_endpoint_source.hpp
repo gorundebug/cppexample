@@ -1,24 +1,23 @@
 #pragma once
 
+#include <exception>
 #include <memory>
 #include <optional>
-#include <exception>
 #include <stdexcept>
 #include <string>
 #include <utility>
 #include <variant>
 
 #include <userver/engine/task/task_with_result.hpp>
-#include <userver/utils/async.hpp>
 #include <userver/formats/json/serialize.hpp>
+#include <userver/utils/async.hpp>
 
+#include <servicelib/datasource/kafka/userver.hpp>
 #include <servicelib/runtime/common.hpp>
 #include <servicelib/runtime/config/endpoint_types.hpp>
 #include <servicelib/runtime/environment/environment.hpp>
-#include <servicelib/datasource/kafka/userver.hpp>
 
 #include <example/model/types/order_processed.hpp>
-
 
 namespace example::analytics_service::functions {
 
@@ -26,8 +25,10 @@ struct OrderProcessedEndpointSource final {
   using State = std::monostate;
 
   // No externally restored durable state: retain broker-managed positions.
-  std::optional<servicelib::datasource::kafka::CheckpointOffsets> restoreCheckpoint(
-      servicelib::MessageContext, auto&) const { return std::nullopt; }
+  std::optional<servicelib::datasource::kafka::CheckpointOffsets>
+  restoreCheckpoint(servicelib::MessageContext, auto&) const {
+    return std::nullopt;
+  }
 
   int concurrency(auto&) const noexcept { return 0; }
 
@@ -46,14 +47,13 @@ struct OrderProcessedEndpointSource final {
       const servicelib::datasource::kafka::ConsumerMessage& message,
       auto result) const {
     auto value = userver::formats::json::FromString(message.value())
-                     .template As<
-                         example::model::types::OrderProcessed>();
-    if (value.event_id.empty()) throw std::invalid_argument("order processed event ID is required");
+                     .template As<example::model::types::OrderProcessed>();
+    if (value.event_id.empty())
+      throw std::invalid_argument("order processed event ID is required");
     const auto message_id = value.event_id;
     result.setResultCallback(
-        message_id,
-        [message, result](servicelib::MessageContext, auto&, State&,
-                          const auto&) mutable {
+        message_id, [message, result](servicelib::MessageContext, auto&, State&,
+                                      const auto&) mutable {
           message.commit();
           result.done();
           return true;
@@ -67,22 +67,27 @@ struct OrderProcessedEndpointSource final {
     return value.event_id;
   }
 
-  void endRequest(
-      servicelib::MessageContext, auto&, std::exception_ptr,
-      State&) const noexcept {}
+  void endRequest(servicelib::MessageContext, auto&, std::exception_ptr,
+                  State&) const noexcept {}
 };
 
 struct OrderProcessedEndpointSourceDependencies {};
 
-inline userver::engine::TaskWithResult<std::unique_ptr<OrderProcessedEndpointSource>> MakeOrderProcessedEndpointSource(
-    servicelib::Context context, const servicelib::config::KafkaEndpointConfig& config, servicelib::IServiceEnvironment& environment,
+inline userver::engine::TaskWithResult<
+    std::unique_ptr<OrderProcessedEndpointSource>>
+MakeOrderProcessedEndpointSource(
+    servicelib::Context context,
+    const servicelib::config::KafkaEndpointConfig& config,
+    servicelib::IServiceEnvironment& environment,
     const OrderProcessedEndpointSourceDependencies* dependencies) {
   (void)dependencies;
   (void)config;
   return userver::utils::Async(
-      "maker-MakeOrderProcessedEndpointSource", [context = std::move(context), &environment]() mutable {
-  (void)context; (void)environment;
-  return std::make_unique<OrderProcessedEndpointSource>();
+      "maker-MakeOrderProcessedEndpointSource",
+      [context = std::move(context), &environment]() mutable {
+        (void)context;
+        (void)environment;
+        return std::make_unique<OrderProcessedEndpointSource>();
       });
 }
 

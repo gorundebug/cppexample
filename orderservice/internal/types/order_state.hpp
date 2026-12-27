@@ -24,9 +24,8 @@ struct OrderState final {
   std::string processed_at;
 };
 
-inline OrderState Parse(
-    const userver::formats::json::Value& json,
-    userver::formats::parse::To<OrderState>) {
+inline OrderState Parse(const userver::formats::json::Value& json,
+                        userver::formats::parse::To<OrderState>) {
   return {
       json["order_id"].As<std::string>(),
       json["status"].As<std::string>(),

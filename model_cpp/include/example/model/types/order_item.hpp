@@ -19,10 +19,8 @@ struct OrderItem final {
 
 inline OrderItem Parse(const userver::formats::json::Value& json,
                        userver::formats::parse::To<OrderItem>) {
-  return {json["order_id"].As<std::string>(),
-          json["item_id"].As<std::string>(),
-          json["sku"].As<std::string>(),
-          json["quantity"].As<std::int32_t>(),
+  return {json["order_id"].As<std::string>(), json["item_id"].As<std::string>(),
+          json["sku"].As<std::string>(), json["quantity"].As<std::int32_t>(),
           json["unit_price"].As<double>()};
 }
 

@@ -5,10 +5,10 @@
 #include <stdexcept>
 #include <utility>
 
+#include <proto/inventoryserviceapi/processorderitem/processorderitem.pb.h>
 #include <handlers/order_service_api/processorder/requests.hpp>
 #include <handlers/order_service_api/processorder/responses.hpp>
 #include <proto/inventoryserviceapi/inventoryserviceapi.generated_client.usrv.pb.hpp>
-#include <proto/inventoryserviceapi/processorderitem/processorderitem.pb.h>
 
 #include <servicelib/transformation/streams.hpp>
 
@@ -22,8 +22,8 @@ namespace example::order_service::app {
 class ServiceGenerated;
 struct ServiceStreams;
 struct ServiceSubStreams final {
-
   void bind(ServiceStreams& streams);
+
  private:
 };
 

@@ -10,27 +10,38 @@
 #include <analyticsservice/internal/serdes/analytics_result_serde.hpp>
 #include <example/model/serdes/order_processed_serde.hpp>
 
-
 template <>
-struct servicelib::serde::DefaultSerdeFactory<example::analytics_service::types::AnalyticsEvent> final {
-  static std::shared_ptr<const servicelib::serde::Serde<example::analytics_service::types::AnalyticsEvent>>
+struct servicelib::serde::DefaultSerdeFactory<
+    example::analytics_service::types::AnalyticsEvent>
+    final {
+  static std::shared_ptr<const servicelib::serde::Serde<
+      example::analytics_service::types::AnalyticsEvent>>
   Make(servicelib::serde::SerdeLimits) {
-    return std::make_shared<example::analytics_service::types::serde::AnalyticsEventSerde>();
+    return std::make_shared<
+        example::analytics_service::types::serde::AnalyticsEventSerde>();
   }
 };
 
 template <>
-struct servicelib::serde::DefaultSerdeFactory<example::analytics_service::types::AnalyticsResult> final {
-  static std::shared_ptr<const servicelib::serde::Serde<example::analytics_service::types::AnalyticsResult>>
+struct servicelib::serde::DefaultSerdeFactory<
+    example::analytics_service::types::AnalyticsResult>
+    final {
+  static std::shared_ptr<const servicelib::serde::Serde<
+      example::analytics_service::types::AnalyticsResult>>
   Make(servicelib::serde::SerdeLimits) {
-    return std::make_shared<example::analytics_service::types::serde::AnalyticsResultSerde>();
+    return std::make_shared<
+        example::analytics_service::types::serde::AnalyticsResultSerde>();
   }
 };
 
 template <>
-struct servicelib::serde::DefaultSerdeFactory<example::model::types::OrderProcessed> final {
-  static std::shared_ptr<const servicelib::serde::Serde<example::model::types::OrderProcessed>>
+struct servicelib::serde::DefaultSerdeFactory<
+    example::model::types::OrderProcessed>
+    final {
+  static std::shared_ptr<
+      const servicelib::serde::Serde<example::model::types::OrderProcessed>>
   Make(servicelib::serde::SerdeLimits) {
-    return std::make_shared<example::model::types::serde::OrderProcessedSerde>();
+    return std::make_shared<
+        example::model::types::serde::OrderProcessedSerde>();
   }
 };

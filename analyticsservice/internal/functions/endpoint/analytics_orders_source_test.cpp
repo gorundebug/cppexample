@@ -15,10 +15,9 @@ struct InputStream {
   std::vector<types::AnalyticsEvent> values;
   void collect(servicelib::MessageContext, const types::AnalyticsEvent& value) {
     EXPECT_FALSE(*complete);
-    
+
     EXPECT_FALSE(*complete);
     values.push_back(value);
-    
   }
 };
 }  // namespace
@@ -26,12 +25,12 @@ struct InputStream {
 TEST(AnalyticsOrdersSource, ProducesExpectedValues) {
   AnalyticsOrdersSource function;
   using Event = types::AnalyticsEvent;
-  const std::vector<Event> expected{{"high-value", 10, "order"}, {"standard", 1, "order"}};
+  const std::vector<Event> expected{{"high-value", 10, "order"},
+                                    {"standard", 1, "order"}};
   std::vector<Event> actual;
-  auto receive = [&](servicelib::MessageContext, servicelib::Payload<Event> value) {
-    
+  auto receive = [&](servicelib::MessageContext,
+                     servicelib::Payload<Event> value) {
     actual.push_back(value.get());
-    
   };
   function.start({}, receive);
   ASSERT_EQ(actual.size(), expected.size());
@@ -49,7 +48,8 @@ TEST(AnalyticsOrdersSource, CompletesAfterDownstreamReceivesValue) {
   InputStream stream{&complete, {}};
   const types::AnalyticsEvent value{"sample", 42, "event"};
   auto begin = function.beginRequest({}, stream);
-  function.consumeMessage(begin.context, stream, begin.state, value, Results{&complete});
+  function.consumeMessage(begin.context, stream, begin.state, value,
+                          Results{&complete});
   EXPECT_TRUE(complete);
   ASSERT_EQ(stream.values.size(), 1U);
   EXPECT_EQ(stream.values[0].key, value.key);

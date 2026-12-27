@@ -3,29 +3,32 @@
 #include <memory>
 #include <optional>
 
+#include <proto/inventoryserviceapi/processorderitem/processorderitem.pb.h>
 #include <handlers/order_service_api/processorder/requests.hpp>
 #include <handlers/order_service_api/processorder/responses.hpp>
 #include <proto/inventoryserviceapi/inventoryserviceapi.generated_client.usrv.pb.hpp>
-#include <proto/inventoryserviceapi/processorderitem/processorderitem.pb.h>
 
+#include <servicelib/datasink/kafka/userver.hpp>
 #include <servicelib/runtime/context.hpp>
 #include <servicelib/runtime/environment/environment.hpp>
-#include <servicelib/datasink/kafka/userver.hpp>
 
-#include "orderservice/config/config.generated.hpp"
 #include <example/model/types/order_item.hpp>
 #include <example/model/types/order_item_result.hpp>
 #include <example/model/types/order_processed.hpp>
 #include <orderservice/internal/types/order.hpp>
 #include <orderservice/internal/types/order_state.hpp>
+#include "orderservice/config/config.generated.hpp"
 
 namespace example::order_service::app {
 struct ServiceMakers;
 struct ServiceClients final {
-
-  void initClients(servicelib::Context context, const config::Config& cfg, servicelib::IServiceEnvironment& environment, ServiceMakers& makers);
-  std::optional<::inventoryserviceapi::InventoryServiceApiClient> inventory_service_api_client;
-  std::unique_ptr<servicelib::datasink::kafka::UserverProducerClient> publish_order_processed_producer;
+  void initClients(servicelib::Context context, const config::Config& cfg,
+                   servicelib::IServiceEnvironment& environment,
+                   ServiceMakers& makers);
+  std::optional<::inventoryserviceapi::InventoryServiceApiClient>
+      inventory_service_api_client;
+  std::unique_ptr<servicelib::datasink::kafka::UserverProducerClient>
+      publish_order_processed_producer;
 };
 
 }  // namespace example::order_service::app

@@ -79,7 +79,8 @@ UTEST(ProcessOrderSource, SharesOrderAndPreservesAggregatedResponse) {
   OrderState second{
       "order-123",
       "OUT_OF_STOCK",
-      {{"order-123", "two", "missing", 1, 0, false, "PROCESSING_ERROR", 7, "private upstream host and credentials"}},
+      {{"order-123", "two", "missing", 1, 0, false, "PROCESSING_ERROR", 7,
+        "private upstream host and credentials"}},
       7,
       {}};
   EXPECT_TRUE(result->callback(second, data));
@@ -89,7 +90,8 @@ UTEST(ProcessOrderSource, SharesOrderAndPreservesAggregatedResponse) {
   EXPECT_EQ(json["status"].As<std::string>(), "PARTIALLY_CONFIRMED");
   EXPECT_EQ(json["total_amount"].As<double>(), 27);
   EXPECT_EQ(json["confirmed_items"].GetSize(), 2);
-  EXPECT_EQ(json["confirmed_items"][1]["error"].As<std::string>(), "Order item processing failed");
+  EXPECT_EQ(json["confirmed_items"][1]["error"].As<std::string>(),
+            "Order item processing failed");
   const auto response = data.responseBody;
   EXPECT_TRUE(result->callback(second, data));
   EXPECT_EQ(data.responseBody, response);
@@ -123,19 +125,28 @@ UTEST(ProcessOrderSource, TimeoutKeepsOrderIdAndOriginalTotal) {
 UTEST(ProcessOrderSource, RejectsInvalidInputAndFinalizesFailedInvocation) {
   ProcessOrderSource handler;
   Collector stream;
-  for (const auto* body : {"invalid", R"({"items":[]})", R"({"items":[{"item_id":"one","sku":"SKU-001","quantity":0}]})"}) {
-    auto request = userver::server::http::HttpRequestBuilder{}.SetBody(std::string{body}).Build();
+  for (const auto* body :
+       {"invalid", R"({"items":[]})",
+        R"({"items":[{"item_id":"one","sku":"SKU-001","quantity":0}]})"}) {
+    auto request = userver::server::http::HttpRequestBuilder{}
+                       .SetBody(std::string{body})
+                       .Build();
     HandlerData data{*request, request->GetHttpResponse(), {}};
     EXPECT_THROW(handler.beginRequest({}, stream, data), std::exception);
-    EXPECT_EQ(data.response.GetStatus(), userver::server::http::HttpStatus::kBadRequest);
+    EXPECT_EQ(data.response.GetStatus(),
+              userver::server::http::HttpStatus::kBadRequest);
     EXPECT_FALSE(stream.received.has_value());
   }
-  auto request = userver::server::http::HttpRequestBuilder{}.SetBody(std::string{kBody}).Build();
+  auto request = userver::server::http::HttpRequestBuilder{}
+                     .SetBody(std::string{kBody})
+                     .Build();
   HandlerData data{*request, request->GetHttpResponse(), {}};
   auto begin = handler.beginRequest({}, stream, data);
-  const auto error = std::make_exception_ptr(std::runtime_error("pipeline failed"));
+  const auto error =
+      std::make_exception_ptr(std::runtime_error("pipeline failed"));
   handler.endRequest(begin.context, stream, error, begin.state, data);
-  EXPECT_EQ(data.response.GetStatus(), userver::server::http::HttpStatus::kInternalServerError);
+  EXPECT_EQ(data.response.GetStatus(),
+            userver::server::http::HttpStatus::kInternalServerError);
   const auto json = userver::formats::json::FromString(data.responseBody);
   EXPECT_EQ(json["error"].As<std::string>(), "internal server error");
 }

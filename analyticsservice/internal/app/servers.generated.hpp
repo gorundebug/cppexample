@@ -3,7 +3,6 @@
 #include <memory>
 
 namespace example::analytics_service::app {
-struct ServiceServers final {
-};
+struct ServiceServers final {};
 
 }  // namespace example::analytics_service::app

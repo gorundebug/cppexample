@@ -17,8 +17,8 @@ namespace example::inventory_service::app {
 class ServiceGenerated;
 struct ServiceStreams;
 struct ServiceSubStreams final {
-
   void bind(ServiceStreams& streams);
+
  private:
 };
 

@@ -2,6 +2,7 @@
 #include "inventoryservice/config/config.generated.hpp"
 
 int main() {
-  [[maybe_unused]] const auto validated_config = example::inventory_service::config::MakeConfig();
+  [[maybe_unused]] const auto validated_config =
+      example::inventory_service::config::MakeConfig();
   return 0;
 }

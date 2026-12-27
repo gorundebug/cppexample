@@ -10,7 +10,8 @@ struct ServiceConnectors final {
   ~ServiceConnectors();
   ServiceConnectors(ServiceConnectors&&) noexcept;
   ServiceConnectors& operator=(ServiceConnectors&&) noexcept;
-  std::shared_ptr<servicelib::datasink::grpc::UserverDataSink> inventory_service_api_sink;
+  std::shared_ptr<servicelib::datasink::grpc::UserverDataSink>
+      inventory_service_api_sink;
 };
 
 }  // namespace example::order_service::app

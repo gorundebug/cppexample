@@ -6,31 +6,40 @@
 #include <servicelib/runtime/serde/serde.hpp>
 #include <servicelib/runtime/serde/serdeimpl.hpp>
 
-#include <inventoryservice/internal/serdes/inventory_failure_serde.hpp>
-#include <example/model/serdes/order_item_serde.hpp>
 #include <example/model/serdes/order_item_result_serde.hpp>
-
+#include <example/model/serdes/order_item_serde.hpp>
+#include <inventoryservice/internal/serdes/inventory_failure_serde.hpp>
 
 template <>
-struct servicelib::serde::DefaultSerdeFactory<example::inventory_service::types::InventoryFailure> final {
-  static std::shared_ptr<const servicelib::serde::Serde<example::inventory_service::types::InventoryFailure>>
+struct servicelib::serde::DefaultSerdeFactory<
+    example::inventory_service::types::InventoryFailure>
+    final {
+  static std::shared_ptr<const servicelib::serde::Serde<
+      example::inventory_service::types::InventoryFailure>>
   Make(servicelib::serde::SerdeLimits) {
-    return std::make_shared<example::inventory_service::types::serde::InventoryFailureSerde>();
+    return std::make_shared<
+        example::inventory_service::types::serde::InventoryFailureSerde>();
   }
 };
 
 template <>
-struct servicelib::serde::DefaultSerdeFactory<example::model::types::OrderItem> final {
-  static std::shared_ptr<const servicelib::serde::Serde<example::model::types::OrderItem>>
+struct servicelib::serde::DefaultSerdeFactory<example::model::types::OrderItem>
+    final {
+  static std::shared_ptr<
+      const servicelib::serde::Serde<example::model::types::OrderItem>>
   Make(servicelib::serde::SerdeLimits) {
     return std::make_shared<example::model::types::serde::OrderItemSerde>();
   }
 };
 
 template <>
-struct servicelib::serde::DefaultSerdeFactory<example::model::types::OrderItemResult> final {
-  static std::shared_ptr<const servicelib::serde::Serde<example::model::types::OrderItemResult>>
+struct servicelib::serde::DefaultSerdeFactory<
+    example::model::types::OrderItemResult>
+    final {
+  static std::shared_ptr<
+      const servicelib::serde::Serde<example::model::types::OrderItemResult>>
   Make(servicelib::serde::SerdeLimits) {
-    return std::make_shared<example::model::types::serde::OrderItemResultSerde>();
+    return std::make_shared<
+        example::model::types::serde::OrderItemResultSerde>();
   }
 };

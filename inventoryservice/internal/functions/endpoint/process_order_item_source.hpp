@@ -1,15 +1,15 @@
 #pragma once
 
-#include <memory>
 #include <exception>
+#include <memory>
 #include <stdexcept>
 #include <string>
 #include <utility>
 #include <variant>
 
+#include <proto/inventoryserviceapi/processorderitem/processorderitem.pb.h>
 #include <userver/engine/task/task_with_result.hpp>
 #include <userver/utils/async.hpp>
-#include <proto/inventoryserviceapi/processorderitem/processorderitem.pb.h>
 
 #include <servicelib/runtime/common.hpp>
 #include <servicelib/runtime/config/endpoint_types.hpp>
@@ -17,7 +17,6 @@
 
 #include <example/model/types/order_item.hpp>
 #include <example/model/types/order_item_result.hpp>
-
 
 namespace example::inventory_service::functions {
 
@@ -33,19 +32,20 @@ struct ProcessOrderItemSource final {
 
   void consumeMessage(
       servicelib::MessageContext context, auto& stream_context, State&,
-      const inventoryserviceapi::processorderitem::ProcessOrderItemRequest& request, auto result_context,
-      auto& sender) const {
+      const inventoryserviceapi::processorderitem::ProcessOrderItemRequest&
+          request,
+      auto result_context, auto& sender) const {
     (void)sender;
     result_context.setResultCallback(
         request.item_id(),
-        [](
-            servicelib::MessageContext callback_context,
-            auto& callback_stream_context, State&,
-            const example::model::types::OrderItemResult& result,
-            auto& callback_sender) {
+        [](servicelib::MessageContext callback_context,
+           auto& callback_stream_context, State&,
+           const example::model::types::OrderItemResult& result,
+           auto& callback_sender) {
           (void)callback_context;
           (void)callback_stream_context;
-          inventoryserviceapi::processorderitem::ProcessOrderItemResponse response;
+          inventoryserviceapi::processorderitem::ProcessOrderItemResponse
+              response;
           response.set_available_qty(result.available_qty);
           response.set_reserved(result.reserved);
           response.set_status(result.status);
@@ -53,15 +53,13 @@ struct ProcessOrderItemSource final {
           return true;
         });
 
-    stream_context.collect(
-        std::move(context),
-        example::model::types::OrderItem{
-            request.order_id(),
-            request.item_id(),
-            request.sku(),
-            request.quantity(),
-            0.0,
-        });
+    stream_context.collect(std::move(context), example::model::types::OrderItem{
+                                                   request.order_id(),
+                                                   request.item_id(),
+                                                   request.sku(),
+                                                   request.quantity(),
+                                                   0.0,
+                                               });
   }
 
   std::string getMessageId(
@@ -82,15 +80,20 @@ struct ProcessOrderItemSource final {
 
 struct ProcessOrderItemSourceDependencies {};
 
-inline userver::engine::TaskWithResult<std::unique_ptr<ProcessOrderItemSource>> MakeProcessOrderItemSource(
-    servicelib::Context context, const servicelib::config::GrpcEndpointConfig& config, servicelib::IServiceEnvironment& environment,
+inline userver::engine::TaskWithResult<std::unique_ptr<ProcessOrderItemSource>>
+MakeProcessOrderItemSource(
+    servicelib::Context context,
+    const servicelib::config::GrpcEndpointConfig& config,
+    servicelib::IServiceEnvironment& environment,
     const ProcessOrderItemSourceDependencies* dependencies) {
   (void)dependencies;
   (void)config;
   return userver::utils::Async(
-      "maker-MakeProcessOrderItemSource", [context = std::move(context), &environment]() mutable {
-  (void)context; (void)environment;
-  return std::make_unique<ProcessOrderItemSource>();
+      "maker-MakeProcessOrderItemSource",
+      [context = std::move(context), &environment]() mutable {
+        (void)context;
+        (void)environment;
+        return std::make_unique<ProcessOrderItemSource>();
       });
 }
 

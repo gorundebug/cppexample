@@ -12,18 +12,16 @@
 #include <userver/engine/task/task_with_result.hpp>
 #include <userver/utils/async.hpp>
 
-#include <servicelib/runtime/context.hpp>
 #include <servicelib/runtime/base.hpp>
 #include <servicelib/runtime/config/stream_types.hpp>
+#include <servicelib/runtime/context.hpp>
 #include <servicelib/runtime/environment/environment.hpp>
 
-#include <inventoryservice/internal/types/inventory_failure.hpp>
 #include <example/model/types/order_item.hpp>
 #include <example/model/types/order_item_result.hpp>
-
+#include <inventoryservice/internal/types/inventory_failure.hpp>
 
 namespace example::inventory_service::functions {
-
 
 // User-owned callable. Its operator is checked by servicelib::StreamFunction
 // when the generated stream graph binds it to an operator.
@@ -39,8 +37,7 @@ struct GetInventoryItemData final {
   template <typename Output, typename ErrorOutput>
   void operator()(servicelib::MessageContext context,
                   servicelib::IStream& stream,
-                  const example::model::types::OrderItem& value,
-                  Output&& out,
+                  const example::model::types::OrderItem& value, Output&& out,
                   ErrorOutput&& errors) const {
     (void)stream;
     std::int32_t available = 0;
@@ -73,14 +70,15 @@ struct GetInventoryItemData final {
       out.out(std::move(context), std::move(result));
     } else {
       errors.out(std::move(context),
-                 example::inventory_service::types::InventoryFailure{value, available});
+                 example::inventory_service::types::InventoryFailure{
+                     value, available});
     }
   }
 
  private:
   struct State final {
-    std::unordered_map<
-        std::string, std::shared_ptr<std::atomic<std::int32_t>>> stock;
+    std::unordered_map<std::string, std::shared_ptr<std::atomic<std::int32_t>>>
+        stock;
   };
 
   std::shared_ptr<State> state_;
@@ -88,15 +86,19 @@ struct GetInventoryItemData final {
 
 struct GetInventoryItemDataDependencies {};
 
-inline userver::engine::TaskWithResult<std::unique_ptr<GetInventoryItemData>> MakeGetInventoryItemData(
-    servicelib::Context context, const servicelib::config::ProcessStreamConfig& config, servicelib::IServiceEnvironment& environment,
-    const GetInventoryItemDataDependencies* dependencies) {
+inline userver::engine::TaskWithResult<std::unique_ptr<GetInventoryItemData>>
+MakeGetInventoryItemData(servicelib::Context context,
+                         const servicelib::config::ProcessStreamConfig& config,
+                         servicelib::IServiceEnvironment& environment,
+                         const GetInventoryItemDataDependencies* dependencies) {
   (void)config;
   (void)dependencies;
   return userver::utils::Async(
-      "maker-MakeGetInventoryItemData", [context = std::move(context), &environment]() mutable {
-  (void)context; (void)environment;
-  return std::make_unique<GetInventoryItemData>();
+      "maker-MakeGetInventoryItemData",
+      [context = std::move(context), &environment]() mutable {
+        (void)context;
+        (void)environment;
+        return std::make_unique<GetInventoryItemData>();
       });
 }
 

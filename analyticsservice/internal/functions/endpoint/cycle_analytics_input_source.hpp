@@ -10,13 +10,12 @@
 #include <userver/engine/task/task_with_result.hpp>
 #include <userver/utils/async.hpp>
 
+#include <servicelib/datasource/localsource/custom.hpp>
 #include <servicelib/runtime/common.hpp>
 #include <servicelib/runtime/config/endpoint_types.hpp>
 #include <servicelib/runtime/environment/environment.hpp>
-#include <servicelib/datasource/localsource/custom.hpp>
 
 #include <analyticsservice/internal/types/analytics_event.hpp>
-
 
 namespace example::analytics_service::functions {
 
@@ -25,10 +24,10 @@ struct CycleAnalyticsInputSource final
           example::analytics_service::types::AnalyticsEvent> {
   using State = std::monostate;
 
-  void start(
-      servicelib::Context,
-      typename servicelib::datasource::localsource::DataProducer<
-          example::analytics_service::types::AnalyticsEvent>::Consumer consumer) override {
+  void start(servicelib::Context,
+             typename servicelib::datasource::localsource::DataProducer<
+                 example::analytics_service::types::AnalyticsEvent>::Consumer
+                 consumer) override {
     using Event = example::analytics_service::types::AnalyticsEvent;
     consumer(servicelib::MessageContext{},
              servicelib::Payload<Event>::make(Event{"cycle", 0, "cycle"}));
@@ -51,26 +50,29 @@ struct CycleAnalyticsInputSource final
     result.done();
   }
 
-  std::string getMessageId(
-      servicelib::MessageContext, auto&, State&,
-      const std::monostate&) const {
+  std::string getMessageId(servicelib::MessageContext, auto&, State&,
+                           const std::monostate&) const {
     return {};
   }
 
-  void endRequest(
-      servicelib::MessageContext, auto&, std::exception_ptr,
-      State&) const noexcept {}
+  void endRequest(servicelib::MessageContext, auto&, std::exception_ptr,
+                  State&) const noexcept {}
 };
 
 struct CycleAnalyticsInputSourceDependencies {};
 
-inline userver::engine::TaskWithResult<std::unique_ptr<CycleAnalyticsInputSource>> MakeCycleAnalyticsInputSource(
-    servicelib::Context context, const servicelib::config::CustomEndpointConfig& config, servicelib::IServiceEnvironment& environment,
+inline userver::engine::TaskWithResult<
+    std::unique_ptr<CycleAnalyticsInputSource>>
+MakeCycleAnalyticsInputSource(
+    servicelib::Context context,
+    const servicelib::config::CustomEndpointConfig& config,
+    servicelib::IServiceEnvironment& environment,
     const CycleAnalyticsInputSourceDependencies* dependencies) {
   (void)dependencies;
   (void)config;
   return userver::utils::Async(
-      "make-cycle_analytics_input_source", [context = std::move(context), &environment]() mutable {
+      "make-cycle_analytics_input_source",
+      [context = std::move(context), &environment]() mutable {
         (void)context;
 
         (void)environment;

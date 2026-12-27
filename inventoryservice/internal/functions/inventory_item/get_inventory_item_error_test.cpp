@@ -10,11 +10,12 @@ namespace example::inventory_service::functions {
 namespace {
 struct FailureResultCollector {
   std::optional<example::model::types::OrderItemResult> value;
-  void out(servicelib::MessageContext, example::model::types::OrderItemResult result) {
+  void out(servicelib::MessageContext,
+           example::model::types::OrderItemResult result) {
     value = std::move(result);
   }
 };
-}
+}  // namespace
 TEST(GetInventoryItemError, PreservesInventoryFailureData) {
   test::Stream stream;
   FailureResultCollector out;

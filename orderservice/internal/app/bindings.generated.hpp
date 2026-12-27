@@ -3,10 +3,10 @@
 #include <functional>
 #include <stdexcept>
 
+#include <proto/inventoryserviceapi/processorderitem/processorderitem.pb.h>
 #include <handlers/order_service_api/processorder/requests.hpp>
 #include <handlers/order_service_api/processorder/responses.hpp>
 #include <proto/inventoryserviceapi/inventoryserviceapi.generated_client.usrv.pb.hpp>
-#include <proto/inventoryserviceapi/processorderitem/processorderitem.pb.h>
 
 #include <servicelib/runtime/context.hpp>
 
@@ -17,38 +17,40 @@
 #include <orderservice/internal/types/order_state.hpp>
 
 namespace example::order_service::app {
-  struct ProcessOrderItemSinkBinding final {
-    std::function<void(servicelib::MessageContext, const example::model::types::OrderItem&)>
-        consume;
-    struct Function final {
-      ProcessOrderItemSinkBinding* binding;
-      void operator()(servicelib::MessageContext context,
-                      const example::model::types::OrderItem& value) const {
-        if (!binding->consume) {
-          throw std::logic_error("sink endpoint is not bound");
-        }
-        binding->consume(std::move(context), value);
+struct ProcessOrderItemSinkBinding final {
+  std::function<void(servicelib::MessageContext,
+                     const example::model::types::OrderItem&)>
+      consume;
+  struct Function final {
+    ProcessOrderItemSinkBinding* binding;
+    void operator()(servicelib::MessageContext context,
+                    const example::model::types::OrderItem& value) const {
+      if (!binding->consume) {
+        throw std::logic_error("sink endpoint is not bound");
       }
-    };
+      binding->consume(std::move(context), value);
+    }
   };
-  struct PublishOrderProcessedSinkBinding final {
-    std::function<void(servicelib::MessageContext, const example::model::types::OrderProcessed&)>
-        consume;
-    struct Function final {
-      PublishOrderProcessedSinkBinding* binding;
-      void operator()(servicelib::MessageContext context,
-                      const example::model::types::OrderProcessed& value) const {
-        if (!binding->consume) {
-          throw std::logic_error("sink endpoint is not bound");
-        }
-        binding->consume(std::move(context), value);
+};
+struct PublishOrderProcessedSinkBinding final {
+  std::function<void(servicelib::MessageContext,
+                     const example::model::types::OrderProcessed&)>
+      consume;
+  struct Function final {
+    PublishOrderProcessedSinkBinding* binding;
+    void operator()(servicelib::MessageContext context,
+                    const example::model::types::OrderProcessed& value) const {
+      if (!binding->consume) {
+        throw std::logic_error("sink endpoint is not bound");
       }
-    };
+      binding->consume(std::move(context), value);
+    }
   };
+};
 
-  struct ServiceBindings final {
-    ProcessOrderItemSinkBinding process_order_item;
-    PublishOrderProcessedSinkBinding publish_order_processed;
-  };
+struct ServiceBindings final {
+  ProcessOrderItemSinkBinding process_order_item;
+  PublishOrderProcessedSinkBinding publish_order_processed;
+};
 
 }  // namespace example::order_service::app

@@ -1,8 +1,8 @@
+#include "orderservice/internal/functions/endpoint/order_processed_endpoint_sink.hpp"
 #include <gtest/gtest.h>
-#include <userver/utest/utest.hpp>
 #include <userver/engine/single_consumer_event.hpp>
 #include <userver/formats/json/serialize.hpp>
-#include "orderservice/internal/functions/endpoint/order_processed_endpoint_sink.hpp"
+#include <userver/utest/utest.hpp>
 #include "orderservice/internal/functions/test_stream.hpp"
 
 namespace example::order_service::functions {
@@ -15,15 +15,18 @@ UTEST(OrderProcessedEndpointSink, SerializesJsonAndPublishesWithOrderKey) {
   std::string deliveredValue;
   userver::engine::SingleConsumerEvent delivered;
   userver::concurrent::BackgroundTaskStorage tasks;
-  SinkMessage<std::monostate> message("orders", {},
+  SinkMessage<std::monostate> message(
+      "orders", {},
       [&](servicelib::MessageContext, std::monostate) { delivered.Send(); },
       [] { return std::optional<std::uint32_t>{}; },
       [&](std::string key, std::string value, std::optional<std::uint32_t>) {
         deliveredKey = std::move(key);
         deliveredValue = std::move(value);
         return DeliveryResult{};
-      }, tasks);
-  const example::model::types::OrderProcessed order{"order-1", "CONFIRMED", "2026-08-24T00:00:00Z", 2, 2, ""};
+      },
+      tasks);
+  const example::model::types::OrderProcessed order{
+      "order-1", "CONFIRMED", "2026-08-24T00:00:00Z", 2, 2, ""};
   auto begin = function.beginRequest({}, stream);
   function.consumeMessage(begin.context, stream, begin.state, order, message);
   ASSERT_TRUE(delivered.WaitForEventFor(userver::utest::kMaxTestWaitTime));

@@ -20,44 +20,57 @@ struct ServiceStreams;
 template <typename T, typename R>
 class SubStreamHandle final : public servicelib::ISubStreamHandle<T, R> {
  public:
-  void bindConfig(std::shared_ptr<const servicelib::config::SubStreamConfig> config) {
+  void bindConfig(
+      std::shared_ptr<const servicelib::config::SubStreamConfig> config) {
     config_ = std::move(config);
   }
 
   const servicelib::config::SubStreamConfig& getConfig() const override {
-    if (!config_) throw std::logic_error("SubStream configuration is not loaded");
+    if (!config_)
+      throw std::logic_error("SubStream configuration is not loaded");
     return *config_;
   }
 
   void bind(const std::shared_ptr<servicelib::ISubStream<T, R>>& stream) {
     stream_.store(stream, std::memory_order_release);
   }
-  void consume(servicelib::MessageContext context, servicelib::Payload<T> value,
-               std::shared_ptr<servicelib::SubStreamCollector<R>> collector) override {
+  void consume(
+      servicelib::MessageContext context, servicelib::Payload<T> value,
+      std::shared_ptr<servicelib::SubStreamCollector<R>> collector) override {
     auto stream = stream_.load(std::memory_order_acquire).lock();
     if (!stream) {
-      throw std::logic_error("SubStream is not available: service is not running");
+      throw std::logic_error(
+          "SubStream is not available: service is not running");
     }
     stream->consume(std::move(context), std::move(value), std::move(collector));
   }
+
  private:
   std::atomic<std::weak_ptr<servicelib::ISubStream<T, R>>> stream_;
   std::shared_ptr<const servicelib::config::SubStreamConfig> config_;
 };
 struct ServiceSubStreams final {
-  std::shared_ptr<servicelib::ISubStreamHandle<example::analytics_service::types::AnalyticsEvent, example::analytics_service::types::AnalyticsResult>>
+  std::shared_ptr<servicelib::ISubStreamHandle<
+      example::analytics_service::types::AnalyticsEvent,
+      example::analytics_service::types::AnalyticsResult>>
   getAnalyzeAnalyticsSubstreamSubStream() const noexcept {
     return analyze_analytics_substream_substream_;
   }
 
   void bindConfig(const std::shared_ptr<const config::Config>& config);
   void bind(ServiceStreams& streams);
+
  private:
   using AnalyzeAnalyticsSubstreamSubStream =
-      servicelib::SubStream<example::analytics_service::types::AnalyticsEvent, example::analytics_service::types::AnalyticsResult, ServiceGenerated>;
-  std::shared_ptr<SubStreamHandle<example::analytics_service::types::AnalyticsEvent, example::analytics_service::types::AnalyticsResult>>
-      analyze_analytics_substream_substream_ =
-          std::make_shared<SubStreamHandle<example::analytics_service::types::AnalyticsEvent, example::analytics_service::types::AnalyticsResult>>();
+      servicelib::SubStream<example::analytics_service::types::AnalyticsEvent,
+                            example::analytics_service::types::AnalyticsResult,
+                            ServiceGenerated>;
+  std::shared_ptr<
+      SubStreamHandle<example::analytics_service::types::AnalyticsEvent,
+                      example::analytics_service::types::AnalyticsResult>>
+      analyze_analytics_substream_substream_ = std::make_shared<SubStreamHandle<
+          example::analytics_service::types::AnalyticsEvent,
+          example::analytics_service::types::AnalyticsResult>>();
 };
 
 }  // namespace example::analytics_service::app

@@ -8,7 +8,6 @@
 #include <unordered_map>
 #include <vector>
 
-
 namespace example::order_service::types {
 
 using UnknownType = std::int64_t;

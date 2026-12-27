@@ -10,13 +10,12 @@
 #include <userver/engine/task/task_with_result.hpp>
 #include <userver/utils/async.hpp>
 
+#include <servicelib/datasource/localsource/custom.hpp>
 #include <servicelib/runtime/common.hpp>
 #include <servicelib/runtime/config/endpoint_types.hpp>
 #include <servicelib/runtime/environment/environment.hpp>
-#include <servicelib/datasource/localsource/custom.hpp>
 
 #include <analyticsservice/internal/types/analytics_event.hpp>
-
 
 namespace example::analytics_service::functions {
 
@@ -25,13 +24,14 @@ struct AnalyticsPaymentsSource final
           example::analytics_service::types::AnalyticsEvent> {
   using State = std::monostate;
 
-  void start(
-      servicelib::Context,
-      typename servicelib::datasource::localsource::DataProducer<
-          example::analytics_service::types::AnalyticsEvent>::Consumer consumer) override {
+  void start(servicelib::Context,
+             typename servicelib::datasource::localsource::DataProducer<
+                 example::analytics_service::types::AnalyticsEvent>::Consumer
+                 consumer) override {
     using Event = example::analytics_service::types::AnalyticsEvent;
-    consumer(servicelib::MessageContext{},
-             servicelib::Payload<Event>::make(Event{"high-value", 20, "payment"}));
+    consumer(
+        servicelib::MessageContext{},
+        servicelib::Payload<Event>::make(Event{"high-value", 20, "payment"}));
     consumer(servicelib::MessageContext{},
              servicelib::Payload<Event>::make(Event{"standard", 2, "payment"}));
   }
@@ -53,26 +53,28 @@ struct AnalyticsPaymentsSource final
     result.done();
   }
 
-  std::string getMessageId(
-      servicelib::MessageContext, auto&, State&,
-      const std::monostate&) const {
+  std::string getMessageId(servicelib::MessageContext, auto&, State&,
+                           const std::monostate&) const {
     return {};
   }
 
-  void endRequest(
-      servicelib::MessageContext, auto&, std::exception_ptr,
-      State&) const noexcept {}
+  void endRequest(servicelib::MessageContext, auto&, std::exception_ptr,
+                  State&) const noexcept {}
 };
 
 struct AnalyticsPaymentsSourceDependencies {};
 
-inline userver::engine::TaskWithResult<std::unique_ptr<AnalyticsPaymentsSource>> MakeAnalyticsPaymentsSource(
-    servicelib::Context context, const servicelib::config::CustomEndpointConfig& config, servicelib::IServiceEnvironment& environment,
+inline userver::engine::TaskWithResult<std::unique_ptr<AnalyticsPaymentsSource>>
+MakeAnalyticsPaymentsSource(
+    servicelib::Context context,
+    const servicelib::config::CustomEndpointConfig& config,
+    servicelib::IServiceEnvironment& environment,
     const AnalyticsPaymentsSourceDependencies* dependencies) {
   (void)dependencies;
   (void)config;
   return userver::utils::Async(
-      "make-analytics_payments_source", [context = std::move(context), &environment]() mutable {
+      "make-analytics_payments_source",
+      [context = std::move(context), &environment]() mutable {
         (void)context;
 
         (void)environment;

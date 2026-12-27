@@ -8,7 +8,6 @@
 #include <unordered_map>
 #include <vector>
 
-
 namespace example::model::types {
 
 using AutomationJob = std::string;

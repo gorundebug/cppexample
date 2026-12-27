@@ -23,8 +23,7 @@ TEST(MapOrderItemResultToOrderState, MapsReservationResult) {
   StateCollector out;
   test::Stream stream;
   function(
-      servicelib::MessageContext{},
-      stream,
+      servicelib::MessageContext{}, stream,
       example::model::types::OrderItemResult{
           "order-1", "item-1", "SKU-001", 2, 2, true, "CONFIRMED", 7.0, {}},
       out);

@@ -34,7 +34,7 @@ class HighValueAnalyticsSink;
 class JoinedAnalyticsSink;
 class StandardAnalyticsSink;
 class SubstreamAnalyticsResultSink;
-}
+}  // namespace example::analytics_service::functions
 namespace example::analytics_service::app {
 struct ServiceMakers;
 struct ServiceFunctions final {
@@ -42,33 +42,44 @@ struct ServiceFunctions final {
   ~ServiceFunctions();
   ServiceFunctions(ServiceFunctions&&) noexcept;
   ServiceFunctions& operator=(ServiceFunctions&&) noexcept;
-  void initFunctions(servicelib::Context context, const config::Config& cfg, servicelib::IServiceEnvironment& environment, ServiceMakers& makers);
+  void initFunctions(servicelib::Context context, const config::Config& cfg,
+                     servicelib::IServiceEnvironment& environment,
+                     ServiceMakers& makers);
   std::unique_ptr<functions::AdvanceCycleAnalytics> advance_cycle_analytics;
   std::unique_ptr<functions::AnalyticsOrdersSource> analytics_orders;
   std::unique_ptr<functions::AnalyticsPaymentsSource> analytics_payments;
   std::unique_ptr<functions::AnalyticsScheduleSource> analytics_schedule;
   std::unique_ptr<functions::AnalyticsShipmentsSource> analytics_shipments;
-  std::unique_ptr<functions::BuildSubstreamAnalyticsResult> build_substream_analytics_result;
+  std::unique_ptr<functions::BuildSubstreamAnalyticsResult>
+      build_substream_analytics_result;
   std::unique_ptr<functions::CompleteCycleAnalytics> complete_cycle_analytics;
-  std::unique_ptr<functions::OrderProcessedEndpointSource> consume_order_processed;
+  std::unique_ptr<functions::OrderProcessedEndpointSource>
+      consume_order_processed;
   std::unique_ptr<functions::ContinueCycleAnalytics> continue_cycle_analytics;
   std::unique_ptr<functions::CountOrderProcessed> count_order_processed;
   std::unique_ptr<functions::CycleAnalyticsInputSource> cycle_analytics_input;
-  std::unique_ptr<functions::InvokeAnalyticsSubstream> invoke_analytics_substream;
-  std::unique_ptr<functions::JoinOrderPaymentAnalytics> join_order_payment_analytics;
+  std::unique_ptr<functions::InvokeAnalyticsSubstream>
+      invoke_analytics_substream;
+  std::unique_ptr<functions::JoinOrderPaymentAnalytics>
+      join_order_payment_analytics;
   std::unique_ptr<functions::KeyOrdersForJoin> key_orders_for_join;
   std::unique_ptr<functions::KeyOrdersForMultiJoin> key_orders_for_multi_join;
   std::unique_ptr<functions::KeyPaymentsForJoin> key_payments_for_join;
-  std::unique_ptr<functions::KeyPaymentsForMultiJoin> key_payments_for_multi_join;
-  std::unique_ptr<functions::KeyShipmentsForMultiJoin> key_shipments_for_multi_join;
-  std::unique_ptr<functions::MultiJoinAnalyticsEvents> multi_join_analytics_events;
+  std::unique_ptr<functions::KeyPaymentsForMultiJoin>
+      key_payments_for_multi_join;
+  std::unique_ptr<functions::KeyShipmentsForMultiJoin>
+      key_shipments_for_multi_join;
+  std::unique_ptr<functions::MultiJoinAnalyticsEvents>
+      multi_join_analytics_events;
   std::unique_ptr<functions::RouteAnalyticsResult> route_analytics_result;
-  std::unique_ptr<functions::SubstreamAnalyticsInputSource> substream_analytics_input;
+  std::unique_ptr<functions::SubstreamAnalyticsInputSource>
+      substream_analytics_input;
   std::unique_ptr<functions::CycleAnalyticsResultSink> write_cycle_analytics;
   std::unique_ptr<functions::HighValueAnalyticsSink> write_high_value_analytics;
   std::unique_ptr<functions::JoinedAnalyticsSink> write_joined_analytics;
   std::unique_ptr<functions::StandardAnalyticsSink> write_standard_analytics;
-  std::unique_ptr<functions::SubstreamAnalyticsResultSink> write_substream_analytics;
+  std::unique_ptr<functions::SubstreamAnalyticsResultSink>
+      write_substream_analytics;
 };
 
 }  // namespace example::analytics_service::app

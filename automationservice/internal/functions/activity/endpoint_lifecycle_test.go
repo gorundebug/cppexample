@@ -5,13 +5,14 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/gorundebug/cppexample-automationservice/internal/scheduletest"
 	sink "github.com/gorundebug/servicelib/datasink/temporal"
 	source "github.com/gorundebug/servicelib/datasource/temporal"
 	"github.com/gorundebug/servicelib/runtime"
 	cfg "github.com/gorundebug/servicelib/runtime/config"
 	"github.com/gorundebug/servicelib/runtime/environment"
 	"github.com/stretchr/testify/require"
+
+	"github.com/gorundebug/cppexample-automationservice/internal/scheduletest"
 )
 
 func checkEndpointSource[S any, H source.EndpointHandler[S, string, string, string, error], D any](t *testing.T, makeHandler func(context.Context, *cfg.TemporalEndpointConfig, environment.ServiceEnvironment, *D) (H, error)) {

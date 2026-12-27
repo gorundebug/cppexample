@@ -17,6 +17,4 @@ class ProcessOrderHTTPHandler final
   using UserverHandlerComponentBase::UserverHandlerComponentBase;
 };
 
-
-
 }  // namespace example::order_service::app

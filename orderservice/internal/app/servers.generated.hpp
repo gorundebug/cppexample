@@ -6,7 +6,8 @@
 
 namespace example::order_service::app {
 struct ServiceServers final {
-  std::shared_ptr<servicelib::datasource::http::UserverDataSource> order_service_api_source;
+  std::shared_ptr<servicelib::datasource::http::UserverDataSource>
+      order_service_api_source;
 };
 
 }  // namespace example::order_service::app

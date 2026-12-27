@@ -1,15 +1,15 @@
 #pragma once
 
-#include <memory>
 #include <exception>
+#include <memory>
 #include <stdexcept>
 #include <string>
 #include <utility>
 #include <variant>
 
+#include <proto/inventoryserviceapi/processorderitem/processorderitem.pb.h>
 #include <userver/engine/task/task_with_result.hpp>
 #include <userver/utils/async.hpp>
-#include <proto/inventoryserviceapi/processorderitem/processorderitem.pb.h>
 
 #include <servicelib/runtime/common.hpp>
 #include <servicelib/runtime/config/endpoint_types.hpp>
@@ -17,7 +17,6 @@
 
 #include <example/model/types/order_item.hpp>
 #include <example/model/types/order_item_result.hpp>
-
 
 namespace example::order_service::functions {
 
@@ -37,10 +36,10 @@ struct ProcessOrderItemSink final {
     return {std::move(context), State{}};
   }
 
-  void consumeMessage(
-      servicelib::MessageContext context, auto& stream_context,
-      State& state, const example::model::types::OrderItem& value,
-      auto& sender, auto result_context) const {
+  void consumeMessage(servicelib::MessageContext context, auto& stream_context,
+                      State& state,
+                      const example::model::types::OrderItem& value,
+                      auto& sender, auto result_context) const {
     (void)context;
     (void)stream_context;
     (void)result_context;
@@ -60,20 +59,20 @@ struct ProcessOrderItemSink final {
 
   void handleResponse(
       servicelib::MessageContext context, auto& stream_context, State& state,
-      const inventoryserviceapi::processorderitem::ProcessOrderItemResponse& response) const {
-    stream_context.collect(
-        std::move(context),
-        example::model::types::OrderItemResult{
-            state.order_id,
-            state.item_id,
-            state.sku,
-            state.requested_qty,
-            response.available_qty(),
-            response.reserved(),
-            response.status(),
-            state.unit_price,
-            {},
-        });
+      const inventoryserviceapi::processorderitem::ProcessOrderItemResponse&
+          response) const {
+    stream_context.collect(std::move(context),
+                           example::model::types::OrderItemResult{
+                               state.order_id,
+                               state.item_id,
+                               state.sku,
+                               state.requested_qty,
+                               response.available_qty(),
+                               response.reserved(),
+                               response.status(),
+                               state.unit_price,
+                               {},
+                           });
   }
 
   void endRequest(servicelib::MessageContext context, auto& stream_context,
@@ -87,19 +86,18 @@ struct ProcessOrderItemSink final {
         message = exception.what();
       } catch (...) {
       }
-      stream_context.collect(
-          std::move(context),
-          example::model::types::OrderItemResult{
-              state.order_id,
-              state.item_id,
-              state.sku,
-              state.requested_qty,
-              0,
-              false,
-              "PROCESSING_ERROR",
-              state.unit_price,
-              std::move(message),
-          });
+      stream_context.collect(std::move(context),
+                             example::model::types::OrderItemResult{
+                                 state.order_id,
+                                 state.item_id,
+                                 state.sku,
+                                 state.requested_qty,
+                                 0,
+                                 false,
+                                 "PROCESSING_ERROR",
+                                 state.unit_price,
+                                 std::move(message),
+                             });
     } catch (...) {
       // endRequest is noexcept by contract; downstream shutdown must continue.
     }
@@ -108,15 +106,19 @@ struct ProcessOrderItemSink final {
 
 struct ProcessOrderItemSinkDependencies {};
 
-inline userver::engine::TaskWithResult<std::unique_ptr<ProcessOrderItemSink>> MakeProcessOrderItemSink(
-    servicelib::Context context, const servicelib::config::GrpcEndpointConfig& config, servicelib::IServiceEnvironment& environment,
-    const ProcessOrderItemSinkDependencies* dependencies) {
+inline userver::engine::TaskWithResult<std::unique_ptr<ProcessOrderItemSink>>
+MakeProcessOrderItemSink(servicelib::Context context,
+                         const servicelib::config::GrpcEndpointConfig& config,
+                         servicelib::IServiceEnvironment& environment,
+                         const ProcessOrderItemSinkDependencies* dependencies) {
   (void)dependencies;
   (void)config;
   return userver::utils::Async(
-      "maker-MakeProcessOrderItemSink", [context = std::move(context), &environment]() mutable {
-  (void)context; (void)environment;
-  return std::make_unique<ProcessOrderItemSink>();
+      "maker-MakeProcessOrderItemSink",
+      [context = std::move(context), &environment]() mutable {
+        (void)context;
+        (void)environment;
+        return std::make_unique<ProcessOrderItemSink>();
       });
 }
 

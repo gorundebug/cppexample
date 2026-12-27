@@ -2,9 +2,10 @@ package automation
 
 import (
 	"context"
+	"testing"
+
 	"github.com/gorundebug/servicelib/runtime"
 	"github.com/stretchr/testify/require"
-	"testing"
 )
 
 func TestProcessSequentialActivityA_Map(t *testing.T) {

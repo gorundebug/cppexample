@@ -11,15 +11,14 @@
 #include <userver/engine/task/task_with_result.hpp>
 #include <userver/utils/async.hpp>
 
-#include <servicelib/runtime/context.hpp>
 #include <servicelib/runtime/base.hpp>
 #include <servicelib/runtime/config/stream_types.hpp>
+#include <servicelib/runtime/context.hpp>
 #include <servicelib/runtime/environment/environment.hpp>
 
 #include <analyticsservice/internal/types/analytics_event.hpp>
 #include <analyticsservice/internal/types/analytics_key.hpp>
 #include <analyticsservice/internal/types/analytics_result.hpp>
-
 
 namespace example::analytics_service::functions {
 
@@ -28,9 +27,7 @@ namespace example::analytics_service::functions {
 struct MultiJoinAnalyticsEvents final {
   template <typename Values, typename Output>
   bool operator()(servicelib::MessageContext context,
-                  servicelib::IStream& stream,
-                  std::string& key,
-                  Values& values,
+                  servicelib::IStream& stream, std::string& key, Values& values,
                   Output&& out, std::exception_ptr error) const {
     if (error) return false;
     (void)stream;
@@ -39,24 +36,29 @@ struct MultiJoinAnalyticsEvents final {
     const auto& shipments = std::get<2>(values);
     if (orders.empty() || payments.empty() || shipments.empty()) return false;
     std::forward<Output>(out).out(
-        std::move(context),
-        example::analytics_service::types::AnalyticsResult{
-            key, orders.front().value + payments.front().value +
-                     shipments.front().value,
-            "multi"});
+        std::move(context), example::analytics_service::types::AnalyticsResult{
+                                key,
+                                orders.front().value + payments.front().value +
+                                    shipments.front().value,
+                                "multi"});
     return true;
   }
 };
 
 struct MultiJoinAnalyticsEventsDependencies {};
 
-inline userver::engine::TaskWithResult<std::unique_ptr<MultiJoinAnalyticsEvents>> MakeMultiJoinAnalyticsEvents(
-    servicelib::Context context, const servicelib::config::MultiJoinStreamConfig& config, servicelib::IServiceEnvironment& environment,
+inline userver::engine::TaskWithResult<
+    std::unique_ptr<MultiJoinAnalyticsEvents>>
+MakeMultiJoinAnalyticsEvents(
+    servicelib::Context context,
+    const servicelib::config::MultiJoinStreamConfig& config,
+    servicelib::IServiceEnvironment& environment,
     const MultiJoinAnalyticsEventsDependencies* dependencies) {
   (void)config;
   (void)dependencies;
   return userver::utils::Async(
-      "make-multi_join_analytics_events", [context = std::move(context), &environment]() mutable {
+      "make-multi_join_analytics_events",
+      [context = std::move(context), &environment]() mutable {
         (void)context;
         (void)environment;
 

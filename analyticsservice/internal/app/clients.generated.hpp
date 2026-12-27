@@ -6,18 +6,19 @@
 #include <servicelib/runtime/context.hpp>
 #include <servicelib/runtime/environment/environment.hpp>
 
-#include "analyticsservice/config/config.generated.hpp"
 #include <analyticsservice/internal/types/analytics_event.hpp>
 #include <analyticsservice/internal/types/analytics_key.hpp>
 #include <analyticsservice/internal/types/analytics_result.hpp>
 #include <example/model/types/automation_job.hpp>
 #include <example/model/types/order_processed.hpp>
+#include "analyticsservice/config/config.generated.hpp"
 
 namespace example::analytics_service::app {
 struct ServiceMakers;
 struct ServiceClients final {
-
-  void initClients(servicelib::Context context, const config::Config& cfg, servicelib::IServiceEnvironment& environment, ServiceMakers& makers);
+  void initClients(servicelib::Context context, const config::Config& cfg,
+                   servicelib::IServiceEnvironment& environment,
+                   ServiceMakers& makers);
 };
 
 }  // namespace example::analytics_service::app

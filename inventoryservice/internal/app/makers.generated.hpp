@@ -3,13 +3,13 @@
 #include <functional>
 #include <memory>
 
+#include <proto/inventoryserviceapi/processorderitem/processorderitem.pb.h>
 #include <userver/components/component_context.hpp>
 #include <userver/engine/task/task_with_result.hpp>
-#include <proto/inventoryserviceapi/processorderitem/processorderitem.pb.h>
 
+#include <servicelib/runtime/config/config.hpp>
 #include <servicelib/runtime/context.hpp>
 #include <servicelib/runtime/environment/environment.hpp>
-#include <servicelib/runtime/config/config.hpp>
 
 #include <example/model/types/order_item.hpp>
 #include <example/model/types/order_item_result.hpp>
@@ -19,14 +19,25 @@ namespace example::inventory_service::functions {
 class GetInventoryItemData;
 class GetInventoryItemError;
 class ProcessOrderItemSource;
-}
+}  // namespace example::inventory_service::functions
 namespace example::inventory_service::app {
 struct ServiceMakers final {
   void initMakers(const userver::components::ComponentContext& components);
-  std::function<userver::engine::TaskWithResult<std::unique_ptr<functions::GetInventoryItemData>>(servicelib::Context, const servicelib::config::ProcessStreamConfig&, servicelib::IServiceEnvironment&)> get_inventory_item_data;
-  std::function<userver::engine::TaskWithResult<std::unique_ptr<functions::GetInventoryItemError>>(servicelib::Context, const servicelib::config::MapStreamConfig&, servicelib::IServiceEnvironment&)> map_inventory_item_error;
-  std::function<userver::engine::TaskWithResult<std::unique_ptr<functions::ProcessOrderItemSource>>(servicelib::Context, const servicelib::config::GrpcEndpointConfig&, servicelib::IServiceEnvironment&)> process_inventory_item;
-  
+  std::function<userver::engine::TaskWithResult<
+      std::unique_ptr<functions::GetInventoryItemData>>(
+      servicelib::Context, const servicelib::config::ProcessStreamConfig&,
+      servicelib::IServiceEnvironment&)>
+      get_inventory_item_data;
+  std::function<userver::engine::TaskWithResult<
+      std::unique_ptr<functions::GetInventoryItemError>>(
+      servicelib::Context, const servicelib::config::MapStreamConfig&,
+      servicelib::IServiceEnvironment&)>
+      map_inventory_item_error;
+  std::function<userver::engine::TaskWithResult<
+      std::unique_ptr<functions::ProcessOrderItemSource>>(
+      servicelib::Context, const servicelib::config::GrpcEndpointConfig&,
+      servicelib::IServiceEnvironment&)>
+      process_inventory_item;
 };
 
 }  // namespace example::inventory_service::app

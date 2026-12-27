@@ -6,9 +6,9 @@
 #include <userver/components/component_context.hpp>
 #include <userver/engine/task/task_with_result.hpp>
 
+#include <servicelib/runtime/config/config.hpp>
 #include <servicelib/runtime/context.hpp>
 #include <servicelib/runtime/environment/environment.hpp>
-#include <servicelib/runtime/config/config.hpp>
 
 #include <analyticsservice/internal/types/analytics_event.hpp>
 #include <analyticsservice/internal/types/analytics_key.hpp>
@@ -43,37 +43,140 @@ class HighValueAnalyticsSink;
 class JoinedAnalyticsSink;
 class StandardAnalyticsSink;
 class SubstreamAnalyticsResultSink;
-}
+}  // namespace example::analytics_service::functions
 namespace example::analytics_service::app {
 struct ServiceMakers final {
   void initMakers(const userver::components::ComponentContext& components);
-  std::function<userver::engine::TaskWithResult<std::unique_ptr<functions::AdvanceCycleAnalytics>>(servicelib::Context, const servicelib::config::MapStreamConfig&, servicelib::IServiceEnvironment&)> advance_cycle_analytics;
-  std::function<userver::engine::TaskWithResult<std::unique_ptr<functions::AnalyticsOrdersSource>>(servicelib::Context, const servicelib::config::CustomEndpointConfig&, servicelib::IServiceEnvironment&)> analytics_orders;
-  std::function<userver::engine::TaskWithResult<std::unique_ptr<functions::AnalyticsPaymentsSource>>(servicelib::Context, const servicelib::config::CustomEndpointConfig&, servicelib::IServiceEnvironment&)> analytics_payments;
-  std::function<userver::engine::TaskWithResult<std::unique_ptr<functions::AnalyticsScheduleSource>>(servicelib::Context, const servicelib::config::CronEndpointConfig&, servicelib::IServiceEnvironment&)> analytics_schedule;
-  std::function<userver::engine::TaskWithResult<std::unique_ptr<functions::AnalyticsShipmentsSource>>(servicelib::Context, const servicelib::config::CustomEndpointConfig&, servicelib::IServiceEnvironment&)> analytics_shipments;
-  std::function<userver::engine::TaskWithResult<std::unique_ptr<functions::BuildSubstreamAnalyticsResult>>(servicelib::Context, const servicelib::config::MapStreamConfig&, servicelib::IServiceEnvironment&)> build_substream_analytics_result;
-  std::function<userver::engine::TaskWithResult<std::unique_ptr<functions::CompleteCycleAnalytics>>(servicelib::Context, const servicelib::config::FilterStreamConfig&, servicelib::IServiceEnvironment&)> complete_cycle_analytics;
-  std::function<userver::engine::TaskWithResult<std::unique_ptr<functions::OrderProcessedEndpointSource>>(servicelib::Context, const servicelib::config::KafkaEndpointConfig&, servicelib::IServiceEnvironment&)> consume_order_processed;
-  std::function<userver::engine::TaskWithResult<std::unique_ptr<functions::ContinueCycleAnalytics>>(servicelib::Context, const servicelib::config::FilterStreamConfig&, servicelib::IServiceEnvironment&)> continue_cycle_analytics;
-  std::function<userver::engine::TaskWithResult<std::unique_ptr<functions::CountOrderProcessed>>(servicelib::Context, const servicelib::config::ProcessStreamConfig&, servicelib::IServiceEnvironment&)> count_order_processed;
-  std::function<userver::engine::TaskWithResult<std::unique_ptr<functions::CycleAnalyticsInputSource>>(servicelib::Context, const servicelib::config::CustomEndpointConfig&, servicelib::IServiceEnvironment&)> cycle_analytics_input;
-  std::function<userver::engine::TaskWithResult<std::unique_ptr<functions::InvokeAnalyticsSubstream>>(servicelib::Context, const servicelib::config::MapStreamConfig&, servicelib::IServiceEnvironment&)> invoke_analytics_substream;
-  std::function<userver::engine::TaskWithResult<std::unique_ptr<functions::JoinOrderPaymentAnalytics>>(servicelib::Context, const servicelib::config::JoinStreamConfig&, servicelib::IServiceEnvironment&)> join_order_payment_analytics;
-  std::function<userver::engine::TaskWithResult<std::unique_ptr<functions::KeyOrdersForJoin>>(servicelib::Context, const servicelib::config::KeyByStreamConfig&, servicelib::IServiceEnvironment&)> key_orders_for_join;
-  std::function<userver::engine::TaskWithResult<std::unique_ptr<functions::KeyOrdersForMultiJoin>>(servicelib::Context, const servicelib::config::KeyByStreamConfig&, servicelib::IServiceEnvironment&)> key_orders_for_multi_join;
-  std::function<userver::engine::TaskWithResult<std::unique_ptr<functions::KeyPaymentsForJoin>>(servicelib::Context, const servicelib::config::KeyByStreamConfig&, servicelib::IServiceEnvironment&)> key_payments_for_join;
-  std::function<userver::engine::TaskWithResult<std::unique_ptr<functions::KeyPaymentsForMultiJoin>>(servicelib::Context, const servicelib::config::KeyByStreamConfig&, servicelib::IServiceEnvironment&)> key_payments_for_multi_join;
-  std::function<userver::engine::TaskWithResult<std::unique_ptr<functions::KeyShipmentsForMultiJoin>>(servicelib::Context, const servicelib::config::KeyByStreamConfig&, servicelib::IServiceEnvironment&)> key_shipments_for_multi_join;
-  std::function<userver::engine::TaskWithResult<std::unique_ptr<functions::MultiJoinAnalyticsEvents>>(servicelib::Context, const servicelib::config::MultiJoinStreamConfig&, servicelib::IServiceEnvironment&)> multi_join_analytics_events;
-  std::function<userver::engine::TaskWithResult<std::unique_ptr<functions::RouteAnalyticsResult>>(servicelib::Context, const servicelib::config::CaseStreamConfig&, servicelib::IServiceEnvironment&)> route_analytics_result;
-  std::function<userver::engine::TaskWithResult<std::unique_ptr<functions::SubstreamAnalyticsInputSource>>(servicelib::Context, const servicelib::config::CustomEndpointConfig&, servicelib::IServiceEnvironment&)> substream_analytics_input;
-  std::function<userver::engine::TaskWithResult<std::unique_ptr<functions::CycleAnalyticsResultSink>>(servicelib::Context, const servicelib::config::CustomEndpointConfig&, servicelib::IServiceEnvironment&)> write_cycle_analytics;
-  std::function<userver::engine::TaskWithResult<std::unique_ptr<functions::HighValueAnalyticsSink>>(servicelib::Context, const servicelib::config::CustomEndpointConfig&, servicelib::IServiceEnvironment&)> write_high_value_analytics;
-  std::function<userver::engine::TaskWithResult<std::unique_ptr<functions::JoinedAnalyticsSink>>(servicelib::Context, const servicelib::config::CustomEndpointConfig&, servicelib::IServiceEnvironment&)> write_joined_analytics;
-  std::function<userver::engine::TaskWithResult<std::unique_ptr<functions::StandardAnalyticsSink>>(servicelib::Context, const servicelib::config::CustomEndpointConfig&, servicelib::IServiceEnvironment&)> write_standard_analytics;
-  std::function<userver::engine::TaskWithResult<std::unique_ptr<functions::SubstreamAnalyticsResultSink>>(servicelib::Context, const servicelib::config::CustomEndpointConfig&, servicelib::IServiceEnvironment&)> write_substream_analytics;
-  
+  std::function<userver::engine::TaskWithResult<
+      std::unique_ptr<functions::AdvanceCycleAnalytics>>(
+      servicelib::Context, const servicelib::config::MapStreamConfig&,
+      servicelib::IServiceEnvironment&)>
+      advance_cycle_analytics;
+  std::function<userver::engine::TaskWithResult<
+      std::unique_ptr<functions::AnalyticsOrdersSource>>(
+      servicelib::Context, const servicelib::config::CustomEndpointConfig&,
+      servicelib::IServiceEnvironment&)>
+      analytics_orders;
+  std::function<userver::engine::TaskWithResult<
+      std::unique_ptr<functions::AnalyticsPaymentsSource>>(
+      servicelib::Context, const servicelib::config::CustomEndpointConfig&,
+      servicelib::IServiceEnvironment&)>
+      analytics_payments;
+  std::function<userver::engine::TaskWithResult<
+      std::unique_ptr<functions::AnalyticsScheduleSource>>(
+      servicelib::Context, const servicelib::config::CronEndpointConfig&,
+      servicelib::IServiceEnvironment&)>
+      analytics_schedule;
+  std::function<userver::engine::TaskWithResult<
+      std::unique_ptr<functions::AnalyticsShipmentsSource>>(
+      servicelib::Context, const servicelib::config::CustomEndpointConfig&,
+      servicelib::IServiceEnvironment&)>
+      analytics_shipments;
+  std::function<userver::engine::TaskWithResult<
+      std::unique_ptr<functions::BuildSubstreamAnalyticsResult>>(
+      servicelib::Context, const servicelib::config::MapStreamConfig&,
+      servicelib::IServiceEnvironment&)>
+      build_substream_analytics_result;
+  std::function<userver::engine::TaskWithResult<
+      std::unique_ptr<functions::CompleteCycleAnalytics>>(
+      servicelib::Context, const servicelib::config::FilterStreamConfig&,
+      servicelib::IServiceEnvironment&)>
+      complete_cycle_analytics;
+  std::function<userver::engine::TaskWithResult<
+      std::unique_ptr<functions::OrderProcessedEndpointSource>>(
+      servicelib::Context, const servicelib::config::KafkaEndpointConfig&,
+      servicelib::IServiceEnvironment&)>
+      consume_order_processed;
+  std::function<userver::engine::TaskWithResult<
+      std::unique_ptr<functions::ContinueCycleAnalytics>>(
+      servicelib::Context, const servicelib::config::FilterStreamConfig&,
+      servicelib::IServiceEnvironment&)>
+      continue_cycle_analytics;
+  std::function<userver::engine::TaskWithResult<
+      std::unique_ptr<functions::CountOrderProcessed>>(
+      servicelib::Context, const servicelib::config::ProcessStreamConfig&,
+      servicelib::IServiceEnvironment&)>
+      count_order_processed;
+  std::function<userver::engine::TaskWithResult<
+      std::unique_ptr<functions::CycleAnalyticsInputSource>>(
+      servicelib::Context, const servicelib::config::CustomEndpointConfig&,
+      servicelib::IServiceEnvironment&)>
+      cycle_analytics_input;
+  std::function<userver::engine::TaskWithResult<
+      std::unique_ptr<functions::InvokeAnalyticsSubstream>>(
+      servicelib::Context, const servicelib::config::MapStreamConfig&,
+      servicelib::IServiceEnvironment&)>
+      invoke_analytics_substream;
+  std::function<userver::engine::TaskWithResult<
+      std::unique_ptr<functions::JoinOrderPaymentAnalytics>>(
+      servicelib::Context, const servicelib::config::JoinStreamConfig&,
+      servicelib::IServiceEnvironment&)>
+      join_order_payment_analytics;
+  std::function<userver::engine::TaskWithResult<
+      std::unique_ptr<functions::KeyOrdersForJoin>>(
+      servicelib::Context, const servicelib::config::KeyByStreamConfig&,
+      servicelib::IServiceEnvironment&)>
+      key_orders_for_join;
+  std::function<userver::engine::TaskWithResult<
+      std::unique_ptr<functions::KeyOrdersForMultiJoin>>(
+      servicelib::Context, const servicelib::config::KeyByStreamConfig&,
+      servicelib::IServiceEnvironment&)>
+      key_orders_for_multi_join;
+  std::function<userver::engine::TaskWithResult<
+      std::unique_ptr<functions::KeyPaymentsForJoin>>(
+      servicelib::Context, const servicelib::config::KeyByStreamConfig&,
+      servicelib::IServiceEnvironment&)>
+      key_payments_for_join;
+  std::function<userver::engine::TaskWithResult<
+      std::unique_ptr<functions::KeyPaymentsForMultiJoin>>(
+      servicelib::Context, const servicelib::config::KeyByStreamConfig&,
+      servicelib::IServiceEnvironment&)>
+      key_payments_for_multi_join;
+  std::function<userver::engine::TaskWithResult<
+      std::unique_ptr<functions::KeyShipmentsForMultiJoin>>(
+      servicelib::Context, const servicelib::config::KeyByStreamConfig&,
+      servicelib::IServiceEnvironment&)>
+      key_shipments_for_multi_join;
+  std::function<userver::engine::TaskWithResult<
+      std::unique_ptr<functions::MultiJoinAnalyticsEvents>>(
+      servicelib::Context, const servicelib::config::MultiJoinStreamConfig&,
+      servicelib::IServiceEnvironment&)>
+      multi_join_analytics_events;
+  std::function<userver::engine::TaskWithResult<
+      std::unique_ptr<functions::RouteAnalyticsResult>>(
+      servicelib::Context, const servicelib::config::CaseStreamConfig&,
+      servicelib::IServiceEnvironment&)>
+      route_analytics_result;
+  std::function<userver::engine::TaskWithResult<
+      std::unique_ptr<functions::SubstreamAnalyticsInputSource>>(
+      servicelib::Context, const servicelib::config::CustomEndpointConfig&,
+      servicelib::IServiceEnvironment&)>
+      substream_analytics_input;
+  std::function<userver::engine::TaskWithResult<
+      std::unique_ptr<functions::CycleAnalyticsResultSink>>(
+      servicelib::Context, const servicelib::config::CustomEndpointConfig&,
+      servicelib::IServiceEnvironment&)>
+      write_cycle_analytics;
+  std::function<userver::engine::TaskWithResult<
+      std::unique_ptr<functions::HighValueAnalyticsSink>>(
+      servicelib::Context, const servicelib::config::CustomEndpointConfig&,
+      servicelib::IServiceEnvironment&)>
+      write_high_value_analytics;
+  std::function<userver::engine::TaskWithResult<
+      std::unique_ptr<functions::JoinedAnalyticsSink>>(
+      servicelib::Context, const servicelib::config::CustomEndpointConfig&,
+      servicelib::IServiceEnvironment&)>
+      write_joined_analytics;
+  std::function<userver::engine::TaskWithResult<
+      std::unique_ptr<functions::StandardAnalyticsSink>>(
+      servicelib::Context, const servicelib::config::CustomEndpointConfig&,
+      servicelib::IServiceEnvironment&)>
+      write_standard_analytics;
+  std::function<userver::engine::TaskWithResult<
+      std::unique_ptr<functions::SubstreamAnalyticsResultSink>>(
+      servicelib::Context, const servicelib::config::CustomEndpointConfig&,
+      servicelib::IServiceEnvironment&)>
+      write_substream_analytics;
 };
 
 }  // namespace example::analytics_service::app

@@ -6,8 +6,8 @@
 #include <utility>
 
 #include <userver/components/minimal_server_component_list.hpp>
-#include <userver/server/middlewares/configuration.hpp>
 #include <userver/server/middlewares/builtin.hpp>
+#include <userver/server/middlewares/configuration.hpp>
 #include <userver/testsuite/testsuite_support.hpp>
 #include <userver/tracing/manager_component.hpp>
 #ifdef ENABLE_OTLP_TRACING
@@ -25,17 +25,15 @@
 #include <servicelib/runtime/telemetry/userver/metrics.hpp>
 #include <servicelib/runtime/telemetry/userver/status.hpp>
 
-#include "orderservice/internal/app/service.generated.hpp"
 #include "orderservice/internal/app/http_service.generated.hpp"
-
+#include "orderservice/internal/app/service.generated.hpp"
 
 namespace {
 
 class ServiceLibServerMiddlewarePipeline final
     : public userver::server::middlewares::PipelineBuilder {
  public:
-  static constexpr std::string_view kName =
-      "servicelib-server-middlewares";
+  static constexpr std::string_view kName = "servicelib-server-middlewares";
   using PipelineBuilder::PipelineBuilder;
 
   userver::server::middlewares::MiddlewaresList BuildPipeline(
@@ -60,8 +58,7 @@ class ServiceLibServerMiddlewarePipeline final
 class ServiceLibHandlerMiddlewarePipeline final
     : public userver::server::middlewares::HandlerPipelineBuilder {
  public:
-  static constexpr std::string_view kName =
-      "servicelib-handler-middlewares";
+  static constexpr std::string_view kName = "servicelib-handler-middlewares";
   using HandlerPipelineBuilder::HandlerPipelineBuilder;
 
   userver::server::middlewares::MiddlewaresList BuildPipeline(
@@ -69,11 +66,12 @@ class ServiceLibHandlerMiddlewarePipeline final
     if (!servicelib::EnvironmentFlagEnabled("SERVICELIB_NOOP_METRICS"))
       return defaults;
     defaults.erase(
-        std::remove_if(defaults.begin(), defaults.end(),
-                       [](const std::string& name) {
-                         return std::string_view{name} ==
-                                userver::server::middlewares::builtin::kHandlerMetrics;
-                       }),
+        std::remove_if(
+            defaults.begin(), defaults.end(),
+            [](const std::string& name) {
+              return std::string_view{name} ==
+                     userver::server::middlewares::builtin::kHandlerMetrics;
+            }),
         defaults.end());
     return defaults;
   }
@@ -98,8 +96,7 @@ class DisabledServerMiddlewarePipeline final
 class NoopTracingManager final
     : public userver::tracing::TracingManagerComponentBase {
  public:
-  static constexpr std::string_view kName =
-      "servicelib-noop-tracing-manager";
+  static constexpr std::string_view kName = "servicelib-noop-tracing-manager";
   using TracingManagerComponentBase::TracingManagerComponentBase;
 
  protected:
@@ -136,8 +133,7 @@ int main(int argc, char* argv[]) {
           .Append<userver::otlp::LoggerComponent>()
 #endif
           .Append<userver::ugrpc::client::ClientFactoryComponent>()
-          .AppendComponentList(
-              userver::ugrpc::client::MinimalComponentList())
+          .AppendComponentList(userver::ugrpc::client::MinimalComponentList())
 
           .Append<example::order_service::app::RuntimeConfigComponent>()
           .Append<example::order_service::app::OrderServiceComponent>()
@@ -146,16 +142,19 @@ int main(int argc, char* argv[]) {
           .Append<servicelib::telemetry::userver_adapter::StatusPageHandler>()
           .Append<servicelib::telemetry::userver_adapter::StatusDataHandler>()
           .Append<servicelib::telemetry::userver_adapter::StatusGraphHandler>()
-          .Append<servicelib::telemetry::userver_adapter::StatusJavaScriptHandler>()
+          .Append<
+              servicelib::telemetry::userver_adapter::StatusJavaScriptHandler>()
           .Append<servicelib::telemetry::userver_adapter::StatusCssHandler>()
 
-          .Append<servicelib::telemetry::userver_adapter::HealthHandler>("servicelib-startup-handler")
+          .Append<servicelib::telemetry::userver_adapter::HealthHandler>(
+              "servicelib-startup-handler")
 
-          .Append<servicelib::telemetry::userver_adapter::HealthHandler>("servicelib-readiness-handler")
+          .Append<servicelib::telemetry::userver_adapter::HealthHandler>(
+              "servicelib-readiness-handler")
 
-          .Append<servicelib::telemetry::userver_adapter::HealthHandler>("servicelib-liveness-handler")
+          .Append<servicelib::telemetry::userver_adapter::HealthHandler>(
+              "servicelib-liveness-handler")
 
-          .Append<example::order_service::app::ProcessOrderHTTPHandler>()
-          ;
+          .Append<example::order_service::app::ProcessOrderHTTPHandler>();
   return userver::utils::DaemonMain(argc, argv, components);
 }

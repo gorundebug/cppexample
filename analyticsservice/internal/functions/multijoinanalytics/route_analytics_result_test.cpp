@@ -8,8 +8,12 @@ namespace example::analytics_service::functions {
 TEST(RouteAnalyticsResult, SelectsBranchAtThreshold) {
   RouteAnalyticsResult function;
   test::Stream stream;
-  EXPECT_EQ(function({}, stream, types::AnalyticsResult{"high-value", 50, "multi"}), 0U);
-  EXPECT_EQ(function({}, stream, types::AnalyticsResult{"standard", 49, "multi"}), 1U);
+  EXPECT_EQ(
+      function({}, stream, types::AnalyticsResult{"high-value", 50, "multi"}),
+      0U);
+  EXPECT_EQ(
+      function({}, stream, types::AnalyticsResult{"standard", 49, "multi"}),
+      1U);
 }
 
 }  // namespace example::analytics_service::functions

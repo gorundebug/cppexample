@@ -11,16 +11,15 @@
 #include <userver/engine/task/task_with_result.hpp>
 #include <userver/utils/async.hpp>
 
-#include <servicelib/runtime/context.hpp>
-#include <servicelib/runtime/common.hpp>
 #include <servicelib/runtime/base.hpp>
-#include <servicelib/runtime/consumer.hpp>
+#include <servicelib/runtime/common.hpp>
 #include <servicelib/runtime/config/stream_types.hpp>
+#include <servicelib/runtime/consumer.hpp>
+#include <servicelib/runtime/context.hpp>
 #include <servicelib/runtime/environment/environment.hpp>
 
 #include <analyticsservice/internal/types/analytics_event.hpp>
 #include <analyticsservice/internal/types/analytics_result.hpp>
-
 
 namespace example::analytics_service::functions {
 
@@ -35,10 +34,10 @@ struct InvokeAnalyticsSubstream final {
       : substream_(std::move(substream)) {}
 
   template <typename Output>
-  void operator()(servicelib::MessageContext context,
-                  servicelib::IStream& stream,
-                  const example::analytics_service::types::AnalyticsEvent& value,
-                  Output&& out) const {
+  void operator()(
+      servicelib::MessageContext context, servicelib::IStream& stream,
+      const example::analytics_service::types::AnalyticsEvent& value,
+      Output&& out) const {
     (void)stream;
     substream_->consume(
         std::move(context), servicelib::Payload<Event>::make(value),
@@ -55,16 +54,25 @@ struct InvokeAnalyticsSubstream final {
 };
 
 struct InvokeAnalyticsSubstreamDependencies {
-  std::shared_ptr<servicelib::ISubStream<InvokeAnalyticsSubstream::Event, InvokeAnalyticsSubstream::Result>> analyzeAnalyticsSubstream;
+  std::shared_ptr<servicelib::ISubStream<InvokeAnalyticsSubstream::Event,
+                                         InvokeAnalyticsSubstream::Result>>
+      analyzeAnalyticsSubstream;
 };
 
-inline userver::engine::TaskWithResult<std::unique_ptr<InvokeAnalyticsSubstream>> MakeInvokeAnalyticsSubstream(
-    servicelib::Context context, const servicelib::config::MapStreamConfig& config, servicelib::IServiceEnvironment& environment,
+inline userver::engine::TaskWithResult<
+    std::unique_ptr<InvokeAnalyticsSubstream>>
+MakeInvokeAnalyticsSubstream(
+    servicelib::Context context,
+    const servicelib::config::MapStreamConfig& config,
+    servicelib::IServiceEnvironment& environment,
     const InvokeAnalyticsSubstreamDependencies* dependencies) {
   (void)config;
-  auto substream = dependencies ? dependencies->analyzeAnalyticsSubstream : nullptr;
+  auto substream =
+      dependencies ? dependencies->analyzeAnalyticsSubstream : nullptr;
   return userver::utils::Async(
-      "make-invoke_analytics_substream", [context = std::move(context), &environment, substream = std::move(substream)]() mutable {
+      "make-invoke_analytics_substream",
+      [context = std::move(context), &environment,
+       substream = std::move(substream)]() mutable {
         (void)context;
         (void)environment;
 

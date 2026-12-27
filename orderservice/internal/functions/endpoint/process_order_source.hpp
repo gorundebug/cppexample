@@ -15,19 +15,19 @@
 #include <utility>
 #include <vector>
 
+#include <handlers/order_service_api/processorder/requests.hpp>
+#include <handlers/order_service_api/processorder/responses.hpp>
 #include <userver/engine/mutex.hpp>
 #include <userver/engine/task/task_with_result.hpp>
-#include <userver/utils/async.hpp>
 #include <userver/formats/common/type.hpp>
 #include <userver/formats/json/serialize.hpp>
 #include <userver/formats/json/value.hpp>
 #include <userver/formats/json/value_builder.hpp>
 #include <userver/formats/parse/common_containers.hpp>
 #include <userver/server/http/http_status.hpp>
+#include <userver/utils/async.hpp>
 #include <userver/utils/datetime_light.hpp>
 #include <userver/utils/uuid7.hpp>
-#include <handlers/order_service_api/processorder/requests.hpp>
-#include <handlers/order_service_api/processorder/responses.hpp>
 
 #include <servicelib/datasource/http/userver.hpp>
 #include <servicelib/runtime/common.hpp>
@@ -47,7 +47,8 @@ struct ProcessOrderSource final {
 
   struct SharedState final {
     userver::engine::Mutex mutex;
-    std::optional<servicelib::Payload<example::order_service::types::Order>> order;
+    std::optional<servicelib::Payload<example::order_service::types::Order>>
+        order;
     std::size_t expectedItems{};
     std::vector<example::model::types::OrderItemResult> results;
     bool responseSent{};
@@ -81,8 +82,7 @@ struct ProcessOrderSource final {
       }
 
       order.id = std::move(orderId);
-      order.customer_id =
-          stringField(json, "customer_id", "customerId", "");
+      order.customer_id = stringField(json, "customer_id", "customerId", "");
       order.trace_id = data.request.GetHeader("X-Trace");
       order.created_at = nowString();
       order.items.reserve(itemsJson.GetSize());
@@ -99,22 +99,21 @@ struct ProcessOrderSource final {
         }
         const auto unitPrice =
             doubleField(itemJson, "unit_price", "unitPrice", 0.0);
-        order.items.push_back(
-            example::model::types::OrderItem{
-                order.id,
-                item_id,
-                stringField(itemJson, "sku", "sku"),
-                quantity,
-                unitPrice,
-            });
-        order.total_amount +=
-            static_cast<double>(quantity) * unitPrice;
+        order.items.push_back(example::model::types::OrderItem{
+            order.id,
+            item_id,
+            stringField(itemJson, "sku", "sku"),
+            quantity,
+            unitPrice,
+        });
+        order.total_amount += static_cast<double>(quantity) * unitPrice;
       }
       shared->expectedItems = order.items.size();
 
       shared->results.reserve(shared->expectedItems);
-      shared->order.emplace(servicelib::Payload<
-          example::order_service::types::Order>::make(std::move(order)));
+      shared->order.emplace(
+          servicelib::Payload<example::order_service::types::Order>::make(
+              std::move(order)));
 
       const auto deadline = std::chrono::steady_clock::now() + timeout_;
       if (!context.deadline() || deadline < *context.deadline()) {
@@ -122,19 +121,17 @@ struct ProcessOrderSource final {
       }
       return {std::move(context), State{std::move(shared)}};
     } catch (const std::exception& error) {
-      data.response.SetStatus(
-          userver::server::http::HttpStatus::kBadRequest);
-      data.response.SetHeader(
-          std::string_view{"Content-Type"},
-          std::string{"text/plain; charset=utf-8"});
+      data.response.SetStatus(userver::server::http::HttpStatus::kBadRequest);
+      data.response.SetHeader(std::string_view{"Content-Type"},
+                              std::string{"text/plain; charset=utf-8"});
       data.setResponseBody(std::string{error.what()} + "\n");
       throw;
     }
   }
 
-  void consumeMessage(
-      servicelib::MessageContext context, auto& streamContext, State& state,
-      servicelib::datasource::http::HandlerData&, auto resultContext) const {
+  void consumeMessage(servicelib::MessageContext context, auto& streamContext,
+                      State& state, servicelib::datasource::http::HandlerData&,
+                      auto resultContext) const {
     const auto shared = state.shared;
     resultContext.setResultCallback(
         shared->order->get().id,
@@ -148,9 +145,9 @@ struct ProcessOrderSource final {
           }
 
           if (value.status != "TIMED_OUT") {
-            shared->results.insert(
-                shared->results.end(), value.confirmed_items.begin(),
-                value.confirmed_items.end());
+            shared->results.insert(shared->results.end(),
+                                   value.confirmed_items.begin(),
+                                   value.confirmed_items.end());
             if (shared->results.size() < shared->expectedItems) {
               return false;
             }
@@ -158,9 +155,8 @@ struct ProcessOrderSource final {
 
           auto status = value.status;
           if (status != "TIMED_OUT") {
-            status = std::all_of(
-                         shared->results.begin(), shared->results.end(),
-                         [](const auto& item) { return item.reserved; })
+            status = std::all_of(shared->results.begin(), shared->results.end(),
+                                 [](const auto& item) { return item.reserved; })
                          ? "CONFIRMED"
                          : "PARTIALLY_CONFIRMED";
           }
@@ -175,11 +171,10 @@ struct ProcessOrderSource final {
           }
 
           data.response.SetStatus(userver::server::http::HttpStatus::kOk);
-          data.response.SetHeader(
-              std::string_view{"Content-Type"},
-              std::string{"application/json"});
-          data.setResponseBody(makeResponse(
-              shared->order->get().id, status, shared->results, totalAmount));
+          data.response.SetHeader(std::string_view{"Content-Type"},
+                                  std::string{"application/json"});
+          data.setResponseBody(makeResponse(shared->order->get().id, status,
+                                            shared->results, totalAmount));
           shared->responseSent = true;
           resultContext.done();
           return true;
@@ -205,8 +200,8 @@ struct ProcessOrderSource final {
     try {
       data.response.SetStatus(
           userver::server::http::HttpStatus::kInternalServerError);
-      data.response.SetHeader(
-          std::string_view{"Content-Type"}, std::string{"application/json"});
+      data.response.SetHeader(std::string_view{"Content-Type"},
+                              std::string{"application/json"});
       data.setResponseBody(errorBody("internal server error"));
     } catch (...) {
       // EndRequest is noexcept by the datasource contract.
@@ -214,9 +209,10 @@ struct ProcessOrderSource final {
   }
 
  private:
-  static std::string stringField(
-      const userver::formats::json::Value& object, std::string_view primary,
-      std::string_view alternative, std::string defaultValue = {}) {
+  static std::string stringField(const userver::formats::json::Value& object,
+                                 std::string_view primary,
+                                 std::string_view alternative,
+                                 std::string defaultValue = {}) {
     if (const auto value = object[primary]; !value.IsMissing()) {
       return value.As<std::string>();
     }
@@ -229,8 +225,8 @@ struct ProcessOrderSource final {
     throw std::invalid_argument("missing field: " + std::string{primary});
   }
 
-  static std::int32_t intField(
-      const userver::formats::json::Value& object, std::string_view name) {
+  static std::int32_t intField(const userver::formats::json::Value& object,
+                               std::string_view name) {
     const auto value = object[name];
     if (value.IsMissing()) {
       throw std::invalid_argument("missing field: " + std::string{name});
@@ -238,9 +234,9 @@ struct ProcessOrderSource final {
     return value.As<std::int32_t>();
   }
 
-  static double doubleField(
-      const userver::formats::json::Value& object, std::string_view primary,
-      std::string_view alternative, double defaultValue) {
+  static double doubleField(const userver::formats::json::Value& object,
+                            std::string_view primary,
+                            std::string_view alternative, double defaultValue) {
     if (const auto value = object[primary]; !value.IsMissing()) {
       return value.As<double>();
     }
@@ -264,9 +260,8 @@ struct ProcessOrderSource final {
     json["total_amount"] = totalAmount;
     json["processed_at"] = nowString();
     if (!results.empty()) {
-      json["confirmed_items"] =
-          userver::formats::json::ValueBuilder{
-              userver::formats::common::Type::kArray};
+      json["confirmed_items"] = userver::formats::json::ValueBuilder{
+          userver::formats::common::Type::kArray};
       for (const auto& result : results) {
         userver::formats::json::ValueBuilder item;
         item["item_id"] = result.item_id;
@@ -275,7 +270,9 @@ struct ProcessOrderSource final {
         item["reserved"] = result.reserved;
         item["status"] = result.status;
         if (!result.error.empty()) {
-          item["error"] = result.status == "OUT_OF_STOCK" ? "Insufficient stock" : "Order item processing failed";
+          item["error"] = result.status == "OUT_OF_STOCK"
+                              ? "Insufficient stock"
+                              : "Order item processing failed";
         }
         json["confirmed_items"].PushBack(std::move(item));
       }
@@ -294,15 +291,19 @@ struct ProcessOrderSource final {
 
 struct ProcessOrderSourceDependencies {};
 
-inline userver::engine::TaskWithResult<std::unique_ptr<ProcessOrderSource>> MakeProcessOrderSource(
-    servicelib::Context context, const servicelib::config::HttpEndpointConfig& config, servicelib::IServiceEnvironment& environment,
-    const ProcessOrderSourceDependencies* dependencies) {
+inline userver::engine::TaskWithResult<std::unique_ptr<ProcessOrderSource>>
+MakeProcessOrderSource(servicelib::Context context,
+                       const servicelib::config::HttpEndpointConfig& config,
+                       servicelib::IServiceEnvironment& environment,
+                       const ProcessOrderSourceDependencies* dependencies) {
   (void)dependencies;
   (void)config;
   return userver::utils::Async(
-      "maker-MakeProcessOrderSource", [context = std::move(context), &environment]() mutable {
-  (void)context; (void)environment;
-  return std::make_unique<ProcessOrderSource>();
+      "maker-MakeProcessOrderSource",
+      [context = std::move(context), &environment]() mutable {
+        (void)context;
+        (void)environment;
+        return std::make_unique<ProcessOrderSource>();
       });
 }
 

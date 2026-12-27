@@ -276,7 +276,10 @@ make merge-validate                                 # validate generated/busines
 ```
 
 `merge-check` is the safe command to use in CI or before accepting a generator
-upgrade. Project-specific merge hooks and exclusions are documented next to
+upgrade. The merge formats new and updated sources in Docker with the settings
+of this project; preserved application files are not touched. Formatter images
+are built once per language and then reused. Set `SERVICEGEN_MERGE_FORMAT=0` to
+merge without formatting. Project-specific merge hooks and exclusions are documented next to
 the generated merge scripts; do not edit generated files merely to preserve a
 custom change.
 

@@ -25,9 +25,8 @@ struct Order final {
   std::string trace_id;
 };
 
-inline Order Parse(
-    const userver::formats::json::Value& json,
-    userver::formats::parse::To<Order>) {
+inline Order Parse(const userver::formats::json::Value& json,
+                   userver::formats::parse::To<Order>) {
   return {
       json["id"].As<std::string>(),
       json["customer_id"].As<std::string>(),

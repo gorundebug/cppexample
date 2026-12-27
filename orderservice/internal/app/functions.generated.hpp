@@ -16,7 +16,7 @@ class ProcessOrderItemSink;
 class ProcessOrderItems;
 class OrderProcessedEndpointSink;
 class SoftDeadline;
-}
+}  // namespace example::order_service::functions
 namespace example::order_service::app {
 struct ServiceMakers;
 struct ServiceFunctions final {
@@ -24,14 +24,18 @@ struct ServiceFunctions final {
   ~ServiceFunctions();
   ServiceFunctions(ServiceFunctions&&) noexcept;
   ServiceFunctions& operator=(ServiceFunctions&&) noexcept;
-  void initFunctions(servicelib::Context context, const config::Config& cfg, servicelib::IServiceEnvironment& environment, ServiceMakers& makers);
-  std::unique_ptr<functions::MapOrderItemResultToOrderState> map_order_item_result_to_order_state;
+  void initFunctions(servicelib::Context context, const config::Config& cfg,
+                     servicelib::IServiceEnvironment& environment,
+                     ServiceMakers& makers);
+  std::unique_ptr<functions::MapOrderItemResultToOrderState>
+      map_order_item_result_to_order_state;
   std::unique_ptr<functions::MapToOrderProcessed> map_to_order_processed;
   std::unique_ptr<functions::MapToOrderState> map_to_order_state;
   std::unique_ptr<functions::ProcessOrderSource> process_order;
   std::unique_ptr<functions::ProcessOrderItemSink> process_order_item;
   std::unique_ptr<functions::ProcessOrderItems> process_order_items;
-  std::unique_ptr<functions::OrderProcessedEndpointSink> publish_order_processed;
+  std::unique_ptr<functions::OrderProcessedEndpointSink>
+      publish_order_processed;
   std::unique_ptr<functions::SoftDeadline> soft_deadline;
 };
 

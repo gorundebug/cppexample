@@ -6,7 +6,8 @@
 
 namespace example::inventory_service::app {
 struct ServiceServers final {
-  std::shared_ptr<servicelib::datasource::grpc::UserverDataSource> inventory_service_api_source;
+  std::shared_ptr<servicelib::datasource::grpc::UserverDataSource>
+      inventory_service_api_source;
 };
 
 }  // namespace example::inventory_service::app

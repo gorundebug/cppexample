@@ -8,7 +8,8 @@ namespace example::analytics_service::functions {
 TEST(CompleteCycleAnalytics, RespectsCycleLimit) {
   CompleteCycleAnalytics function;
   test::Stream stream;
-  EXPECT_FALSE(function({}, stream, types::AnalyticsEvent{"cycle", 2, "cycle"}));
+  EXPECT_FALSE(
+      function({}, stream, types::AnalyticsEvent{"cycle", 2, "cycle"}));
   EXPECT_TRUE(function({}, stream, types::AnalyticsEvent{"cycle", 3, "cycle"}));
 }
 

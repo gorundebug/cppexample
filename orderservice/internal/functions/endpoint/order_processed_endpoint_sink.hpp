@@ -1,24 +1,23 @@
 #pragma once
 
-#include <memory>
 #include <exception>
+#include <memory>
 #include <stdexcept>
 #include <string>
 #include <utility>
 #include <variant>
 
 #include <userver/engine/task/task_with_result.hpp>
-#include <userver/utils/async.hpp>
 #include <userver/formats/json/serialize.hpp>
 #include <userver/formats/json/value_builder.hpp>
+#include <userver/utils/async.hpp>
 
+#include <servicelib/datasink/kafka/userver.hpp>
 #include <servicelib/runtime/common.hpp>
 #include <servicelib/runtime/config/endpoint_types.hpp>
 #include <servicelib/runtime/environment/environment.hpp>
-#include <servicelib/datasink/kafka/userver.hpp>
 
 #include <example/model/types/order_processed.hpp>
-
 
 namespace example::order_service::functions {
 
@@ -40,22 +39,27 @@ struct OrderProcessedEndpointSink final {
     message.send([](const auto&) { return std::monostate{}; });
   }
 
-  void endRequest(
-      servicelib::MessageContext, auto&, std::exception_ptr,
-      State&) const noexcept {}
+  void endRequest(servicelib::MessageContext, auto&, std::exception_ptr,
+                  State&) const noexcept {}
 };
 
 struct OrderProcessedEndpointSinkDependencies {};
 
-inline userver::engine::TaskWithResult<std::unique_ptr<OrderProcessedEndpointSink>> MakeOrderProcessedEndpointSink(
-    servicelib::Context context, const servicelib::config::KafkaEndpointConfig& config, servicelib::IServiceEnvironment& environment,
+inline userver::engine::TaskWithResult<
+    std::unique_ptr<OrderProcessedEndpointSink>>
+MakeOrderProcessedEndpointSink(
+    servicelib::Context context,
+    const servicelib::config::KafkaEndpointConfig& config,
+    servicelib::IServiceEnvironment& environment,
     const OrderProcessedEndpointSinkDependencies* dependencies) {
   (void)dependencies;
   (void)config;
   return userver::utils::Async(
-      "maker-MakeOrderProcessedEndpointSink", [context = std::move(context), &environment]() mutable {
-  (void)context; (void)environment;
-  return std::make_unique<OrderProcessedEndpointSink>();
+      "maker-MakeOrderProcessedEndpointSink",
+      [context = std::move(context), &environment]() mutable {
+        (void)context;
+        (void)environment;
+        return std::make_unique<OrderProcessedEndpointSink>();
       });
 }
 

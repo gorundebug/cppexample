@@ -10,7 +10,9 @@ TEST(JoinOrderPaymentAnalytics, WaitsForBothSides) {
   test::Stream stream;
   test::Collector<types::AnalyticsResult> out;
   std::string key = "order-1";
-  std::pair<std::vector<types::AnalyticsEvent>, std::vector<types::AnalyticsEvent>> values;
+  std::pair<std::vector<types::AnalyticsEvent>,
+            std::vector<types::AnalyticsEvent>>
+      values;
   values.first.push_back({key, 10, "order"});
   EXPECT_FALSE(function({}, stream, key, values, out, std::exception_ptr{}));
   EXPECT_TRUE(out.values.empty());

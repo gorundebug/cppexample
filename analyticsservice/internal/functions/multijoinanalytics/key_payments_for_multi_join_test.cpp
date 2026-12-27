@@ -8,7 +8,9 @@ namespace example::analytics_service::functions {
 TEST(KeyPaymentsForMultiJoin, UsesCorrelationKeyAndPreservesValue) {
   KeyPaymentsForMultiJoin function;
   test::Stream stream;
-  test::Collector<servicelib::StreamKeyValue<std::string, types::AnalyticsEvent>> out;
+  test::Collector<
+      servicelib::StreamKeyValue<std::string, types::AnalyticsEvent>>
+      out;
   const types::AnalyticsEvent value{"order-1", 12, "event"};
   function({}, stream, value, out);
   ASSERT_EQ(out.values.size(), 1U);

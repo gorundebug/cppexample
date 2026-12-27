@@ -17,7 +17,8 @@ namespace example::model::types::serde {
 // serde_registration.generated.hpp), but cppservicelib's runtime does not
 // yet call that for stream/pool values, so this class is not on any
 // request path and is not exercised by benchmarks/profiling.
-class OrderItemSerde final : public servicelib::serde::Serde<example::model::types::OrderItem> {
+class OrderItemSerde final
+    : public servicelib::serde::Serde<example::model::types::OrderItem> {
  public:
   bool IsStub() const noexcept override { return false; }
 
@@ -28,8 +29,9 @@ class OrderItemSerde final : public servicelib::serde::Serde<example::model::typ
     return result;
   }
 
-  void SerializeTo(servicelib::serde::SerdeData& output,
-                   const example::model::types::OrderItem& value) const override {
+  void SerializeTo(
+      servicelib::serde::SerdeData& output,
+      const example::model::types::OrderItem& value) const override {
     const auto text = userver::formats::json::ToString(
         userver::formats::json::ValueBuilder(value).ExtractValue());
     const auto* bytes = reinterpret_cast<const std::byte*>(text.data());

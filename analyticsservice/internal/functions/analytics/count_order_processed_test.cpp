@@ -11,6 +11,7 @@ class Counter final : public servicelib::metrics::Int64Counter {
   explicit Counter(std::int64_t& value) : value_(value) {}
   void inc() override { ++value_; }
   void add(std::int64_t value) override { value_ += value; }
+
  private:
   std::int64_t& value_;
 };
@@ -20,12 +21,15 @@ TEST(CountOrderProcessed, CountsAndForwardsBothOutcomesUnchanged) {
   using Order = example::model::types::OrderProcessed;
   std::int64_t successfulCount = 0;
   std::int64_t unsuccessfulCount = 0;
-  CountOrderProcessed function(std::make_unique<Counter>(successfulCount), std::make_unique<Counter>(unsuccessfulCount));
+  CountOrderProcessed function(std::make_unique<Counter>(successfulCount),
+                               std::make_unique<Counter>(unsuccessfulCount));
   test::Stream stream;
   test::Collector<Order> out;
   test::Collector<std::exception_ptr> errors;
-  const Order successful{"order-1", "CONFIRMED", "2026-08-24T00:00:00Z", 1, 1, "", "order-1-item-a"};
-  const Order unsuccessful{"order-1", "FAILED", "2026-08-24T00:00:00Z", 1, 0, "FAILED", "order-1-item-b"};
+  const Order successful{"order-1", "CONFIRMED", "2026-08-24T00:00:00Z", 1,
+                         1,         "",          "order-1-item-a"};
+  const Order unsuccessful{"order-1", "FAILED", "2026-08-24T00:00:00Z", 1,
+                           0,         "FAILED", "order-1-item-b"};
   function({}, stream, successful, out, errors);
   function({}, stream, unsuccessful, out, errors);
   function({}, stream, successful, out, errors);

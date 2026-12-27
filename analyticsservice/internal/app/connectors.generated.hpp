@@ -11,8 +11,10 @@ struct ServiceConnectors final {
   ~ServiceConnectors();
   ServiceConnectors(ServiceConnectors&&) noexcept;
   ServiceConnectors& operator=(ServiceConnectors&&) noexcept;
-  std::unique_ptr<ConsumeOrderProcessedKafkaConsumerOwner> consume_order_processed_consumer;
-  std::shared_ptr<servicelib::datasource::cron::LibcronDataSource> local_cron_cron_source;
+  std::unique_ptr<ConsumeOrderProcessedKafkaConsumerOwner>
+      consume_order_processed_consumer;
+  std::shared_ptr<servicelib::datasource::cron::LibcronDataSource>
+      local_cron_cron_source;
 };
 
 }  // namespace example::analytics_service::app

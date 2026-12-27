@@ -6,6 +6,7 @@ namespace example::analytics_service::app {
 ServiceConnectors::ServiceConnectors() = default;
 ServiceConnectors::~ServiceConnectors() = default;
 ServiceConnectors::ServiceConnectors(ServiceConnectors&&) noexcept = default;
-ServiceConnectors& ServiceConnectors::operator=(ServiceConnectors&&) noexcept = default;
+ServiceConnectors& ServiceConnectors::operator=(ServiceConnectors&&) noexcept =
+    default;
 
 }  // namespace example::analytics_service::app

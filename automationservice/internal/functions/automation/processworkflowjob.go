@@ -2,8 +2,9 @@ package automation
 
 import (
 	"context"
-	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 	"strings"
+
+	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 
 	"github.com/gorundebug/servicelib/runtime"
 	"github.com/gorundebug/servicelib/runtime/environment"

@@ -21,10 +21,8 @@ TEST(SoftDeadline, UsesConfiguredMarginWithoutRequestDeadline) {
   using namespace std::chrono_literals;
   SoftDeadline function{125ms};
   test::Stream stream;
-  const auto delay = function(
-      servicelib::MessageContext{},
-      stream,
-      example::order_service::types::Order{});
+  const auto delay = function(servicelib::MessageContext{}, stream,
+                              example::order_service::types::Order{});
   EXPECT_EQ(delay, 125ms);
 }
 
@@ -44,10 +42,10 @@ TEST(SoftDeadline, DropsTheOrderWhenTheDelayIsRejected) {
   SoftDeadline function;
   test::Stream stream;
   int output = 0;
-  EXPECT_NO_THROW(function.delayError(servicelib::MessageContext{}, stream,
-                      example::order_service::types::Order{},
-                      std::make_exception_ptr(std::runtime_error("rejected")),
-                      output));
+  EXPECT_NO_THROW(function.delayError(
+      servicelib::MessageContext{}, stream,
+      example::order_service::types::Order{},
+      std::make_exception_ptr(std::runtime_error("rejected")), output));
 }
 
 }  // namespace example::order_service::functions

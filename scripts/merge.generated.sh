@@ -268,8 +268,9 @@ else
     log "Merging generated project:"
 fi
 
-# Resolve every per-file hook before changing the project. A failing hook thus
-# cannot leave a partially applied merge behind.
+# Select the default action of every incoming file.
+DEFAULT_ACTIONS="$TMP_DIR/default-actions.tsv"
+: > "$DEFAULT_ACTIONS"
 while IFS= read -r src; do
     rel="${src#"$SRC_ROOT"/}"
     validate_relative_path "$rel" || {
@@ -277,10 +278,6 @@ while IFS= read -r src; do
         exit 1
     }
     dst="$PROJECT_DIR/$rel"
-    decision="$TMP_DIR/decisions/$rel"
-    hook_output="$TMP_DIR/hook-output/$rel"
-    mkdir -p "$(dirname "$decision")" "$(dirname "$hook_output")"
-
     generated_flag=0
     overwrite_flag=0
     if is_generated_path "$rel"; then generated_flag=1; fi
@@ -301,6 +298,42 @@ while IFS= read -r src; do
     else
         default_action="SKP"
     fi
+    default_file="$TMP_DIR/defaults/$rel"
+    mkdir -p "$(dirname "$default_file")"
+    printf '%s %s %s\n' "$default_action" "$generated_flag" "$overwrite_flag" > "$default_file"
+    printf '%s\t%s\n' "$default_action" "$rel" >> "$DEFAULT_ACTIONS"
+done < <(find "$SRC_ROOT" -type f -print | LC_ALL=C sort)
+
+# Format incoming sources in Docker before any project file is changed. Files
+# that the merge preserves are not formatted.
+FORMATTER="$SRC_ROOT/scripts/format_sources.generated.py"
+if [[ "${SERVICEGEN_MERGE_FORMAT:-1}" == 0 ]]; then
+    log "Formatting: disabled by SERVICEGEN_MERGE_FORMAT=0"
+elif [[ -f "$FORMATTER" ]]; then
+    log "Formatting incoming sources:"
+    FORMATTER_OUTPUT="$TMP_DIR/formatter.log"
+    FORMATTER_STATUS=0
+    python3 -B "$FORMATTER" --incoming "$SRC_ROOT" --project "$PROJECT_DIR" \
+        --actions "$DEFAULT_ACTIONS" > "$FORMATTER_OUTPUT" 2>&1 || FORMATTER_STATUS=$?
+    while IFS= read -r line || [[ -n "$line" ]]; do
+        if [[ "$FORMATTER_STATUS" -eq 0 ]]; then log "$line"; else log_error "$line"; fi
+    done < "$FORMATTER_OUTPUT"
+    if [[ "$FORMATTER_STATUS" -ne 0 ]]; then
+        log_error "The project was not changed. Start Docker and repeat the merge, or set SERVICEGEN_MERGE_FORMAT=0 to merge unformatted sources."
+        exit 1
+    fi
+fi
+
+# Resolve every per-file hook before changing the project. A failing hook thus
+# cannot leave a partially applied merge behind.
+while IFS= read -r src; do
+    rel="${src#"$SRC_ROOT"/}"
+    dst="$PROJECT_DIR/$rel"
+    decision="$TMP_DIR/decisions/$rel"
+    hook_output="$TMP_DIR/hook-output/$rel"
+    mkdir -p "$(dirname "$decision")" "$(dirname "$hook_output")"
+
+    read -r default_action generated_flag overwrite_flag < "$TMP_DIR/defaults/$rel"
     action="$default_action"
 
     if [[ -x "$MERGE_FILE_HOOK" ]]; then

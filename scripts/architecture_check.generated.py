@@ -371,6 +371,24 @@ def restore_task_layout(document: str, template: str) -> str:
     return document
 
 
+def split_appended_text(document: str, baseline: str) -> tuple[str, str]:
+    """Separate what a user wrote after the last generated line.
+
+    A text merge treats that text and a generated line added near the end of the
+    checklist as one conflicting change, even when only a final newline differs.
+    """
+    generated = normalize_task_layout(baseline).rstrip().splitlines()
+    if not generated:
+        return document, ""
+    remaining = generated.count(generated[-1])
+    lines = document.splitlines(keepends=True)
+    for index, line in enumerate(normalize_task_layout(document).splitlines()):
+        remaining -= line == generated[-1]
+        if not remaining:
+            return "".join(lines[:index + 1]).rstrip("\n"), "".join(lines[index + 1:])
+    return document, ""
+
+
 def prepare_spec_merge(project: Path, incoming: Path):
     """Merge task checklists by identity in the extracted archive before installation.
 
@@ -421,12 +439,13 @@ def prepare_spec_merge(project: Path, incoming: Path):
             if baseline:
                 baseline = baseline.replace("](../rules.md)", "](../../rules.md)")
         old_unchecked = stable_document(old_document)
-        example = None
+        example, appended = None, ""
         if baseline:
             old_document, example = merge_call_example(old_document, baseline, fresh)
+            generated, appended = split_appended_text(old_document, baseline)
             with tempfile.TemporaryDirectory(prefix="sa-spec-merge-") as temporary:
                 paths = [Path(temporary) / name for name in ("current", "base", "incoming")]
-                for path, content in zip(paths, (normalize_task_layout(old_document), normalize_task_layout(baseline), normalize_task_layout(fresh))):
+                for path, content in zip(paths, (normalize_task_layout(text).rstrip() for text in (generated, baseline, fresh))):
                     path.write_text(content, encoding="utf-8")
                 result = subprocess.run(["git", "merge-file", "--stdout", *map(str, paths)], capture_output=True, text=True, check=False)
                 if result.returncode:
@@ -442,6 +461,8 @@ def prepare_spec_merge(project: Path, incoming: Path):
                                   else match.group(0))
         if example:
             merged = merged.replace(section(merged, CALL_EXAMPLE), example, 1)
+        if appended.strip():
+            merged = merged.rstrip() + "\n" + appended
         destination.write_text(merged, encoding="utf-8")
         old_relative = old_path.relative_to(project / "spec").as_posix()
         new_relative = task["path"].removeprefix("spec/")

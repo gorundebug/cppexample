@@ -3,16 +3,16 @@
 #include <functional>
 #include <memory>
 
-#include <userver/components/component_context.hpp>
-#include <userver/engine/task/task_with_result.hpp>
+#include <proto/inventoryserviceapi/processorderitem/processorderitem.pb.h>
 #include <handlers/order_service_api/processorder/requests.hpp>
 #include <handlers/order_service_api/processorder/responses.hpp>
 #include <proto/inventoryserviceapi/inventoryserviceapi.generated_client.usrv.pb.hpp>
-#include <proto/inventoryserviceapi/processorderitem/processorderitem.pb.h>
+#include <userver/components/component_context.hpp>
+#include <userver/engine/task/task_with_result.hpp>
 
+#include <servicelib/runtime/config/config.hpp>
 #include <servicelib/runtime/context.hpp>
 #include <servicelib/runtime/environment/environment.hpp>
-#include <servicelib/runtime/config/config.hpp>
 
 #include <example/model/types/order_item.hpp>
 #include <example/model/types/order_item_result.hpp>
@@ -29,22 +29,55 @@ class ProcessOrderItemSink;
 class ProcessOrderItems;
 class OrderProcessedEndpointSink;
 class SoftDeadline;
-}
+}  // namespace example::order_service::functions
 namespace example::order_service::app {
 struct ServiceMakers final {
   void initMakers(const userver::components::ComponentContext& components);
-  std::function<userver::engine::TaskWithResult<std::unique_ptr<functions::MapOrderItemResultToOrderState>>(servicelib::Context, const servicelib::config::MapStreamConfig&, servicelib::IServiceEnvironment&)> map_order_item_result_to_order_state;
-  std::function<userver::engine::TaskWithResult<std::unique_ptr<functions::MapToOrderProcessed>>(servicelib::Context, const servicelib::config::MapStreamConfig&, servicelib::IServiceEnvironment&)> map_to_order_processed;
-  std::function<userver::engine::TaskWithResult<std::unique_ptr<functions::MapToOrderState>>(servicelib::Context, const servicelib::config::MapStreamConfig&, servicelib::IServiceEnvironment&)> map_to_order_state;
-  std::function<userver::engine::TaskWithResult<std::unique_ptr<functions::ProcessOrderSource>>(servicelib::Context, const servicelib::config::HttpEndpointConfig&, servicelib::IServiceEnvironment&)> process_order;
-  std::function<userver::engine::TaskWithResult<std::unique_ptr<functions::ProcessOrderItemSink>>(servicelib::Context, const servicelib::config::GrpcEndpointConfig&, servicelib::IServiceEnvironment&)> process_order_item;
-  std::function<userver::engine::TaskWithResult<std::unique_ptr<functions::ProcessOrderItems>>(servicelib::Context, const servicelib::config::FlatMapStreamConfig&, servicelib::IServiceEnvironment&)> process_order_items;
-  std::function<userver::engine::TaskWithResult<std::unique_ptr<functions::OrderProcessedEndpointSink>>(servicelib::Context, const servicelib::config::KafkaEndpointConfig&, servicelib::IServiceEnvironment&)> publish_order_processed;
-  std::function<userver::engine::TaskWithResult<std::unique_ptr<functions::SoftDeadline>>(servicelib::Context, const servicelib::config::DelayStreamConfig&, servicelib::IServiceEnvironment&)> soft_deadline;
-    std::function<userver::engine::TaskWithResult<::inventoryserviceapi::InventoryServiceApiClient>(
-        servicelib::Context, servicelib::IServiceEnvironment&,
-        const servicelib::config::GrpcDataConnectorConfig&)> inventory_service_api_client;
-  
+  std::function<userver::engine::TaskWithResult<
+      std::unique_ptr<functions::MapOrderItemResultToOrderState>>(
+      servicelib::Context, const servicelib::config::MapStreamConfig&,
+      servicelib::IServiceEnvironment&)>
+      map_order_item_result_to_order_state;
+  std::function<userver::engine::TaskWithResult<
+      std::unique_ptr<functions::MapToOrderProcessed>>(
+      servicelib::Context, const servicelib::config::MapStreamConfig&,
+      servicelib::IServiceEnvironment&)>
+      map_to_order_processed;
+  std::function<userver::engine::TaskWithResult<
+      std::unique_ptr<functions::MapToOrderState>>(
+      servicelib::Context, const servicelib::config::MapStreamConfig&,
+      servicelib::IServiceEnvironment&)>
+      map_to_order_state;
+  std::function<userver::engine::TaskWithResult<
+      std::unique_ptr<functions::ProcessOrderSource>>(
+      servicelib::Context, const servicelib::config::HttpEndpointConfig&,
+      servicelib::IServiceEnvironment&)>
+      process_order;
+  std::function<userver::engine::TaskWithResult<
+      std::unique_ptr<functions::ProcessOrderItemSink>>(
+      servicelib::Context, const servicelib::config::GrpcEndpointConfig&,
+      servicelib::IServiceEnvironment&)>
+      process_order_item;
+  std::function<userver::engine::TaskWithResult<
+      std::unique_ptr<functions::ProcessOrderItems>>(
+      servicelib::Context, const servicelib::config::FlatMapStreamConfig&,
+      servicelib::IServiceEnvironment&)>
+      process_order_items;
+  std::function<userver::engine::TaskWithResult<
+      std::unique_ptr<functions::OrderProcessedEndpointSink>>(
+      servicelib::Context, const servicelib::config::KafkaEndpointConfig&,
+      servicelib::IServiceEnvironment&)>
+      publish_order_processed;
+  std::function<
+      userver::engine::TaskWithResult<std::unique_ptr<functions::SoftDeadline>>(
+          servicelib::Context, const servicelib::config::DelayStreamConfig&,
+          servicelib::IServiceEnvironment&)>
+      soft_deadline;
+  std::function<userver::engine::TaskWithResult<
+      ::inventoryserviceapi::InventoryServiceApiClient>(
+      servicelib::Context, servicelib::IServiceEnvironment&,
+      const servicelib::config::GrpcDataConnectorConfig&)>
+      inventory_service_api_client;
 };
 
 }  // namespace example::order_service::app

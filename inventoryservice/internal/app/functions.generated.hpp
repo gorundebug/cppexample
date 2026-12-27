@@ -11,7 +11,7 @@ namespace example::inventory_service::functions {
 class GetInventoryItemData;
 class GetInventoryItemError;
 class ProcessOrderItemSource;
-}
+}  // namespace example::inventory_service::functions
 namespace example::inventory_service::app {
 struct ServiceMakers;
 struct ServiceFunctions final {
@@ -19,7 +19,9 @@ struct ServiceFunctions final {
   ~ServiceFunctions();
   ServiceFunctions(ServiceFunctions&&) noexcept;
   ServiceFunctions& operator=(ServiceFunctions&&) noexcept;
-  void initFunctions(servicelib::Context context, const config::Config& cfg, servicelib::IServiceEnvironment& environment, ServiceMakers& makers);
+  void initFunctions(servicelib::Context context, const config::Config& cfg,
+                     servicelib::IServiceEnvironment& environment,
+                     ServiceMakers& makers);
   std::unique_ptr<functions::GetInventoryItemData> get_inventory_item_data;
   std::unique_ptr<functions::GetInventoryItemError> map_inventory_item_error;
   std::unique_ptr<functions::ProcessOrderItemSource> process_inventory_item;

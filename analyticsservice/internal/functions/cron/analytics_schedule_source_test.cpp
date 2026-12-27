@@ -10,7 +10,6 @@ struct ScheduleOutput {
   std::vector<std::string> values;
   void collect(servicelib::MessageContext, std::string value) {
     values.push_back(std::move(value));
-    
   }
 };
 }  // namespace
@@ -18,11 +17,13 @@ struct ScheduleOutput {
 TEST(AnalyticsScheduleSource, MapsScheduleIdentityToJob) {
   AnalyticsScheduleSource function;
   ScheduleOutput stream;
-  const servicelib::ScheduleTrigger trigger{"trigger-1", "analytics", {}, {}, servicelib::ScheduleBackend::kLocal};
+  const servicelib::ScheduleTrigger trigger{
+      "trigger-1", "analytics", {}, {}, servicelib::ScheduleBackend::kLocal};
   auto begin = function.beginRequest({}, stream);
   function.consumeMessage(begin.context, stream, begin.state, trigger);
   function.endRequest(begin.context, stream, {}, begin.state);
-  EXPECT_EQ(stream.values, std::vector<std::string>{"analytics:analytics:trigger-1"});
+  EXPECT_EQ(stream.values,
+            std::vector<std::string>{"analytics:analytics:trigger-1"});
 }
 
 }  // namespace example::analytics_service::functions

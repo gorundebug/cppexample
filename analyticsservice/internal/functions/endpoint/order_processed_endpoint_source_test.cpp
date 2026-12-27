@@ -16,8 +16,10 @@ struct TransportErrorStream {
 TEST(OrderProcessedEndpointSource, Contract) {
   static_assert(std::default_initializable<OrderProcessedEndpointSource>);
   TransportErrorStream stream;
-  const auto error = std::make_exception_ptr(std::runtime_error("broker unavailable"));
-  OrderProcessedEndpointSource{}.onError(servicelib::MessageContext{}, stream, error);
+  const auto error =
+      std::make_exception_ptr(std::runtime_error("broker unavailable"));
+  OrderProcessedEndpointSource{}.onError(servicelib::MessageContext{}, stream,
+                                         error);
   EXPECT_EQ(stream.error, error);
 }
 
