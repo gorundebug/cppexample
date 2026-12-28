@@ -43,8 +43,10 @@ If the inventory call fails, the caller returns a non-reserved PROCESSING_ERROR 
 - [x] Inspect input type `OrderItem` in `model_cpp/include/example/model/types/order_item.hpp`
 - [x] Inspect output type `OrderItemResult` in `model_cpp/include/example/model/types/order_item_result.hpp`
 - [x] Implement the C++ function object without retaining borrowed payload/context references
-- [ ] Run `make test`
-- [x] Implement meaningful assertions in `orderservice/internal/functions/endpoint/process_order_item_sink_test.cpp`
+- [x] Run `make test`
+- [x] Find the existing tests of this function and of the code you change; update those whose behaviour changed and delete those of removed behaviour
+- [x] Implement meaningful assertions in `orderservice/internal/functions/endpoint/process_order_item_sink_test.cpp`; create another test file only when no existing one fits
+- [x] If the function works with a database, broker, storage or another service, cover that with an integration test and run `make integration-test`
 - [x] Verify the endpoint/result lifecycle, including completion and error paths
 - [x] Re-read this checklist
 - [x] Answer the current review units via `make architecture-check ARCHITECTURE_CHECK_ARGS="--review-queue --task orderservice/cppUserver/endpoint/ProcessOrderItemSink/sink"` and record answers through the checker (task ledger `review-endpoint.ProcessOrderItemSink.md`, model ledgers per subject)

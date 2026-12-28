@@ -13,8 +13,10 @@ var _ temporalsource.EndpointHandler[SequentialActivityBEndpointSourceHandlerSta
 
 type SequentialActivityBEndpointSourceHandlerState struct{}
 
-// SequentialActivityBEndpointSource handles one value acquired from the Temporal endpoint before it
-// enters the ordinary runtime graph.
+// SequentialActivityBEndpointSource has this behaviour:
+//
+// Run sequential Activity B on the result of Activity A and return its result.
+// Use the stream ID as the job identity and pass the job through unchanged.
 type SequentialActivityBEndpointSource struct{}
 
 func (ep *SequentialActivityBEndpointSource) BeginRequest(ctx context.Context, _ temporalsource.StreamContext[string, string, error]) (context.Context, SequentialActivityBEndpointSourceHandlerState, error) {

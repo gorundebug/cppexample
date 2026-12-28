@@ -13,8 +13,10 @@ var _ temporalsource.EndpointHandler[ActivityJobEndpointSourceHandlerState, stri
 
 type ActivityJobEndpointSourceHandlerState struct{}
 
-// ActivityJobEndpointSource handles one value acquired from the Temporal endpoint before it
-// enters the ordinary runtime graph.
+// ActivityJobEndpointSource has this behaviour:
+//
+// Run one automation job as an on-demand Temporal Activity and return its result.
+// Use the stream ID as the job identity and pass the job through unchanged.
 type ActivityJobEndpointSource struct{}
 
 func (ep *ActivityJobEndpointSource) BeginRequest(ctx context.Context, _ temporalsource.StreamContext[string, string, error]) (context.Context, ActivityJobEndpointSourceHandlerState, error) {

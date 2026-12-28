@@ -6,7 +6,9 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 
+	"github.com/gorundebug/servicelib/runtime"
 	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 )
 
@@ -23,6 +25,15 @@ func TestScheduledWorkflowPause_Duration(t *testing.T) {
 }
 
 func TestScheduledWorkflowPause_DelayError(t *testing.T) {
-	f := &ScheduledWorkflowPause{}
-	f.DelayError(context.Background(), nil, "job", context.DeadlineExceeded, nil)
+	env := &delayListenerEnvironment{}
+	f, err := MakeScheduledWorkflowPause(t.Context(), &runtimecfg.DelayStreamConfig{
+		ID: 1,
+	}, env, nil)
+	require.NoError(t, err)
+	// The value is dropped, but the cause of the failure is logged.
+	f.DelayError(t.Context(), nil, "job", context.DeadlineExceeded, runtime.CollectFunc[string](func(context.Context, string) {
+		t.Fatal("a failed delay must drop the value")
+	}))
+	require.Len(t, env.logger.errors, 1)
+	require.ErrorIs(t, env.logger.errors[0], context.DeadlineExceeded)
 }

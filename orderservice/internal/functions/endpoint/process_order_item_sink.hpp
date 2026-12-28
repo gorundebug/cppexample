@@ -17,12 +17,24 @@
 
 #include <example/model/types/order_item.hpp>
 #include <example/model/types/order_item_result.hpp>
+#include <orderservice/internal/functions/log_error.hpp>
 
 namespace example::order_service::functions {
 
+// Reserve inventory for one order item using its order ID, item ID, SKU, and
+// quantity.
+// Return the available quantity, reservation outcome, and status. The caller
+// combines this response with the original identity, requested quantity, and
+// unit price.
+// If the inventory call fails, the caller returns a non-reserved
+// PROCESSING_ERROR result with the failure message.
+//
 // User-owned transport mapping. The generated endpoint owns request
 // correlation, cancellation, metrics and graceful shutdown.
 struct ProcessOrderItemSink final {
+  explicit ProcessOrderItemSink(servicelib::log::Logger& logger)
+      : logger_(&logger) {}
+
   struct State final {
     std::string order_id;
     std::string item_id;
@@ -79,13 +91,7 @@ struct ProcessOrderItemSink final {
                   std::exception_ptr error, State& state) const noexcept {
     if (!error) return;
     try {
-      std::string message{"unknown processing error"};
-      try {
-        std::rethrow_exception(error);
-      } catch (const std::exception& exception) {
-        message = exception.what();
-      } catch (...) {
-      }
+      LogError(*logger_, "order item request failed", error);
       stream_context.collect(std::move(context),
                              example::model::types::OrderItemResult{
                                  state.order_id,
@@ -96,12 +102,18 @@ struct ProcessOrderItemSink final {
                                  false,
                                  "PROCESSING_ERROR",
                                  state.unit_price,
-                                 std::move(message),
+                                 ErrorText(error),
                              });
     } catch (...) {
       // endRequest is noexcept by contract; downstream shutdown must continue.
+      LogError(*logger_, "order item failure was not delivered",
+               std::current_exception());
     }
   }
+
+ private:
+  // Owned by the environment, which outlives the function.
+  servicelib::log::Logger* logger_;
 };
 
 struct ProcessOrderItemSinkDependencies {};
@@ -117,8 +129,7 @@ MakeProcessOrderItemSink(servicelib::Context context,
       "maker-MakeProcessOrderItemSink",
       [context = std::move(context), &environment]() mutable {
         (void)context;
-        (void)environment;
-        return std::make_unique<ProcessOrderItemSink>();
+        return std::make_unique<ProcessOrderItemSink>(environment.getLogger());
       });
 }
 

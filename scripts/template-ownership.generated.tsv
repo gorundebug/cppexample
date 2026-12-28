@@ -13,6 +13,7 @@ generated	scripts/architecture-rules.generated.json
 generated	scripts/architecture_check.generated.py
 generated	scripts/architecture_review.py
 generated	scripts/architecture_syntax_generated.py
+generated	scripts/no-skipped-tests.generated.sh
 generated	spec/analyticsservice/analytics/implementation-order.md
 generated	spec/analyticsservice/analytics/task-analytics.CountOrderProcessed.md
 generated	spec/analyticsservice/analytics/task-endpoint.OrderProcessedEndpointSource.md

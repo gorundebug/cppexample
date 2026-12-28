@@ -19,6 +19,8 @@
 
 namespace example::analytics_service::functions {
 
+// Produce two order analytics events for the join examples: key high-value
+// with value 10 and key standard with value 1.
 struct AnalyticsOrdersSource final
     : public servicelib::datasource::localsource::DataProducer<
           example::analytics_service::types::AnalyticsEvent> {

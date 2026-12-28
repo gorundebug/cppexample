@@ -21,8 +21,10 @@ func MakeEndpointConsumerTemporalWorkflowScheduleSource[T, R, E any](
 	return datasource.TemporalScheduleEndpointConsumer(stream, function)
 }
 
-// TemporalWorkflowScheduleSource converts a scheduler trigger into zero or more values for the
-// existing typed input stream.
+// TemporalWorkflowScheduleSource has this behaviour:
+//
+// Create a job message for the durable scheduled firing: scheduled-workflow, the schedule ID and the trigger ID,
+// joined by colons.
 type TemporalWorkflowScheduleSource struct{}
 
 // TemporalWorkflowScheduleSourceHandlerState owns resources for one schedule invocation, never shared mutable state.

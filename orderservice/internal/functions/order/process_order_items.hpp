@@ -21,6 +21,9 @@
 
 namespace example::order_service::functions {
 
+// Emit every order item independently for inventory processing.
+// Preserve each item's data and assign the parent order ID.
+//
 // User-owned callable. Its operator is checked by servicelib::StreamFunction
 // when the generated stream graph binds it to an operator.
 struct ProcessOrderItems final {

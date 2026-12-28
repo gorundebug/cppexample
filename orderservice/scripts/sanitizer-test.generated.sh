@@ -77,11 +77,11 @@ docker compose -f docker-compose.cmake.generated.yml run --build --rm \
      asan)
        ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 \
        UBSAN_OPTIONS=halt_on_error=1 \
-         ctest --test-dir "$build_dir" --output-on-failure
+         ctest --test-dir "$build_dir" --output-on-failure -LE integration
        ;;
      tsan)
        TSAN_OPTIONS="halt_on_error=1:ignore_interceptors_accesses=1:suppressions=/opt/userver/cmake/tsan.suppressions.txt:allow_addr2line=1:external_symbolizer_path=/usr/bin/addr2line" \
-         ctest --test-dir "$build_dir" --output-on-failure
+         ctest --test-dir "$build_dir" --output-on-failure -LE integration
        ;;
    esac; fi
    if [[ "$SANITIZER_INTEGRATION" == "1" ]]; then

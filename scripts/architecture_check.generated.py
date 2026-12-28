@@ -25,6 +25,9 @@ if not CATALOG.is_file():
     CATALOG = Path(__file__).with_name("architecture-rules.json")
 INDEX = "spec/tasks.generated.json"
 INTEGRITY = "scripts/architecture-integrity.generated.json"
+MERGE_FILE_HOOK = "scripts/merge_file.sh"
+MERGE_POST_HOOK = "scripts/merge_post.sh"
+MERGE_POST_MANAGED = "scripts/merge-post-managed.txt"
 PROGRESS = "spec/progress.md"
 EVIDENCE = "spec/verification.json"
 CODE_SUFFIXES = {".go", ".py", ".ts", ".tsx", ".rs", ".cpp", ".cc", ".cxx", ".hpp", ".h", ".hh"}
@@ -45,6 +48,8 @@ VERIFICATION_COMMANDS = {
     "./scripts/python/test.generated.sh": ("make", "test"),
     "./scripts/test.generated.sh": ("make", "test"),
     "./scripts/python/typecheck.generated.sh": ("make", "python-lint"),
+    # The root target also checks the tasks, which cannot be complete yet.
+    "make lint": ("make", "python-lint"),
     "make build": ("make", "build"),
     "make integration-test": ("make", "integration-test"),
 }
@@ -124,7 +129,30 @@ def changed_files(project: Path, base: str | None) -> tuple[set[str], str | None
     return changed, revision
 
 
-def project_files(project: Path):
+def without_checklist_updates(project: Path, index: dict, changed: set[str], base: str | None) -> set[str]:
+    """A new generator version may add a checklist item to every task. That does
+    not change the function, so such a task needs no new verification by itself."""
+    paths = sorted(changed & {task["path"] for task in index["tasks"]})
+    if not base or not paths:
+        return changed
+    result = subprocess.run(["git", "-C", str(project), "cat-file", "--batch"], capture_output=True, check=False,
+                            input="".join(f"{base}:./{path}\n" for path in paths).encode())
+    data, position, unchanged = result.stdout, 0, set()
+    contract = lambda text: re.sub(r"^## Checklist[ \t]*\n.*?(?=^## |\Z)", "", text, count=1, flags=re.M | re.S)
+    for path in paths:
+        end = data.find(b"\n", position)
+        header = data[position:end].split()
+        position = end + 1
+        if len(header) != 3 or header[1] != b"blob":
+            continue
+        size = int(header[2])
+        if contract(data[position:position + size].decode("utf-8", "replace")) == contract(read_text(project / path)):
+            unchanged.add(path)
+        position += size + 1
+    return changed - unchanged
+
+
+def project_files(project: Path, include=None):
     # Git is preferable because it honors project-specific generated/build ignores.
     try:
         candidates = sorted(path_list(git(project, "ls-files", "--cached", "--others", "--exclude-standard", "-z", "--", ".")))
@@ -140,7 +168,7 @@ def project_files(project: Path):
         if relative.startswith("spec/") and relative != INDEX:
             continue
         file = Path(relative)
-        if file.suffix not in FINGERPRINT_SUFFIXES and file.name not in {"Makefile", "Dockerfile"}:
+        if file.suffix not in FINGERPRINT_SUFFIXES and file.name not in {"Makefile", "Dockerfile"} and not (include and include(relative)):
             continue
         path = confined(project, relative)
         if path.is_file() and not (project / relative).is_symlink():
@@ -214,12 +242,160 @@ class Report:
         return results
 
 
-def check_integrity(project: Path, report: Report):
-    report.check("SA-GENERATED-001")
+def integrity_manifest(project: Path) -> dict:
     manifest = read_json(confined(project, INTEGRITY))
     if manifest.get("schemaVersion") != "1.0" or not isinstance(manifest.get("files"), dict):
         raise ValueError(f"Unsupported integrity manifest: {INTEGRITY}")
-    for relative, expected in sorted(manifest["files"].items()):
+    return manifest
+
+
+def file_digest(path: Path) -> str | None:
+    return digest(path.read_bytes()) if path.is_file() else None
+
+
+def merge_hook_fingerprints(project: Path) -> dict:
+    return {name: file_digest(confined(project, name)) for name in
+            (MERGE_FILE_HOOK, MERGE_POST_HOOK, MERGE_POST_MANAGED)}
+
+
+def post_managed_paths(project: Path) -> set[str]:
+    paths = set()
+    for line in read_text(confined(project, MERGE_POST_MANAGED)).splitlines():
+        relative = line.strip()
+        if not relative or relative.startswith("#"):
+            continue
+        if Path(relative).is_absolute() or relative != Path(relative).as_posix() or ".." in Path(relative).parts:
+            raise ValueError(f"Invalid post-merge managed path: {relative}")
+        confined(project, relative)
+        paths.add(relative)
+    return paths
+
+
+def snapshot_merge_integrity(project: Path, incoming: Path) -> dict:
+    manifest = integrity_manifest(incoming)
+    if "hookOutputs" in manifest:
+        raise ValueError("An incoming generator archive must contain pristine integrity evidence")
+    for relative, expected in manifest["files"].items():
+        if file_digest(confined(incoming, relative)) != expected:
+            raise ValueError(f"Incoming generated content disagrees with integrity manifest: {relative}")
+    return {"files": manifest["files"], "hooks": merge_hook_fingerprints(project),
+            "postManaged": sorted(post_managed_paths(project))}
+
+
+def prepare_merge_integrity(project: Path, incoming: Path, decisions: Path, outputs: Path, approvals: Path, snapshot: Path) -> dict:
+    """Record selected bytes before installation. Only explicit hook actions
+    can replace a generated digest; ordinary preservation is not approval."""
+    before = read_json(snapshot)
+    if snapshot_merge_integrity(project, incoming) != before:
+        raise ValueError("Incoming integrity or merge hook configuration changed during file-hook resolution")
+    selected = {}
+    for relative, expected in sorted(before["files"].items()):
+        action = read_text(confined(decisions, relative)).strip()
+        approval = read_text(confined(approvals, relative)).strip()
+        entry = {"generated": expected, "selected": expected}
+        if approval == "12" and action in {"MRG", "ADD_HOOK"}:
+            actual = file_digest(confined(outputs, relative))
+            if actual is None:
+                raise ValueError(f"Missing selected merge hook output: {relative}")
+            entry["selected"] = actual
+            entry["fileHook"] = "transform"
+        elif approval == "10" and action == "SKP":
+            actual = file_digest(confined(project, relative))
+            if actual is not None:
+                entry["selected"] = actual
+                entry["fileHook"] = "preserve"
+        selected[relative] = entry
+    return {**before, "selected": selected}
+
+
+def capture_merge_post_inputs(project: Path, plan: dict) -> dict:
+    # A preserved file may already have drifted before the post hook starts.
+    # Do not let a declaration alone bless that earlier, unrelated change.
+    inputs = {relative: file_digest(confined(project, relative)) for relative in plan["postManaged"]
+              if relative in plan["selected"]}
+    return {**plan, "postInputs": inputs}
+
+
+def record_merge_integrity(project: Path, plan: dict, post_ran: bool):
+    """Called only after successful merge and self-update. Never rehash an
+    arbitrary working tree: a post-hook result requires exact declaration."""
+    manifest = integrity_manifest(project)
+    if manifest["files"] != plan["files"] or "hookOutputs" in manifest:
+        raise ValueError("Installed generator integrity manifest differs from incoming manifest")
+    current_hooks = merge_hook_fingerprints(project)
+    receipt = {}
+    for relative, entry in sorted(plan["selected"].items()):
+        selected = entry["selected"]
+        actual = file_digest(confined(project, relative))
+        if actual is None:
+            continue
+        result = {"generated": entry["generated"]}
+        if selected != entry["generated"] and "fileHook" in entry:
+            if current_hooks[MERGE_FILE_HOOK] != plan["hooks"][MERGE_FILE_HOOK]:
+                raise ValueError("File merge hook changed during merge")
+            result["fileHook"] = {"action": entry["fileHook"], "output": selected}
+        if actual != selected and post_ran and plan.get("postInputs", {}).get(relative) == selected:
+            if any(current_hooks[name] != plan["hooks"][name] for name in (MERGE_POST_HOOK, MERGE_POST_MANAGED)):
+                raise ValueError("Post-merge hook or managed output declaration changed during merge")
+            result["postHook"] = {"input": selected, "output": actual}
+            selected = actual
+        # Undeclared differences are deliberately not adopted. If an earlier
+        # approved transformation exists, its expected output still applies.
+        if "fileHook" in result or "postHook" in result:
+            receipt[relative] = result
+    if not receipt:
+        return
+    manifest["hookOutputs"] = {"schemaVersion": "1.0", "hooks": plan["hooks"], "files": receipt}
+    path = confined(project, INTEGRITY)
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as output:
+        json.dump(manifest, output, ensure_ascii=False, indent=2)
+        output.write("\n")
+        temporary = Path(output.name)
+    try:
+        temporary.chmod(path.stat().st_mode & 0o777)
+        temporary.replace(path)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def applied_integrity(project: Path, manifest: dict) -> dict:
+    """Verify the complete receipt chain and the exact hook/allowlist that
+    authorized each output. A stale receipt does not waive an integrity check."""
+    expected = manifest["files"].copy()
+    receipts = manifest.get("hookOutputs")
+    if receipts is None:
+        return expected
+    if not isinstance(receipts, dict) or receipts.get("schemaVersion") != "1.0" or not isinstance(receipts.get("files"), dict) or not isinstance(receipts.get("hooks"), dict):
+        raise ValueError("Invalid merge integrity receipt")
+    current = merge_hook_fingerprints(project)
+    declared = post_managed_paths(project)
+    for relative, entry in receipts["files"].items():
+        if relative not in expected or not isinstance(entry, dict) or entry.get("generated") != expected[relative]:
+            raise ValueError(f"Invalid merge integrity source: {relative}")
+        value = expected[relative]
+        file_hook = entry.get("fileHook")
+        post_hook = entry.get("postHook")
+        if file_hook is not None:
+            if not isinstance(file_hook, dict) or file_hook.get("action") not in {"preserve", "transform"} or not re.fullmatch(r"[a-f0-9]{64}", str(file_hook.get("output"))):
+                raise ValueError(f"Invalid file-hook integrity receipt: {relative}")
+            if current[MERGE_FILE_HOOK] is None or receipts["hooks"].get(MERGE_FILE_HOOK) != current[MERGE_FILE_HOOK]:
+                continue
+            value = file_hook["output"]
+        if post_hook is not None:
+            if not isinstance(post_hook, dict) or post_hook.get("input") != value or not re.fullmatch(r"[a-f0-9]{64}", str(post_hook.get("output"))):
+                raise ValueError(f"Invalid post-hook integrity receipt: {relative}")
+            if relative not in declared or any(current[name] is None or receipts["hooks"].get(name) != current[name] for name in (MERGE_POST_HOOK, MERGE_POST_MANAGED)):
+                expected[relative] = value
+                continue
+            value = post_hook["output"]
+        expected[relative] = value
+    return expected
+
+
+def check_integrity(project: Path, report: Report):
+    report.check("SA-GENERATED-001")
+    manifest = integrity_manifest(project)
+    for relative, expected in sorted(applied_integrity(project, manifest).items()):
         path = confined(project, relative)
         source = path.suffix in CODE_SUFFIXES and not relative.startswith("scripts/")
         if source:
@@ -389,6 +565,20 @@ def split_appended_text(document: str, baseline: str) -> tuple[str, str]:
     return document, ""
 
 
+def merge_task_text(current: str, base: str, incoming: str) -> str | None:
+    """Three-way merge; None means a conflict. Git is needed only when both sides changed."""
+    if incoming in (base, current):
+        return current
+    if current == base:
+        return incoming
+    with tempfile.TemporaryDirectory(prefix="sa-spec-merge-") as temporary:
+        paths = [Path(temporary) / name for name in ("current", "base", "incoming")]
+        for path, content in zip(paths, (current, base, incoming)):
+            path.write_text(content, encoding="utf-8")
+        result = subprocess.run(["git", "merge-file", "--stdout", *map(str, paths)], capture_output=True, text=True, check=False)
+        return None if result.returncode else result.stdout
+
+
 def prepare_spec_merge(project: Path, incoming: Path):
     """Merge task checklists by identity in the extracted archive before installation.
 
@@ -443,14 +633,10 @@ def prepare_spec_merge(project: Path, incoming: Path):
         if baseline:
             old_document, example = merge_call_example(old_document, baseline, fresh)
             generated, appended = split_appended_text(old_document, baseline)
-            with tempfile.TemporaryDirectory(prefix="sa-spec-merge-") as temporary:
-                paths = [Path(temporary) / name for name in ("current", "base", "incoming")]
-                for path, content in zip(paths, (normalize_task_layout(text).rstrip() for text in (generated, baseline, fresh))):
-                    path.write_text(content, encoding="utf-8")
-                result = subprocess.run(["git", "merge-file", "--stdout", *map(str, paths)], capture_output=True, text=True, check=False)
-                if result.returncode:
-                    raise ValueError(f"Task {task['path']} has overlapping changes in the generated and user-edited specification; reconcile the old task before merging")
-                merged = restore_task_layout(result.stdout, fresh)
+            merged = merge_task_text(*(normalize_task_layout(text).rstrip() for text in (generated, baseline, fresh)))
+            if merged is None:
+                raise ValueError(f"Task {task['path']} has overlapping changes in the generated and user-edited specification; reconcile the old task before merging")
+            merged = restore_task_layout(merged, fresh)
         else:
             merged = restore_task_layout(old_unchecked, fresh)
         checked = {item for status, item in CHECKBOX.findall(section(old_document, "Checklist")) if status.lower() == "x"}
@@ -691,7 +877,23 @@ def check_sources(project: Path, index: dict, report: Report, documents: dict, c
                              severity="error" if completing else "warning")
 
 
-def verification_commands(tasks: list[dict], documents: dict) -> list[tuple[str, ...]]:
+def check_tests(project: Path, index: dict, report: Report, changed: set[str]):
+    from architecture_review import TestInventory, is_runner
+    report.check("SA-TEST-002", "SA-TEST-003")
+    existing = defaultdict(list)
+    for code, relative, message in TestInventory(project, index["services"], project_files(project, is_runner)).problems():
+        if relative in changed:
+            report.issue(code, message, file=relative, severity="error")
+        else:
+            existing[code].append((relative, message))
+    # Tests that were already lost are one warning, not a stopped project.
+    for code, found in existing.items():
+        files = [relative for relative, _ in found]
+        diagnostic = report.issue(code, f"{found[0][1]} ({len(files)} existing files, listed with --format json)" if len(files) > 1 else found[0][1], file=files[0])
+        diagnostic["relatedFiles"] = files
+
+
+def verification_commands(tasks: list[dict], documents: dict, integration: bool = False) -> list[tuple[str, ...]]:
     if not tasks:
         raise ValueError("No tasks selected for verification")
     commands = set()
@@ -699,11 +901,14 @@ def verification_commands(tasks: list[dict], documents: dict) -> list[tuple[str,
         if documents.get(task["id"]) is None or not task.get("commands"):
             raise ValueError(f"Task has no valid generated verification commands: {task['path']}")
         commands.update(VERIFICATION_COMMANDS[command] for command in task["commands"])
+    if integration:
+        commands.add(VERIFICATION_COMMANDS["make integration-test"])
     return sorted(commands)
 
 
-def record_verification(project: Path, report: Report, tasks: list[dict], documents: dict, evidence: dict, revision: str) -> bool:
-    commands = verification_commands(tasks, documents)
+def record_verification(project: Path, report: Report, tasks: list[dict], documents: dict, evidence: dict, revision: str,
+                        integration: bool = False) -> bool:
+    commands = verification_commands(tasks, documents, integration)
     report.check("SA-TASK-002", "SA-TASK-003")
     if fingerprint(project) != revision:
         report.issue("SA-TASK-003", "Source files changed during verification; rerun verification after stopping code changes")
@@ -784,6 +989,11 @@ def main(argv=None) -> int:
     parser.add_argument("--format", choices=("human", "json"), default="human")
     parser.add_argument("--diagnostic-limit", type=int, help="Limit returned diagnostic details; full rule status and counts are retained")
     parser.add_argument("--prepare-spec-merge", type=Path, help=argparse.SUPPRESS)
+    parser.add_argument("--snapshot-merge-integrity", type=Path, help=argparse.SUPPRESS)
+    parser.add_argument("--prepare-merge-integrity", type=Path, nargs=5, help=argparse.SUPPRESS)
+    parser.add_argument("--record-merge-integrity", type=Path, help=argparse.SUPPRESS)
+    parser.add_argument("--capture-merge-post-inputs", type=Path, help=argparse.SUPPRESS)
+    parser.add_argument("--post-hook-ran", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--verification-plan", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--record-verification", help=argparse.SUPPRESS)
     parser.add_argument("--catalog", action="store_true", help="Print the complete versioned rule catalog")
@@ -797,6 +1007,22 @@ def main(argv=None) -> int:
     parser.add_argument("--subject", help="Select a stable review subject")
     parser.add_argument("--review-filter-stdin", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
+    if args.snapshot_merge_integrity or args.prepare_merge_integrity or args.capture_merge_post_inputs or args.record_merge_integrity:
+        try:
+            project = args.project.resolve()
+            if args.snapshot_merge_integrity:
+                print(json.dumps(snapshot_merge_integrity(project, args.snapshot_merge_integrity.resolve())))
+            elif args.prepare_merge_integrity:
+                inputs = [p.resolve() for p in args.prepare_merge_integrity]
+                print(json.dumps(prepare_merge_integrity(project, *inputs)))
+            elif args.capture_merge_post_inputs:
+                print(json.dumps(capture_merge_post_inputs(project, read_json(args.capture_merge_post_inputs))))
+            else:
+                record_merge_integrity(project, read_json(args.record_merge_integrity), args.post_hook_ran)
+            return 0
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            print(f"[SA-GENERATED-001] {error}", file=sys.stderr)
+            return 1
     if args.prepare_spec_merge:
         try:
             prepare_spec_merge(args.project.resolve(), args.prepare_spec_merge.resolve())
@@ -818,7 +1044,9 @@ def main(argv=None) -> int:
             raise ValueError(f"Unsupported architecture task index: {INDEX}")
         from architecture_review import ReviewQueue
         integrity = read_json(confined(project, INTEGRITY))["files"]
-        queue = ReviewQueue(project, index, catalog, project_files(project), integrity)
+        changed, base = changed_files(project, args.base)
+        changed = without_checklist_updates(project, index, changed, base)
+        queue = ReviewQueue(project, index, catalog, project_files(project), integrity, changed)
         if args.review_answer:
             raw = sys.stdin.read() if args.review_answer == "-" else args.review_answer
             answer = json.loads(raw)
@@ -857,7 +1085,7 @@ def main(argv=None) -> int:
             for task_id in unit["tasks"]
         }
         check_integrity(project, report)
-        changed, base = changed_files(project, args.base)
+        check_tests(project, index, report, changed)
         selected = [task for task in index["tasks"] if task["id"] in args.verify_task or task["path"] in args.verify_task]
         if set(args.verify_task) - {value for task in selected for value in (task["id"], task["path"])}:
             raise ValueError("Unknown task selection")
@@ -875,15 +1103,16 @@ def main(argv=None) -> int:
         if args.changed_only and report.analyzed_tasks < sum(bool(task.get("implementation")) for task in index["tasks"]):
             report.unverified.update({"SA-MAKER-001", "SA-MAKER-002", "SA-MAKER-004", "SA-MAKER-007", "SA-CONTEXT-001", "SA-TRANSPORT-001", "SA-CONFIG-001", "SA-TASK-005"})
         if selected:
+            integration = any(queue.needs_integration_test(task) for task in selected)
             blocking = [item for item in report.diagnostics if item["severity"] == "error" and item["code"] not in {"SA-TASK-002", "SA-TASK-003"}]
             if not blocking and args.verification_plan:
-                commands = verification_commands(selected, documents)
+                commands = verification_commands(selected, documents, integration)
                 print(f"fingerprint:{fingerprint(project)}")
                 for command in commands:
                     print(f"target:{command[-1]}")
                 return 0
             if not blocking and args.record_verification:
-                record_verification(project, report, selected, documents, evidence, args.record_verification)
+                record_verification(project, report, selected, documents, evidence, args.record_verification, integration)
                 final_task_report = Report(catalog)
                 final_task_report.review_pending_tasks = report.review_pending_tasks
                 _, _, counts, _ = check_tasks(project, index, final_task_report, changed,

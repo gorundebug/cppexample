@@ -12,10 +12,14 @@ import (
 
 var _ transformation.MapFunction[string, string] = (*ProcessScheduledActivity)(nil)
 
-// ProcessScheduledActivity
+// ProcessScheduledActivity has this behaviour:
+//
+// Record Activity progress with DurableCallHeartbeat, using the value processing: followed by the job. Return the job
+// prefixed with activity:processed:
 type ProcessScheduledActivity struct{}
 
 func (f *ProcessScheduledActivity) Map(ctx context.Context, _ runtime.Stream, value string, out runtime.Collect[string]) {
+	// The runtime itself reports a failed heartbeat.
 	_ = runtime.DurableCallHeartbeat(ctx, "processing:"+value)
 	out.Out(ctx, "activity:processed:"+value)
 }

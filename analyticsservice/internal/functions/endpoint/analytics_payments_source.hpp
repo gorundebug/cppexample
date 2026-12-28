@@ -19,6 +19,8 @@
 
 namespace example::analytics_service::functions {
 
+// Produce two payment analytics events for the join examples: key high-value
+// with value 20 and key standard with value 2.
 struct AnalyticsPaymentsSource final
     : public servicelib::datasource::localsource::DataProducer<
           example::analytics_service::types::AnalyticsEvent> {

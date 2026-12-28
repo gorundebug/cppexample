@@ -1,0 +1,33 @@
+# The integration test runs the whole example in its own Compose project. It
+# publishes no ports, so it works next to a running copy of the example.
+services:
+  analyticsservice:
+    ports: !reset []
+  automationservice:
+    ports: !reset []
+  inventoryservice:
+    ports: !reset []
+  orderservice:
+    ports: !reset []
+  redpanda:
+    ports: !reset []
+  temporal:
+    ports: !reset []
+  temporal-ui:
+    ports: !reset []
+  prometheus:
+    ports: !reset []
+  grafana:
+    ports: !reset []
+
+  integration-test:
+    image: ${DEPENDENCY_DOCKER_REGISTRY:-docker.io}/library/python:3.12-bookworm
+    profiles: ["integration-test"]
+    volumes:
+      - ./tests/integration/test_example.py:/test_example.py:ro
+    environment:
+      - PYTHONDONTWRITEBYTECODE=1
+      - PYTHONUNBUFFERED=1
+    command: ["python", "-m", "unittest", "-v", "/test_example.py"]
+    networks:
+      - app_net

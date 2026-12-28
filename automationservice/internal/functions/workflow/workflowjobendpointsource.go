@@ -13,8 +13,10 @@ var _ temporalsource.EndpointHandler[WorkflowJobEndpointSourceHandlerState, stri
 
 type WorkflowJobEndpointSourceHandlerState struct{}
 
-// WorkflowJobEndpointSource handles one value acquired from the Temporal endpoint before it
-// enters the ordinary runtime graph.
+// WorkflowJobEndpointSource has this behaviour:
+//
+// Run one automation job as an on-demand Temporal Workflow and return its result.
+// Use the stream ID as the job identity and pass the job through unchanged.
 type WorkflowJobEndpointSource struct{}
 
 func (ep *WorkflowJobEndpointSource) BeginRequest(ctx context.Context, _ temporalsource.StreamContext[string, string, error]) (context.Context, WorkflowJobEndpointSourceHandlerState, error) {

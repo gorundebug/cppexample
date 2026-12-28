@@ -2,10 +2,7 @@
 
 #include <chrono>
 #include <cstddef>
-#include <ctime>
-#include <iomanip>
 #include <memory>
-#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <tuple>
@@ -22,9 +19,16 @@
 
 #include <example/model/types/order_item_result.hpp>
 #include <orderservice/internal/types/order_state.hpp>
+#include "orderservice/internal/functions/now_string.hpp"
 
 namespace example::order_service::functions {
 
+// Produce an order result containing one inventory result and preserving its
+// order ID.
+// Mark it CONFIRMED when the item was reserved; otherwise mark it
+// PARTIALLY_CONFIRMED.
+// Record the time when this result is produced.
+//
 // User-owned callable. Its operator is checked by servicelib::StreamFunction
 // when the generated stream graph binds it to an operator.
 struct MapOrderItemResultToOrderState final {
@@ -40,23 +44,8 @@ struct MapOrderItemResultToOrderState final {
                 value.reserved ? "CONFIRMED" : "PARTIALLY_CONFIRMED",
                 {value},
                 0.0,
-                nowString(),
+                NowString(),
             });
-  }
-
- private:
-  static std::string nowString() {
-    const auto now =
-        std::chrono::system_clock::to_time_t(std::chrono::system_clock::now());
-    std::tm value{};
-#if defined(_WIN32)
-    gmtime_s(&value, &now);
-#else
-    gmtime_r(&now, &value);
-#endif
-    std::ostringstream output;
-    output << std::put_time(&value, "%Y-%m-%dT%H:%M:%SZ");
-    return output.str();
   }
 };
 

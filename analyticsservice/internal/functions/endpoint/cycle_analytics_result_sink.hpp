@@ -19,6 +19,8 @@
 
 namespace example::analytics_service::functions {
 
+// Accept only the terminal event of the feedback cycle, with key cycle and
+// value 3; return an error for any other event.
 struct CycleAnalyticsResultSink final {
   using State = std::monostate;
 

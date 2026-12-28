@@ -21,8 +21,10 @@ func MakeEndpointConsumerLocalScheduleSource[T, R, E any](
 	return datasource.GocronEndpointConsumer(stream, function)
 }
 
-// LocalScheduleSource converts a scheduler trigger into zero or more values for the
-// existing typed input stream.
+// LocalScheduleSource has this behaviour:
+//
+// Create a job message for the local scheduled firing: the word local, the schedule ID and the trigger ID, joined by
+// colons.
 type LocalScheduleSource struct{}
 
 // LocalScheduleSourceHandlerState owns resources for one schedule invocation, never shared mutable state.

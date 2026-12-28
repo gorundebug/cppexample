@@ -79,13 +79,13 @@ func (s *Service) buildWorkflowGraph(workflowCtx temporalworkflow.Context, ctx c
 	if err := s.makers.initMakers(ctx); err != nil {
 		return fmt.Errorf("init Workflow makers failed: %w", err)
 	}
-	if err := s.customMakersInit(ctx, env); err != nil {
+	if err := s.customWorkflowMakersInit(workflowCtx, ctx, env); err != nil {
 		return fmt.Errorf("custom Workflow makers failed: %w", err)
 	}
 	if err := s.functions.initWorkflowFunctions(workflowCtx, ctx, cfg, env, &s.makers); err != nil {
 		return fmt.Errorf("init Workflow functions failed: %w", err)
 	}
-	if err := s.customFunctionsInit(ctx); err != nil {
+	if err := s.customWorkflowFunctionsInit(workflowCtx, ctx); err != nil {
 		return fmt.Errorf("custom Workflow functions failed: %w", err)
 	}
 	if err := s.buildGraph(ctx, cfg, env); err != nil {

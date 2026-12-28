@@ -1,3 +1,6 @@
+#include <memory>
+#include <stdexcept>
+
 #include <gtest/gtest.h>
 
 #include "analyticsservice/internal/functions/substreamanalytics/invoke_analytics_substream.hpp"
@@ -34,6 +37,29 @@ TEST(InvokeAnalyticsSubstream, ForwardsResultAndSignalsCompletion) {
   EXPECT_EQ(out.values[0].key, "substream");
   EXPECT_EQ(out.values[0].total, 14);
   EXPECT_EQ(out.values[0].kind, "substream");
+}
+
+namespace {
+class FailingSubstream final
+    : public servicelib::ISubStream<types::AnalyticsEvent,
+                                    types::AnalyticsResult> {
+ public:
+  void consume(
+      servicelib::MessageContext, servicelib::Payload<types::AnalyticsEvent>,
+      std::shared_ptr<servicelib::SubStreamCollector<types::AnalyticsResult>>)
+      override {
+    throw std::runtime_error("substream unavailable");
+  }
+};
+}  // namespace
+
+TEST(InvokeAnalyticsSubstream, FailureReachesTheCaller) {
+  InvokeAnalyticsSubstream function(std::make_shared<FailingSubstream>());
+  test::Stream stream;
+  test::Collector<types::AnalyticsResult> out;
+  const types::AnalyticsEvent value{"substream", 7, "input"};
+  EXPECT_THROW(function({}, stream, value, out), std::runtime_error);
+  EXPECT_TRUE(out.values.empty());
 }
 
 }  // namespace example::analytics_service::functions

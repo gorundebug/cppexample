@@ -169,78 +169,267 @@ for active_list in "$ACTIVE_OVERWRITE_LIST"; do
     done < "$active_list"
 done
 
-is_overwrite_path() {
-    local path="$1"
-    local listed
-    for listed in "${OVERWRITE_PATHS[@]:-}"; do
-        [[ "$listed" == "$path" ]] && return 0
-    done
-    return 1
-}
-
-is_generated_path() {
-    [[ "$(basename "$1")" == *generated* ]]
-}
+OVERWRITE_PATHS_FILE="$TMP_DIR/overwrite-paths.txt"
+printf '%s\n' "${OVERWRITE_PATHS[@]:-}" > "$OVERWRITE_PATHS_FILE"
 
 # Explicit pack ownership takes precedence over the legacy basename heuristic.
-# Read both snapshots before merging: the installed manifest is needed to find
-# stale generated files that no longer occur in the incoming pack selection.
+# Keep the installed manifest: after the merge it is still needed to find stale
+# generated files that no longer occur in the incoming pack selection.
 TEMPLATE_OWNERSHIP_PATH="scripts/template-ownership.generated.tsv"
-INCOMING_TEMPLATE_POLICIES=()
-INCOMING_TEMPLATE_PATHS=()
-INSTALLED_TEMPLATE_POLICIES=()
-INSTALLED_TEMPLATE_PATHS=()
-load_template_ownership() {
-    local file="$1" target="$2" policy rel extra
-    [[ -f "$file" ]] || return 0
-    local header
-    IFS= read -r header < "$file" || true
-    if [[ "$header" != "# servicegen template ownership v1alpha1" ]]; then
-        log_error "[SG_MERGE_INVALID_PATH] unsupported template ownership manifest '$file'"
-        exit 1
-    fi
-    while IFS=$'\t' read -r policy rel extra || [[ -n "$policy$rel$extra" ]]; do
-        [[ -z "$policy$rel$extra" || "$policy" == \#* ]] && continue
-        if [[ "$policy" != "generated" && "$policy" != "create-only" ]] ||
-           [[ -n "$extra" || "$rel" == *$'\r'* || "$rel" == *'\'* ]] ||
-           ! validate_relative_path "$rel"; then
-            log_error "[SG_MERGE_INVALID_PATH] invalid template ownership entry in '$file'"
-            exit 1
-        fi
-        if [[ "$target" == "incoming" ]]; then
-            if [[ ! -f "$SRC_ROOT/$rel" ]]; then
-                log_error "[SG_MERGE_INVALID_PATH] template ownership references missing '$rel'"
-                exit 1
-            fi
-            INCOMING_TEMPLATE_POLICIES+=("$policy")
-            INCOMING_TEMPLATE_PATHS+=("$rel")
-        else
-            INSTALLED_TEMPLATE_POLICIES+=("$policy")
-            INSTALLED_TEMPLATE_PATHS+=("$rel")
-        fi
-    done < "$file"
-}
-load_template_ownership "$SRC_ROOT/$TEMPLATE_OWNERSHIP_PATH" incoming
-load_template_ownership "$PROJECT_DIR/$TEMPLATE_OWNERSHIP_PATH" installed
+INSTALLED_OWNERSHIP="$TMP_DIR/installed-ownership.tsv"
+if [[ -f "$PROJECT_DIR/$TEMPLATE_OWNERSHIP_PATH" ]]; then
+    cp "$PROJECT_DIR/$TEMPLATE_OWNERSHIP_PATH" "$INSTALLED_OWNERSHIP"
+fi
 
-template_policy() {
-    local rel="$1" target="$2" index
-    if [[ "$target" == "incoming" ]]; then
-        for ((index=0; index<${#INCOMING_TEMPLATE_PATHS[@]}; index++)); do
-            if [[ "${INCOMING_TEMPLATE_PATHS[index]}" == "$rel" ]]; then
-                printf '%s' "${INCOMING_TEMPLATE_POLICIES[index]}"
-                return 0
-            fi
-        done
-    else
-        for ((index=0; index<${#INSTALLED_TEMPLATE_PATHS[@]}; index++)); do
-            if [[ "${INSTALLED_TEMPLATE_PATHS[index]}" == "$rel" ]]; then
-                printf '%s' "${INSTALLED_TEMPLATE_POLICIES[index]}"
-                return 0
-            fi
-        done
-    fi
-    return 0
+# Decisions about thousands of files are made in one process. Starting programs
+# or scanning the ownership list for each file takes minutes in a large project.
+merge_plan() {
+    python3 -I -B - "$SRC_ROOT" "$PROJECT_DIR" "$TMP_DIR" \
+        "$SRC_ROOT/$TEMPLATE_OWNERSHIP_PATH" "$INSTALLED_OWNERSHIP" "$@" <<'PY'
+import errno
+import os
+import shutil
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+incoming, project, temporary = map(Path, sys.argv[1:4])
+incoming_ownership, installed_ownership = map(Path, sys.argv[4:6])
+command, *arguments = sys.argv[6:]
+sys.stdout.reconfigure(encoding="utf-8", errors="surrogateescape")
+sys.stderr.reconfigure(encoding="utf-8", errors="surrogateescape")
+IGNORED = {
+    ".git", ".servicegen", ".dependencies", ".artifacts", ".cache", ".venv",
+    ".local-dependencies", "__pycache__", "build", "dist", "dist-test",
+    "node_modules", "target", "tmp", "tools",
+}
+
+
+class MergeError(Exception):
+    def __init__(self, message, status=1):
+        super().__init__(message)
+        self.status = status
+
+
+def lines(path):
+    if not path.is_file():
+        return []
+    text = path.read_bytes().decode("utf-8", errors="surrogateescape")
+    return [line for line in text.split("\n") if line]
+
+
+def write_lines(path, values):
+    text = "".join(value + "\n" for value in values)
+    path.write_bytes(text.encode("utf-8", errors="surrogateescape"))
+
+
+def valid(relative):
+    return not (relative in ("", ".", "..") or relative.startswith(("/", "../"))
+                or "/../" in relative or relative.endswith("/.."))
+
+
+def ownership(path, root=None):
+    policies = {}
+    if not path.is_file():
+        return policies
+    entries = path.read_bytes().decode("utf-8", errors="surrogateescape").split("\n")
+    if entries[0] != "# servicegen template ownership v1alpha1":
+        raise MergeError(f"[SG_MERGE_INVALID_PATH] unsupported template ownership manifest '{path}'")
+    for entry in entries:
+        if not entry.strip("\t") or entry.startswith("#"):
+            continue
+        policy, _, relative = entry.partition("\t")
+        if policy not in ("generated", "create-only") or not valid(relative) or any(c in relative for c in "\t\r\\"):
+            raise MergeError(f"[SG_MERGE_INVALID_PATH] invalid template ownership entry in '{path}'")
+        if root and not (root / relative).is_file():
+            raise MergeError(f"[SG_MERGE_INVALID_PATH] template ownership references missing '{relative}'")
+        policies.setdefault(relative, policy)
+    return policies
+
+
+def files(root, ignored=()):
+    found = []
+    for directory, directories, names in os.walk(root):
+        directories[:] = [name for name in directories if name not in ignored]
+        for name in names:
+            path = os.path.join(directory, name)
+            if name not in ignored and os.path.isfile(path) and not os.path.islink(path):
+                found.append(os.path.relpath(path, root))
+    return sorted(found, key=os.fsencode)
+
+
+def is_generated(relative):
+    return "generated" in relative.rsplit("/", 1)[-1]
+
+
+def defaults(actions_path, flags_path, overwrite_path, prepared_path):
+    """Select the default action of every incoming file."""
+    policies = ownership(incoming_ownership, incoming)
+    ownership(installed_ownership)
+    overwrite, prepared = set(lines(Path(overwrite_path))), set(lines(Path(prepared_path)))
+    actions, flags = [], []
+    for relative in files(incoming):
+        if not valid(relative):
+            raise MergeError(f"[SG_MERGE_INVALID_PATH] invalid archive path '{relative}'")
+        policy = policies.get(relative)
+        if not (project / relative).is_file():
+            action = "ADD"
+        elif relative in prepared:
+            action = "UPD"
+        elif policy == "create-only":
+            action = "SKP"
+        elif policy == "generated" or is_generated(relative):
+            action = "UPD"
+        elif relative in overwrite:
+            action = "OVR"
+        else:
+            action = "SKP"
+        actions.append(f"{action}\t{relative}")
+        flags.append(f"{action}\t{int(is_generated(relative))}\t{int(relative in overwrite)}\t{relative}")
+    write_lines(Path(actions_path), actions)
+    write_lines(Path(flags_path), flags)
+
+
+def run_hook(hook, arguments, environment):
+    options = dict(env=environment, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    try:
+        return subprocess.run([hook, *arguments], check=False, **options)
+    except OSError as error:
+        if error.errno != errno.ENOEXEC:
+            raise MergeError(f"[SG_MERGE_HOOK_FAILED] cannot run '{hook}': {error}") from error
+        return subprocess.run(["bash", hook, *arguments], check=False, **options)
+
+
+def resolve(flags_path, decisions_path, hook, dry_run, jobs):
+    """Run the file hook for every incoming file and record the final actions."""
+    entries = [line.split("\t", 3) for line in lines(Path(flags_path))]
+    if not jobs.isdigit() or int(jobs) < 1:
+        raise MergeError("[SG_MERGE_INVALID_ARGUMENT] SERVICEGEN_MERGE_JOBS must be a positive number", 2)
+    roots = [temporary / name for name in ("decisions", "hook-output", "hook-approvals")]
+    for parent in {"", *(os.path.dirname(relative) for *_, relative in entries)}:
+        for root in roots:
+            (root / parent).mkdir(parents=True, exist_ok=True)
+    decisions, outputs, approvals = roots
+    environment = dict(os.environ, SERVICEGEN_MERGE_DRY_RUN=dry_run,
+                       SERVICEGEN_PROJECT_DIR=str(project), SERVICEGEN_INCOMING_ROOT=str(incoming))
+
+    def call(entry):
+        action, generated, overwrite, relative = entry
+        current = project / relative
+        return run_hook(hook, [relative, str(current) if current.is_file() else "", str(incoming / relative),
+                               str(outputs / relative), action, generated, overwrite], environment)
+
+    overrides, resolved = 0, []
+    executor = ThreadPoolExecutor(max_workers=int(jobs))
+    calls = [executor.submit(call, entry) for entry in entries] if hook else []
+    try:
+        for index, (default, _, _, relative) in enumerate(entries):
+            action, status, present = default, 0, (project / relative).is_file()
+            if hook:
+                result = calls[index].result()
+                status = result.returncode
+                message = result.stdout.decode("utf-8", errors="surrogateescape")
+                for line in message.removesuffix("\n").split("\n") if message else []:
+                    print(f"    hook[{relative}]: {line}")
+            if status == 10:
+                action = "SKP"
+            elif status == 11:
+                action = "OVR" if present else "ADD"
+            elif status == 12:
+                if not (outputs / relative).is_file():
+                    raise MergeError(f"[SG_MERGE_HOOK_OUTPUT_MISSING] hook for '{relative}' returned 12 but did not write '{outputs / relative}'")
+                action = "MRG" if present else "ADD_HOOK"
+            elif status:
+                status = status if status > 0 else 128 - status
+                raise MergeError(f"[SG_MERGE_HOOK_FAILED] hook for '{relative}' failed with exit code {status}", status)
+            overrides += action != default or action in ("MRG", "ADD_HOOK")
+            if status in (10, 12):
+                write_lines(approvals / relative, [str(status)])
+            write_lines(decisions / relative, [action])
+            resolved.append(f"{action}\t{relative}")
+    finally:
+        # After a failure the remaining hooks are not started.
+        for pending in calls:
+            pending.cancel()
+        executor.shutdown(wait=True)
+    write_lines(Path(decisions_path), resolved)
+    write_lines(temporary / "hook-overrides", [str(overrides)])
+
+
+def unchanged(source, target):
+    return (target.is_file() and source.stat().st_mode & 0o777 == target.stat().st_mode & 0o777
+            and source.stat().st_size == target.stat().st_size and source.read_bytes() == target.read_bytes())
+
+
+def install(decisions_path, events_path, changed_path, merge_script, dry_run):
+    """Install the selected files. A file with the same content and mode is not
+    written, so its time does not cause a rebuild of everything that uses it."""
+    counts = dict.fromkeys(("ADDED", "UPDATED", "OVERWRITTEN", "PRESERVED", "UNCHANGED"), 0)
+    counters = {"ADD": "ADDED", "ADD_HOOK": "ADDED", "UPD": "UPDATED", "OVR": "OVERWRITTEN", "MRG": "OVERWRITTEN"}
+    changed, events = [], []
+    for line in lines(Path(decisions_path)):
+        action, relative = line.split("\t", 1)
+        target = project / relative
+        events += [action, relative]
+        if action == "SKP":
+            present = target.is_file()
+            counts["PRESERVED"] += present
+            print(f"  SKP  {relative}" + ("" if present else " [hook]"))
+            continue
+        hook = action in ("MRG", "ADD_HOOK")
+        source = (temporary / "hook-output" if hook else incoming) / relative
+        same = unchanged(source, target)
+        print(f"  {action[:3]}  {relative}" + (" [hook]" if hook else "") + (" [unchanged]" if same else ""))
+        counts[counters[action]] += 1
+        counts["UNCHANGED"] += same
+        if same:
+            continue
+        changed.append(relative)
+        if dry_run == "1":
+            continue
+        if str(target) == merge_script:
+            # Bash is still reading this script; it is replaced at the end.
+            target = target.with_name(".merge-script.new")
+        try:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, target)
+            shutil.copymode(source, target)
+        except OSError as error:
+            raise MergeError(f"[SG_MERGE_INSTALL_FAILED] cannot install '{relative}': {error}") from error
+    write_lines(Path(changed_path), changed)
+    Path(events_path).write_bytes("".join(f"{item}\0" for item in events).encode("utf-8", errors="surrogateescape"))
+    write_lines(temporary / "install-counts", [" ".join(str(value) for value in counts.values())])
+
+
+def stale(result_path, overwrite_path, explicit):
+    """List managed project files that are absent from the archive."""
+    policies = {**ownership(installed_ownership), **ownership(incoming_ownership)}
+    overwrite = set(lines(Path(overwrite_path))) if explicit == "1" else set()
+    write_lines(Path(result_path), [
+        relative for relative in files(project, IGNORED)
+        if policies.get(relative) != "create-only"
+        and (policies.get(relative) == "generated" or is_generated(relative) or relative in overwrite)
+        and not (incoming / relative).is_file()
+    ])
+
+
+try:
+    {"defaults": defaults, "resolve": resolve, "install": install, "stale": stale}[command](*arguments)
+except MergeError as error:
+    sys.stdout.flush()
+    print(error, file=sys.stderr)
+    raise SystemExit(error.status)
+PY
+}
+
+# Run one planning step; its output and errors go to the merge log.
+run_merge_plan() {
+    local status=0 line
+    merge_plan "$@" > "$TMP_DIR/plan.out" 2> "$TMP_DIR/plan.err" || status=$?
+    while IFS= read -r line || [[ -n "$line" ]]; do log "$line"; done < "$TMP_DIR/plan.out"
+    while IFS= read -r line || [[ -n "$line" ]]; do log_error "$line"; done < "$TMP_DIR/plan.err"
+    if [[ "$status" -ne 0 ]]; then exit "$status"; fi
 }
 
 # These files are produced by language tools after the servicegen archive is
@@ -256,6 +445,7 @@ ADDED=0
 UPDATED=0
 OVERWRITTEN=0
 PRESERVED=0
+UNCHANGED=0
 STALE=0
 REMOVED=0
 HOOK_OVERRIDES=0
@@ -268,41 +458,19 @@ else
     log "Merging generated project:"
 fi
 
+# Verify the original generator archive before the trusted formatter changes
+# its managed source digests. No project hook has run yet.
+INTEGRITY_CHECKER="$SRC_ROOT/scripts/architecture_check.generated.py"
+INTEGRITY_SNAPSHOT="$TMP_DIR/integrity-snapshot.json"
+INTEGRITY_PLAN="$TMP_DIR/integrity-plan.json"
+if [[ -f "$SRC_ROOT/scripts/architecture-integrity.generated.json" && -f "$INTEGRITY_CHECKER" ]] && \
+   grep -Fq 'def snapshot_merge_integrity(' "$INTEGRITY_CHECKER"; then
+    python3 -B "$INTEGRITY_CHECKER" --project "$PROJECT_DIR" \
+        --snapshot-merge-integrity "$SRC_ROOT" > "$INTEGRITY_SNAPSHOT"
+fi
 # Select the default action of every incoming file.
 DEFAULT_ACTIONS="$TMP_DIR/default-actions.tsv"
-: > "$DEFAULT_ACTIONS"
-while IFS= read -r src; do
-    rel="${src#"$SRC_ROOT"/}"
-    validate_relative_path "$rel" || {
-        log_error "[SG_MERGE_INVALID_PATH] invalid archive path '$rel'"
-        exit 1
-    }
-    dst="$PROJECT_DIR/$rel"
-    generated_flag=0
-    overwrite_flag=0
-    if is_generated_path "$rel"; then generated_flag=1; fi
-    if is_overwrite_path "$rel"; then overwrite_flag=1; fi
-    ownership_policy="$(template_policy "$rel" incoming)"
-    if [[ ! -f "$dst" ]]; then
-        default_action="ADD"
-    elif grep -Fxq -- "$rel" "$PREPARED_TASKS"; then
-        default_action="UPD"
-    elif [[ "$ownership_policy" == "create-only" ]]; then
-        default_action="SKP"
-    elif [[ "$ownership_policy" == "generated" ]]; then
-        default_action="UPD"
-    elif [[ "$generated_flag" -eq 1 ]]; then
-        default_action="UPD"
-    elif [[ "$overwrite_flag" -eq 1 ]]; then
-        default_action="OVR"
-    else
-        default_action="SKP"
-    fi
-    default_file="$TMP_DIR/defaults/$rel"
-    mkdir -p "$(dirname "$default_file")"
-    printf '%s %s %s\n' "$default_action" "$generated_flag" "$overwrite_flag" > "$default_file"
-    printf '%s\t%s\n' "$default_action" "$rel" >> "$DEFAULT_ACTIONS"
-done < <(find "$SRC_ROOT" -type f -print | LC_ALL=C sort)
+run_merge_plan defaults "$DEFAULT_ACTIONS" "$TMP_DIR/default-flags.tsv" "$OVERWRITE_PATHS_FILE" "$PREPARED_TASKS"
 
 # Format incoming sources in Docker before any project file is changed. Files
 # that the merge preserves are not formatted.
@@ -324,134 +492,51 @@ elif [[ -f "$FORMATTER" ]]; then
     fi
 fi
 
+# The released formatter updates the incoming manifest to the formatted
+# generated bytes. Verify that exact baseline before resolving project hooks;
+# never derive it from installed project files.
+if [[ -f "$INTEGRITY_SNAPSHOT" ]]; then
+    python3 -B "$INTEGRITY_CHECKER" --project "$PROJECT_DIR" \
+        --snapshot-merge-integrity "$SRC_ROOT" > "$INTEGRITY_SNAPSHOT"
+fi
+
 # Resolve every per-file hook before changing the project. A failing hook thus
-# cannot leave a partially applied merge behind.
-while IFS= read -r src; do
-    rel="${src#"$SRC_ROOT"/}"
-    dst="$PROJECT_DIR/$rel"
-    decision="$TMP_DIR/decisions/$rel"
-    hook_output="$TMP_DIR/hook-output/$rel"
-    mkdir -p "$(dirname "$decision")" "$(dirname "$hook_output")"
+# cannot leave a partially applied merge behind. Hooks of different files run in
+# parallel; SERVICEGEN_MERGE_JOBS=1 runs them one by one in path order.
+log "Resolving file hooks:"
+HOOK_APPROVALS="$TMP_DIR/hook-approvals"
+DECISIONS="$TMP_DIR/decisions.tsv"
+ACTIVE_FILE_HOOK=""
+if [[ -x "$MERGE_FILE_HOOK" ]]; then ACTIVE_FILE_HOOK="$MERGE_FILE_HOOK"; fi
+run_merge_plan resolve "$TMP_DIR/default-flags.tsv" "$DECISIONS" "$ACTIVE_FILE_HOOK" "$DRY_RUN" "${SERVICEGEN_MERGE_JOBS:-8}"
+read -r HOOK_OVERRIDES < "$TMP_DIR/hook-overrides"
 
-    read -r default_action generated_flag overwrite_flag < "$TMP_DIR/defaults/$rel"
-    action="$default_action"
+# Capture the pristine generated digests and the exact selected hook output
+# before installation. The installed architecture checker must not adopt a
+# hash merely because a file happens to be present in the working tree.
+if [[ -f "$INTEGRITY_SNAPSHOT" ]]; then
+    python3 -B "$INTEGRITY_CHECKER" --project "$PROJECT_DIR" \
+        --prepare-merge-integrity "$SRC_ROOT" "$TMP_DIR/decisions" "$TMP_DIR/hook-output" "$HOOK_APPROVALS" "$INTEGRITY_SNAPSHOT" > "$INTEGRITY_PLAN"
+fi
 
-    if [[ -x "$MERGE_FILE_HOOK" ]]; then
-        current_path=""
-        if [[ -f "$dst" ]]; then current_path="$dst"; fi
-        hook_log="$TMP_DIR/file-hook.log"
-        : > "$hook_log"
-        hook_status=0
-        SERVICEGEN_MERGE_DRY_RUN="$DRY_RUN" \
-        SERVICEGEN_PROJECT_DIR="$PROJECT_DIR" \
-        SERVICEGEN_INCOMING_ROOT="$SRC_ROOT" \
-            "$MERGE_FILE_HOOK" \
-            "$rel" "$current_path" "$src" "$hook_output" \
-            "$default_action" "$generated_flag" "$overwrite_flag" \
-            > "$hook_log" 2>&1 || hook_status=$?
-        while IFS= read -r line || [[ -n "$line" ]]; do
-            log "    hook[$rel]: $line"
-        done < "$hook_log"
-        case "$hook_status" in
-            0) ;;
-            10) action="SKP" ;;
-            11)
-                if [[ -f "$dst" ]]; then action="OVR"; else action="ADD"; fi
-                ;;
-            12)
-                if [[ ! -f "$hook_output" ]]; then
-                    log_error "[SG_MERGE_HOOK_OUTPUT_MISSING] hook for '$rel' returned 12 but did not write '$hook_output'"
-                    exit 1
-                fi
-                if [[ -f "$dst" ]]; then action="MRG"; else action="ADD_HOOK"; fi
-                ;;
-            *)
-                log_error "[SG_MERGE_HOOK_FAILED] hook for '$rel' failed with exit code $hook_status"
-                exit "$hook_status"
-                ;;
-        esac
-    fi
-    if [[ "$action" != "$default_action" || "$action" == "MRG" || "$action" == "ADD_HOOK" ]]; then
-        HOOK_OVERRIDES=$((HOOK_OVERRIDES + 1))
-    fi
-    printf '%s\n' "$action" > "$decision"
-done < <(find "$SRC_ROOT" -type f -print | LC_ALL=C sort)
-
-while IFS= read -r src; do
-    rel="${src#"$SRC_ROOT"/}"
-    dst="$PROJECT_DIR/$rel"
-    action="$(cat "$TMP_DIR/decisions/$rel")"
-    selected_src="$src"
-    if [[ "$action" == "MRG" || "$action" == "ADD_HOOK" ]]; then
-        selected_src="$TMP_DIR/hook-output/$rel"
-    fi
-
-    if [[ "$action" == "ADD" || "$action" == "ADD_HOOK" ]]; then
-        if [[ "$action" == "ADD_HOOK" ]]; then log "  ADD  $rel [hook]"; else log "  ADD  $rel"; fi
-        ADDED=$((ADDED + 1))
-        if [[ "$DRY_RUN" -eq 0 ]]; then
-            mkdir -p "$(dirname "$dst")"
-            cp -p "$selected_src" "$dst"
-            touch "$dst"
-        fi
-    elif [[ "$action" == "UPD" ]]; then
-        log "  UPD  $rel"
-        UPDATED=$((UPDATED + 1))
-        if [[ "$DRY_RUN" -eq 0 ]]; then
-            if [[ "$dst" == "$SCRIPT_DIR/merge.generated.sh" ]]; then
-                SELF_UPDATE="$SCRIPT_DIR/.merge-script.new"
-                cp -p "$selected_src" "$SELF_UPDATE"
-                touch "$SELF_UPDATE"
-            else
-                cp -p "$selected_src" "$dst"
-                touch "$dst"
-            fi
-        fi
-    elif [[ "$action" == "OVR" || "$action" == "MRG" ]]; then
-        if [[ "$action" == "MRG" ]]; then log "  MRG  $rel [hook]"; else log "  OVR  $rel"; fi
-        OVERWRITTEN=$((OVERWRITTEN + 1))
-        if [[ "$DRY_RUN" -eq 0 ]]; then
-            if [[ "$dst" == "$SCRIPT_DIR/merge.generated.sh" ]]; then
-                SELF_UPDATE="$SCRIPT_DIR/.merge-script.new"
-                cp -p "$selected_src" "$SELF_UPDATE"
-                touch "$SELF_UPDATE"
-            else
-                cp -p "$selected_src" "$dst"
-                touch "$dst"
-            fi
-        fi
-    elif [[ "$action" == "SKP" ]]; then
-        if [[ -f "$dst" ]]; then
-            log "  SKP  $rel"
-            PRESERVED=$((PRESERVED + 1))
-        else
-            log "  SKP  $rel [hook]"
-        fi
-    else
-        log_error "[SG_MERGE_HOOK_INVALID_ACTION] invalid resolved action '$action' for '$rel'"
-        exit 1
-    fi
-    printf '%s\0%s\0' "$action" "$rel" >> "$REPORT_EVENTS"
-done < <(find "$SRC_ROOT" -type f -print | LC_ALL=C sort)
+CHANGED_FILES="$TMP_DIR/changed-files.txt"
+rm -f "$SCRIPT_DIR/.merge-script.new"
+run_merge_plan install "$DECISIONS" "$REPORT_EVENTS" "$CHANGED_FILES" "$SCRIPT_DIR/merge.generated.sh" "$DRY_RUN"
+read -r ADDED UPDATED OVERWRITTEN PRESERVED UNCHANGED < "$TMP_DIR/install-counts"
+if [[ -f "$SCRIPT_DIR/.merge-script.new" ]]; then SELF_UPDATE="$SCRIPT_DIR/.merge-script.new"; fi
 
 if [[ -n "$EXPLICIT_OVERWRITE_LIST" ]]; then
     log "Checking for stale generated or explicitly managed files:"
 else
     log "Checking for stale generated files:"
 fi
-while IFS= read -r current; do
-    rel="${current#"$PROJECT_DIR"/}"
-    ownership_policy="$(template_policy "$rel" incoming)"
-    if [[ -z "$ownership_policy" ]]; then
-        ownership_policy="$(template_policy "$rel" installed)"
-    fi
-    [[ "$ownership_policy" == "create-only" ]] && continue
-    if [[ "$ownership_policy" != "generated" ]] && ! is_generated_path "$rel" && \
-        { [[ -z "$EXPLICIT_OVERWRITE_LIST" ]] || ! is_overwrite_path "$rel"; }; then
-        continue
-    fi
-    is_external_generated_output "$rel" && continue
-    if [[ ! -f "$SRC_ROOT/$rel" ]]; then
+EXPLICIT_LIST=0
+if [[ -n "$EXPLICIT_OVERWRITE_LIST" ]]; then EXPLICIT_LIST=1; fi
+STALE_CANDIDATES="$TMP_DIR/stale-candidates.txt"
+run_merge_plan stale "$STALE_CANDIDATES" "$OVERWRITE_PATHS_FILE" "$EXPLICIT_LIST"
+while IFS= read -r rel; do
+    current="$PROJECT_DIR/$rel"
+    if ! is_external_generated_output "$rel"; then
         log "  STALE $rel"
         STALE=$((STALE + 1))
         printf 'STALE\0%s\0' "$rel" >> "$REPORT_EVENTS"
@@ -464,25 +549,7 @@ while IFS= read -r current; do
             REMOVED=$((REMOVED + 1))
         fi
     fi
-done < <(
-    find "$PROJECT_DIR" \
-        \( -name .git -o \
-           -name .servicegen -o \
-           -name .dependencies -o \
-           -name .artifacts -o \
-           -name .cache -o \
-           -name .venv -o \
-           -name .local-dependencies -o \
-           -name __pycache__ -o \
-           -name build -o \
-           -name dist -o \
-           -name dist-test -o \
-           -name node_modules -o \
-           -name target -o \
-           -name tmp -o \
-           -name tools \) -prune -o \
-        -type f -print | LC_ALL=C sort
-)
+done < "$STALE_CANDIDATES"
 if [[ "$STALE" -eq 0 ]]; then
     log "  none"
 elif [[ "$REMOVE_STALE" -eq 0 ]]; then
@@ -490,16 +557,24 @@ elif [[ "$REMOVE_STALE" -eq 0 ]]; then
 fi
 
 if [[ -x "$MERGE_POST_HOOK" ]]; then
-    POST_HOOK_OUTPUT="$TMP_DIR/post-hook.log"
-    POST_HOOK_STATUS=0
+    if [[ "$DRY_RUN" -eq 0 && -f "$INTEGRITY_PLAN" ]]; then
+        python3 -B "$INTEGRITY_CHECKER" --project "$PROJECT_DIR" \
+            --capture-merge-post-inputs "$INTEGRITY_PLAN" > "$TMP_DIR/integrity-post-plan.json"
+        mv "$TMP_DIR/integrity-post-plan.json" "$INTEGRITY_PLAN"
+    fi
+    log "Running the post-merge hook:"
+    # Show the output of a long hook while it runs.
+    set +e
     SERVICEGEN_MERGE_DRY_RUN="$DRY_RUN" \
     SERVICEGEN_PROJECT_DIR="$PROJECT_DIR" \
     SERVICEGEN_INCOMING_ROOT="$SRC_ROOT" \
+    SERVICEGEN_MERGE_CHANGED_FILES="$CHANGED_FILES" \
         "$MERGE_POST_HOOK" "$PROJECT_DIR" "$SRC_ROOT" \
-        > "$POST_HOOK_OUTPUT" 2>&1 || POST_HOOK_STATUS=$?
-    while IFS= read -r line || [[ -n "$line" ]]; do
-        log "    post-hook: $line"
-    done < "$POST_HOOK_OUTPUT"
+        2>&1 | while IFS= read -r line || [[ -n "$line" ]]; do
+            log "    post-hook: $line"
+        done
+    POST_HOOK_STATUS="${PIPESTATUS[0]}"
+    set -e
     if [[ "$POST_HOOK_STATUS" -ne 0 ]]; then
         log_error "[SG_MERGE_HOOK_FAILED] post-merge hook failed with exit code $POST_HOOK_STATUS"
         exit "$POST_HOOK_STATUS"
@@ -525,11 +600,22 @@ if [[ -f "$VALIDATOR" ]]; then
     done < "$VALIDATOR_OUTPUT"
 fi
 
+if [[ "$DRY_RUN" -eq 0 && -n "$SELF_UPDATE" ]]; then
+    mv "$SELF_UPDATE" "$SCRIPT_DIR/merge.generated.sh"
+fi
+
+if [[ "$DRY_RUN" -eq 0 && "$VALIDATION_STATUS" -eq 0 && -f "$INTEGRITY_PLAN" ]]; then
+    integrity_args=(--project "$PROJECT_DIR" --record-merge-integrity "$INTEGRITY_PLAN")
+    if [[ "$POST_HOOKS" -gt 0 ]]; then integrity_args+=(--post-hook-ran); fi
+    python3 -B "$INTEGRITY_CHECKER" "${integrity_args[@]}" || VALIDATION_STATUS=$?
+fi
+
 log ""
 log "Merge report:"
 log "  added: $ADDED"
 log "  generated updated: $UPDATED"
 log "  exception-list overwritten: $OVERWRITTEN"
+log "  already up to date, not written: $UNCHANGED"
 log "  user files preserved: $PRESERVED"
     log "  stale managed files: $STALE"
 log "  stale files removed: $REMOVED"
@@ -543,7 +629,7 @@ if [[ -n "$REPORT_JSON" ]]; then
     python3 - \
         "$REPORT_JSON" "$REPORT_EVENTS" "$DRY_RUN" "$REMOVE_STALE" \
         "$ADDED" "$UPDATED" "$OVERWRITTEN" "$PRESERVED" "$STALE" \
-        "$REMOVED" "$HOOK_OVERRIDES" "$POST_HOOKS" "$VALIDATION_STATUS" <<'PY'
+        "$REMOVED" "$HOOK_OVERRIDES" "$POST_HOOKS" "$VALIDATION_STATUS" "$UNCHANGED" <<'PY'
 import json
 import os
 import sys
@@ -563,6 +649,7 @@ from pathlib import Path
     hook_overrides,
     post_hooks,
     validation_status,
+    unchanged,
 ) = sys.argv[1:]
 parts = Path(events_path).read_bytes().split(b"\0")
 if parts and parts[-1] == b"":
@@ -587,6 +674,7 @@ payload = {
         "generatedUpdated": int(updated),
         "overwritten": int(overwritten),
         "preserved": int(preserved),
+        "unchanged": int(unchanged),
         "stale": int(stale),
         "removed": int(removed),
         "fileHookOverrides": int(hook_overrides),
@@ -601,10 +689,6 @@ temporary = target.with_name(f".{target.name}.tmp.{os.getpid()}")
 temporary.write_text(json.dumps(payload, sort_keys=True, separators=(",", ":")) + "\n")
 temporary.replace(target)
 PY
-fi
-
-if [[ "$DRY_RUN" -eq 0 && -n "$SELF_UPDATE" ]]; then
-    mv "$SELF_UPDATE" "$SCRIPT_DIR/merge.generated.sh"
 fi
 
 if [[ "$VALIDATION_STATUS" -ne 0 ]]; then

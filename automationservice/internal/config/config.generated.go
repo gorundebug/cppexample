@@ -2689,7 +2689,7 @@ func MakeConfig() *Config {
 				ValueType:           "AutomationJob",
 				FunctionPackage:     "automation",
 				FunctionName:        "ObserveFanoutActivityB",
-				FunctionDescription: "Observe the typed result returned by the Activity B fan-out branch.\n",
+				FunctionDescription: "Pass the result of the Activity B fan-out branch through unchanged.\n",
 			},
 
 			ObserveFanOutActivityC: cfg.MapStreamConfig{
@@ -2703,7 +2703,7 @@ func MakeConfig() *Config {
 				ValueType:           "AutomationJob",
 				FunctionPackage:     "automation",
 				FunctionName:        "ObserveFanoutActivityC",
-				FunctionDescription: "Observe the typed result returned by the Activity C fan-out branch.\n",
+				FunctionDescription: "Pass the result of the Activity C fan-out branch through unchanged.\n",
 			},
 
 			ObserveWorkflowResult: cfg.MapStreamConfig{
@@ -2731,7 +2731,7 @@ func MakeConfig() *Config {
 				ValueType:           "AutomationJob",
 				FunctionPackage:     "automation",
 				FunctionName:        "ProcessActivityJob",
-				FunctionDescription: "Record Activity progress with DurableCallHeartbeat and return the processed job result.\n",
+				FunctionDescription: "Record Activity progress with DurableCallHeartbeat, using the value processing: followed by the job. Return the job prefixed with activity:processed:\n",
 			},
 
 			ProcessFanOutActivityA: cfg.MapStreamConfig{
@@ -2745,7 +2745,7 @@ func MakeConfig() *Config {
 				ValueType:           "AutomationJob",
 				FunctionPackage:     "automation",
 				FunctionName:        "ProcessFanoutActivityA",
-				FunctionDescription: "Return Activity A's typed result before the Workflow Split.\n",
+				FunctionDescription: "Return the job prefixed with fanout:a: before the Workflow splits into two branches.\n",
 			},
 
 			ProcessFanOutActivityB: cfg.MapStreamConfig{
@@ -2759,7 +2759,7 @@ func MakeConfig() *Config {
 				ValueType:           "AutomationJob",
 				FunctionPackage:     "automation",
 				FunctionName:        "ProcessFanoutActivityB",
-				FunctionDescription: "Return Activity B's typed fan-out result.\n",
+				FunctionDescription: "Return the job prefixed with fanout:b: as the result of Activity B.\n",
 			},
 
 			ProcessFanOutActivityC: cfg.MapStreamConfig{
@@ -2773,7 +2773,7 @@ func MakeConfig() *Config {
 				ValueType:           "AutomationJob",
 				FunctionPackage:     "automation",
 				FunctionName:        "ProcessFanoutActivityC",
-				FunctionDescription: "Return Activity C's typed fan-out result.\n",
+				FunctionDescription: "Return the job prefixed with fanout:c: as the result of Activity C.\n",
 			},
 
 			ProcessScheduledActivity: cfg.MapStreamConfig{
@@ -2787,7 +2787,7 @@ func MakeConfig() *Config {
 				ValueType:           "AutomationJob",
 				FunctionPackage:     "automation",
 				FunctionName:        "ProcessScheduledActivity",
-				FunctionDescription: "Return the visible result of one scheduled Activity execution.\n",
+				FunctionDescription: "Record Activity progress with DurableCallHeartbeat, using the value processing: followed by the job. Return the job prefixed with activity:processed:\n",
 			},
 
 			ProcessScheduledWorkflow: cfg.MapStreamConfig{
@@ -2801,7 +2801,7 @@ func MakeConfig() *Config {
 				ValueType:           "AutomationJob",
 				FunctionPackage:     "automation",
 				FunctionName:        "ProcessScheduledWorkflow",
-				FunctionDescription: "Return the visible result of one scheduled Workflow execution.\n",
+				FunctionDescription: "Return the scheduled Workflow job prefixed with workflow:processed:\n",
 			},
 
 			ProcessSequentialActivityA: cfg.MapStreamConfig{
@@ -2815,7 +2815,7 @@ func MakeConfig() *Config {
 				ValueType:           "AutomationJob",
 				FunctionPackage:     "automation",
 				FunctionName:        "ProcessSequentialActivityA",
-				FunctionDescription: "Return sequential Activity A's typed result to its Temporal sink.\n",
+				FunctionDescription: "Return the job prefixed with sequential:a: as the result of Activity A.\n",
 			},
 
 			ProcessSequentialActivityB: cfg.MapStreamConfig{
@@ -2829,7 +2829,7 @@ func MakeConfig() *Config {
 				ValueType:           "AutomationJob",
 				FunctionPackage:     "automation",
 				FunctionName:        "ProcessSequentialActivityB",
-				FunctionDescription: "Return sequential Activity B's typed result to its Temporal sink.\n",
+				FunctionDescription: "Return the job prefixed with sequential:b: as the result of Activity B.\n",
 			},
 
 			ProcessWorkflowJob: cfg.MapStreamConfig{
@@ -2843,7 +2843,7 @@ func MakeConfig() *Config {
 				ValueType:           "AutomationJob",
 				FunctionPackage:     "automation",
 				FunctionName:        "ProcessWorkflowJob",
-				FunctionDescription: "Continue the Workflow as new once, then return its final result.\n",
+				FunctionDescription: "Continue the Workflow as new once with the job prefixed with continued: and then return the job without this prefix, prefixed with workflow:processed:\n",
 			},
 
 			ScheduledActivityPause: cfg.DelayStreamConfig{
@@ -3018,6 +3018,7 @@ func MakeConfig() *Config {
 				MaximumAttempts:             3,
 				FunctionName:                "ActivityJobEndpoint",
 				FunctionPackage:             "activity",
+				FunctionDescription:         "Run one automation job as an on-demand Temporal Activity and return its result.\nUse the stream ID as the job identity and pass the job through unchanged.\n",
 			},
 
 			FanOutActivityA: cfg.TemporalEndpointConfig{
@@ -3037,6 +3038,7 @@ func MakeConfig() *Config {
 				MaximumAttempts:             3,
 				FunctionName:                "FanoutActivityAEndpoint",
 				FunctionPackage:             "activity",
+				FunctionDescription:         "Run Activity A before the Workflow splits into two branches and return its result.\nUse the stream ID as the job identity and pass the job through unchanged.\n",
 			},
 
 			FanOutActivityB: cfg.TemporalEndpointConfig{
@@ -3056,6 +3058,7 @@ func MakeConfig() *Config {
 				MaximumAttempts:             3,
 				FunctionName:                "FanoutActivityBEndpoint",
 				FunctionPackage:             "activity",
+				FunctionDescription:         "Run Activity B for its fan-out branch and return its result.\nUse the stream ID as the job identity and pass the job through unchanged.\n",
 			},
 
 			FanOutActivityC: cfg.TemporalEndpointConfig{
@@ -3075,6 +3078,7 @@ func MakeConfig() *Config {
 				MaximumAttempts:             3,
 				FunctionName:                "FanoutActivityCEndpoint",
 				FunctionPackage:             "activity",
+				FunctionDescription:         "Run Activity C for its fan-out branch and return its result.\nUse the stream ID as the job identity and pass the job through unchanged.\n",
 			},
 
 			FanOutWorkflowJob: cfg.TemporalEndpointConfig{
@@ -3092,6 +3096,7 @@ func MakeConfig() *Config {
 				MaximumAttempts:            3,
 				FunctionName:               "FanoutWorkflowJobEndpoint",
 				FunctionPackage:            "workflow",
+				FunctionDescription:        "Start one automation job as a fan-out Temporal Workflow, which returns no result.\nUse the stream ID as the job identity and pass the job through unchanged.\n",
 			},
 
 			LocalSchedule: cfg.CronEndpointConfig{
@@ -3105,7 +3110,7 @@ func MakeConfig() *Config {
 				MissedRunPolicy:     api.ScheduleMissedRunPolicyFireOnce,
 				FunctionName:        "LocalSchedule",
 				FunctionPackage:     "cron",
-				FunctionDescription: "Create a job message identifying the local scheduled firing.\n",
+				FunctionDescription: "Create a job message for the local scheduled firing: the word local, the schedule ID and the trigger ID, joined by colons.\n",
 			},
 
 			SequentialActivityA: cfg.TemporalEndpointConfig{
@@ -3125,6 +3130,7 @@ func MakeConfig() *Config {
 				MaximumAttempts:             3,
 				FunctionName:                "SequentialActivityAEndpoint",
 				FunctionPackage:             "activity",
+				FunctionDescription:         "Run sequential Activity A for one Workflow job and return its result.\nUse the stream ID as the job identity and pass the job through unchanged.\n",
 			},
 
 			SequentialActivityB: cfg.TemporalEndpointConfig{
@@ -3144,6 +3150,7 @@ func MakeConfig() *Config {
 				MaximumAttempts:             3,
 				FunctionName:                "SequentialActivityBEndpoint",
 				FunctionPackage:             "activity",
+				FunctionDescription:         "Run sequential Activity B on the result of Activity A and return its result.\nUse the stream ID as the job identity and pass the job through unchanged.\n",
 			},
 
 			TemporalActivitySchedule: cfg.TemporalEndpointConfig{
@@ -3165,7 +3172,7 @@ func MakeConfig() *Config {
 				MaximumAttempts:             3,
 				FunctionName:                "TemporalActivitySchedule",
 				FunctionPackage:             "activity",
-				FunctionDescription:         "Create an Activity job message identifying the durable scheduled firing.\n",
+				FunctionDescription:         "Record a heartbeat with the value scheduled: followed by the trigger ID, then create a job message for the durable scheduled firing: scheduled-activity, the schedule ID and the trigger ID, joined by colons.\n",
 			},
 
 			TemporalWorkflowSchedule: cfg.TemporalEndpointConfig{
@@ -3185,7 +3192,7 @@ func MakeConfig() *Config {
 				MaximumAttempts:            3,
 				FunctionName:               "TemporalWorkflowSchedule",
 				FunctionPackage:            "workflow",
-				FunctionDescription:        "Create a Workflow job message identifying the durable scheduled firing.\n",
+				FunctionDescription:        "Create a job message for the durable scheduled firing: scheduled-workflow, the schedule ID and the trigger ID, joined by colons.\n",
 			},
 
 			WorkflowJob: cfg.TemporalEndpointConfig{
@@ -3203,6 +3210,7 @@ func MakeConfig() *Config {
 				MaximumAttempts:            3,
 				FunctionName:               "WorkflowJobEndpoint",
 				FunctionPackage:            "workflow",
+				FunctionDescription:        "Run one automation job as an on-demand Temporal Workflow and return its result.\nUse the stream ID as the job identity and pass the job through unchanged.\n",
 			},
 		},
 		Pools: struct {

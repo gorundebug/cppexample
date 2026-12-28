@@ -2,6 +2,7 @@
 
 #include <chrono>
 #include <cstddef>
+#include <exception>
 #include <memory>
 #include <stdexcept>
 #include <tuple>
@@ -16,15 +17,22 @@
 #include <servicelib/runtime/context.hpp>
 #include <servicelib/runtime/environment/environment.hpp>
 
+#include <analyticsservice/internal/functions/log_error.hpp>
 #include <analyticsservice/internal/types/analytics_event.hpp>
 #include <analyticsservice/internal/types/analytics_key.hpp>
 #include <analyticsservice/internal/types/analytics_result.hpp>
 
 namespace example::analytics_service::functions {
 
+// Join matching order and payment analytics events and emit their combined
+// total.
+//
 // User-owned callable. Its operator is checked by servicelib::StreamFunction
 // when the generated stream graph binds it to an operator.
 struct JoinOrderPaymentAnalytics final {
+  explicit JoinOrderPaymentAnalytics(servicelib::log::Logger& logger)
+      : logger_(&logger) {}
+
   template <typename Output>
   bool operator()(
       servicelib::MessageContext context, servicelib::IStream& stream,
@@ -33,7 +41,10 @@ struct JoinOrderPaymentAnalytics final {
                 std::vector<example::analytics_service::types::AnalyticsEvent>>&
           values,
       Output&& out, std::exception_ptr error) const {
-    if (error) return false;
+    if (error) {
+      LogError(*logger_, "join of order and payment failed", error);
+      return false;
+    }
     (void)stream;
     if (values.first.empty() || values.second.empty()) return false;
     std::forward<Output>(out).out(
@@ -43,6 +54,10 @@ struct JoinOrderPaymentAnalytics final {
             "join"});
     return true;
   }
+
+ private:
+  // Owned by the environment, which outlives the function.
+  servicelib::log::Logger* logger_;
 };
 
 struct JoinOrderPaymentAnalyticsDependencies {};
@@ -60,9 +75,9 @@ MakeJoinOrderPaymentAnalytics(
       "make-join_order_payment_analytics",
       [context = std::move(context), &environment]() mutable {
         (void)context;
-        (void)environment;
 
-        return std::make_unique<JoinOrderPaymentAnalytics>();
+        return std::make_unique<JoinOrderPaymentAnalytics>(
+            environment.getLogger());
       });
 }
 

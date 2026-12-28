@@ -4,7 +4,7 @@ dataConnectors:
             localSchedule:
                 enabled: true
                 functionDescription: |
-                    Create a job message identifying the local scheduled firing.
+                    Create a job message for the local scheduled firing: the word local, the schedule ID and the trigger ID, joined by colons.
                 functionInitializerGroup: ""
                 functionName: LocalSchedule
                 functionPackage: cron
@@ -32,7 +32,9 @@ dataConnectors:
                 activityHeartbeatTimeout: 5000
                 activityStartToCloseTimeout: 30000
                 enabled: true
-                functionDescription: ""
+                functionDescription: |
+                    Run one automation job as an on-demand Temporal Activity and return its result.
+                    Use the stream ID as the job identity and pass the job through unchanged.
                 functionInitializerGroup: ""
                 functionName: ActivityJobEndpoint
                 functionPackage: activity
@@ -52,7 +54,9 @@ dataConnectors:
                 activityHeartbeatTimeout: 5000
                 activityStartToCloseTimeout: 30000
                 enabled: true
-                functionDescription: ""
+                functionDescription: |
+                    Run Activity A before the Workflow splits into two branches and return its result.
+                    Use the stream ID as the job identity and pass the job through unchanged.
                 functionInitializerGroup: ""
                 functionName: FanoutActivityAEndpoint
                 functionPackage: activity
@@ -72,7 +76,9 @@ dataConnectors:
                 activityHeartbeatTimeout: 5000
                 activityStartToCloseTimeout: 30000
                 enabled: true
-                functionDescription: ""
+                functionDescription: |
+                    Run Activity B for its fan-out branch and return its result.
+                    Use the stream ID as the job identity and pass the job through unchanged.
                 functionInitializerGroup: ""
                 functionName: FanoutActivityBEndpoint
                 functionPackage: activity
@@ -92,7 +98,9 @@ dataConnectors:
                 activityHeartbeatTimeout: 5000
                 activityStartToCloseTimeout: 30000
                 enabled: true
-                functionDescription: ""
+                functionDescription: |
+                    Run Activity C for its fan-out branch and return its result.
+                    Use the stream ID as the job identity and pass the job through unchanged.
                 functionInitializerGroup: ""
                 functionName: FanoutActivityCEndpoint
                 functionPackage: activity
@@ -110,7 +118,9 @@ dataConnectors:
                 workflowExecutionTimeout: 60000
             fanOutWorkflowJob:
                 enabled: true
-                functionDescription: ""
+                functionDescription: |
+                    Start one automation job as a fan-out Temporal Workflow, which returns no result.
+                    Use the stream ID as the job identity and pass the job through unchanged.
                 functionInitializerGroup: ""
                 functionName: FanoutWorkflowJobEndpoint
                 functionPackage: workflow
@@ -131,7 +141,9 @@ dataConnectors:
                 activityHeartbeatTimeout: 5000
                 activityStartToCloseTimeout: 30000
                 enabled: true
-                functionDescription: ""
+                functionDescription: |
+                    Run sequential Activity A for one Workflow job and return its result.
+                    Use the stream ID as the job identity and pass the job through unchanged.
                 functionInitializerGroup: ""
                 functionName: SequentialActivityAEndpoint
                 functionPackage: activity
@@ -151,7 +163,9 @@ dataConnectors:
                 activityHeartbeatTimeout: 5000
                 activityStartToCloseTimeout: 30000
                 enabled: true
-                functionDescription: ""
+                functionDescription: |
+                    Run sequential Activity B on the result of Activity A and return its result.
+                    Use the stream ID as the job identity and pass the job through unchanged.
                 functionInitializerGroup: ""
                 functionName: SequentialActivityBEndpoint
                 functionPackage: activity
@@ -172,7 +186,7 @@ dataConnectors:
                 activityStartToCloseTimeout: 30000
                 enabled: true
                 functionDescription: |
-                    Create an Activity job message identifying the durable scheduled firing.
+                    Record a heartbeat with the value scheduled: followed by the trigger ID, then create a job message for the durable scheduled firing: scheduled-activity, the schedule ID and the trigger ID, joined by colons.
                 functionInitializerGroup: ""
                 functionName: TemporalActivitySchedule
                 functionPackage: activity
@@ -191,7 +205,7 @@ dataConnectors:
             temporalWorkflowSchedule:
                 enabled: true
                 functionDescription: |
-                    Create a Workflow job message identifying the durable scheduled firing.
+                    Create a job message for the durable scheduled firing: scheduled-workflow, the schedule ID and the trigger ID, joined by colons.
                 functionInitializerGroup: ""
                 functionName: TemporalWorkflowSchedule
                 functionPackage: workflow
@@ -210,7 +224,9 @@ dataConnectors:
                 workflowExecutionTimeout: 60000
             workflowJob:
                 enabled: true
-                functionDescription: ""
+                functionDescription: |
+                    Run one automation job as an on-demand Temporal Workflow and return its result.
+                    Use the stream ID as the job identity and pass the job through unchanged.
                 functionInitializerGroup: ""
                 functionName: WorkflowJobEndpoint
                 functionPackage: workflow
@@ -468,7 +484,7 @@ services:
                     valueType: automationJob
                 processActivityJob:
                     functionDescription: |
-                        Record Activity progress with DurableCallHeartbeat and return the processed job result.
+                        Record Activity progress with DurableCallHeartbeat, using the value processing: followed by the job. Return the job prefixed with activity:processed:
                     functionInitializerGroup: ""
                     functionModule: ""
                     functionName: ProcessActivityJob
@@ -486,7 +502,7 @@ services:
                     valueType: automationJob
                 processFanOutActivityA:
                     functionDescription: |
-                        Return Activity A's typed result before the Workflow Split.
+                        Return the job prefixed with fanout:a: before the Workflow splits into two branches.
                     functionInitializerGroup: ""
                     functionModule: ""
                     functionName: ProcessFanoutActivityA
@@ -504,7 +520,7 @@ services:
                     valueType: automationJob
                 processFanOutActivityB:
                     functionDescription: |
-                        Return Activity B's typed fan-out result.
+                        Return the job prefixed with fanout:b: as the result of Activity B.
                     functionInitializerGroup: ""
                     functionModule: ""
                     functionName: ProcessFanoutActivityB
@@ -522,7 +538,7 @@ services:
                     valueType: automationJob
                 processFanOutActivityC:
                     functionDescription: |
-                        Return Activity C's typed fan-out result.
+                        Return the job prefixed with fanout:c: as the result of Activity C.
                     functionInitializerGroup: ""
                     functionModule: ""
                     functionName: ProcessFanoutActivityC
@@ -557,7 +573,7 @@ services:
                     valueType: automationJob
                 observeFanOutActivityB:
                     functionDescription: |
-                        Observe the typed result returned by the Activity B fan-out branch.
+                        Pass the result of the Activity B fan-out branch through unchanged.
                     functionInitializerGroup: ""
                     functionModule: ""
                     functionName: ObserveFanoutActivityB
@@ -568,7 +584,7 @@ services:
                     valueType: automationJob
                 observeFanOutActivityC:
                     functionDescription: |
-                        Observe the typed result returned by the Activity C fan-out branch.
+                        Pass the result of the Activity C fan-out branch through unchanged.
                     functionInitializerGroup: ""
                     functionModule: ""
                     functionName: ObserveFanoutActivityC
@@ -584,7 +600,7 @@ services:
             scheduledActivity:
                 processScheduledActivity:
                     functionDescription: |
-                        Return the visible result of one scheduled Activity execution.
+                        Record Activity progress with DurableCallHeartbeat, using the value processing: followed by the job. Return the job prefixed with activity:processed:
                     functionInitializerGroup: ""
                     functionModule: ""
                     functionName: ProcessScheduledActivity
@@ -613,7 +629,7 @@ services:
             scheduledWorkflow:
                 processScheduledWorkflow:
                     functionDescription: |
-                        Return the visible result of one scheduled Workflow execution.
+                        Return the scheduled Workflow job prefixed with workflow:processed:
                     functionInitializerGroup: ""
                     functionModule: ""
                     functionName: ProcessScheduledWorkflow
@@ -648,7 +664,7 @@ services:
                     valueType: automationJob
                 processSequentialActivityA:
                     functionDescription: |
-                        Return sequential Activity A's typed result to its Temporal sink.
+                        Return the job prefixed with sequential:a: as the result of Activity A.
                     functionInitializerGroup: ""
                     functionModule: ""
                     functionName: ProcessSequentialActivityA
@@ -666,7 +682,7 @@ services:
                     valueType: automationJob
                 processSequentialActivityB:
                     functionDescription: |
-                        Return sequential Activity B's typed result to its Temporal sink.
+                        Return the job prefixed with sequential:b: as the result of Activity B.
                     functionInitializerGroup: ""
                     functionModule: ""
                     functionName: ProcessSequentialActivityB
@@ -746,7 +762,7 @@ services:
                     valueType: automationJob
                 processWorkflowJob:
                     functionDescription: |
-                        Continue the Workflow as new once, then return its final result.
+                        Continue the Workflow as new once with the job prefixed with continued: and then return the job without this prefix, prefixed with workflow:processed:
                     functionInitializerGroup: ""
                     functionModule: ""
                     functionName: ProcessWorkflowJob

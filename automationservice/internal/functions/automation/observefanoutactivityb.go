@@ -12,7 +12,9 @@ import (
 
 var _ transformation.MapFunction[string, string] = (*ObserveFanoutActivityB)(nil)
 
-// ObserveFanoutActivityB
+// ObserveFanoutActivityB has this behaviour:
+//
+// Pass the result of the Activity B fan-out branch through unchanged.
 type ObserveFanoutActivityB struct{}
 
 func (f *ObserveFanoutActivityB) Map(ctx context.Context, _ runtime.Stream, value string, out runtime.Collect[string]) {

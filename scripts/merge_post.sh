@@ -8,6 +8,14 @@
 # SERVICEGEN_MERGE_DRY_RUN is 1 for merge-check. A custom hook must only report
 # intended work in that mode and must not modify the project. Any non-zero exit
 # code aborts the merge before post-merge interface validation.
+# If the hook intentionally transforms generator-owned output, list each exact
+# project-relative path in scripts/merge-post-managed.txt. The integrity gate
+# records the actual changed declared outputs, not arbitrary working-tree edits.
+#
+# SERVICEGEN_MERGE_CHANGED_FILES is a file with the project-relative paths that
+# this merge added or changed, one per line. Use it only for steps that handle
+# each file on its own, such as formatting. Compilation, type checks and linters
+# need the whole project: a changed type can break a file that is not in the list.
 #
 # Ready-to-adapt examples (leave commented until needed):
 #

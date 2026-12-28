@@ -19,6 +19,8 @@
 
 namespace example::analytics_service::functions {
 
+// Accept only the two-way join results with key high-value and total 30 or key
+// standard and total 3; return an error for any other result.
 struct JoinedAnalyticsSink final {
   using State = std::monostate;
 

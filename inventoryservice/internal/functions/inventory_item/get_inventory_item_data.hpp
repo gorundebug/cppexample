@@ -23,6 +23,13 @@
 
 namespace example::inventory_service::functions {
 
+// Reserve the requested quantity without allowing concurrent orders to
+// overdraw stock.
+// On success, return CONFIRMED with the requested quantity available.
+// Otherwise return OUT_OF_STOCK with the current available quantity.
+// Preserve the order and item identity, requested quantity, and unit price.
+// The example starts with SKU-001: 100, SKU-002: 50, and SKU-003: 25.
+//
 // User-owned callable. Its operator is checked by servicelib::StreamFunction
 // when the generated stream graph binds it to an operator.
 struct GetInventoryItemData final {

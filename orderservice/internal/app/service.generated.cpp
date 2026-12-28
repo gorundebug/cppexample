@@ -162,6 +162,9 @@ void ServiceGenerated::stop(servicelib::Context context) noexcept {
   try {
     if (user_lifecycle_started_) {
       user_lifecycle_started_ = false;
+      // From the destructor this is only a fallback for a service that was not
+      // stopped: its derived part, with its own hook, no longer exists.
+      // NOLINTNEXTLINE(clang-analyzer-optin.cplusplus.VirtualCall)
       serviceStopping(shutdown_context);
     }
   } catch (const std::exception& ex) {

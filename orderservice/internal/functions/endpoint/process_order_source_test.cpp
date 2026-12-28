@@ -1,3 +1,4 @@
+#include <chrono>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -6,6 +7,7 @@
 #include <userver/utest/utest.hpp>
 
 #include "orderservice/internal/functions/endpoint/process_order_source.hpp"
+#include "orderservice/internal/functions/test_log.hpp"
 
 namespace example::order_service::functions {
 namespace {
@@ -46,7 +48,8 @@ constexpr auto kBody = R"({"customer_id":"customer","items":[
 ]})";
 
 UTEST(ProcessOrderSource, SharesOrderAndPreservesAggregatedResponse) {
-  ProcessOrderSource handler;
+  test::RecordingLogger logger;
+  ProcessOrderSource handler{logger};
   Collector stream;
   auto request = userver::server::http::HttpRequestBuilder{}
                      .SetMethod(userver::server::http::HttpMethod::kPost)
@@ -55,12 +58,14 @@ UTEST(ProcessOrderSource, SharesOrderAndPreservesAggregatedResponse) {
                      .Build();
   HandlerData data{*request, request->GetHttpResponse(), {}};
   auto begin = handler.beginRequest(servicelib::MessageContext{}, stream, data);
-  const Order* original = &begin.state.shared->order->get();
+  const Order* original = &begin.state.shared->order.get();
   const auto* original_items = original->items.data();
   auto result = std::make_shared<CallbackState>();
   handler.consumeMessage(begin.context, stream, begin.state, data,
                          Results{result});
-  ASSERT_TRUE(stream.received);
+  if (!stream.received) {
+    FAIL() << "the order was not sent";
+  }
   EXPECT_EQ(&stream.received->get(), original);
   EXPECT_EQ(stream.received->get().items.data(), original_items);
   EXPECT_EQ(stream.received->get().items.size(), 2);
@@ -99,7 +104,8 @@ UTEST(ProcessOrderSource, SharesOrderAndPreservesAggregatedResponse) {
 }
 
 UTEST(ProcessOrderSource, TimeoutKeepsOrderIdAndOriginalTotal) {
-  ProcessOrderSource handler;
+  test::RecordingLogger logger;
+  ProcessOrderSource handler{logger};
   Collector stream;
   auto request = userver::server::http::HttpRequestBuilder{}
                      .AddHeader("X-Request-ID", "order-timeout")
@@ -123,11 +129,15 @@ UTEST(ProcessOrderSource, TimeoutKeepsOrderIdAndOriginalTotal) {
 }
 
 UTEST(ProcessOrderSource, RejectsInvalidInputAndFinalizesFailedInvocation) {
-  ProcessOrderSource handler;
+  test::RecordingLogger logger;
+  ProcessOrderSource handler{logger};
   Collector stream;
   for (const auto* body :
        {"invalid", R"({"items":[]})",
-        R"({"items":[{"item_id":"one","sku":"SKU-001","quantity":0}]})"}) {
+        R"({"items":[{"item_id":"one","sku":"SKU-001","quantity":0}]})",
+        R"({"items":[{"item_id":"","sku":"SKU-001","quantity":1}]})",
+        R"({"items":[{"item_id":"one","sku":"SKU-001","quantity":1},
+                     {"item_id":"one","sku":"SKU-001","quantity":1}]})"}) {
     auto request = userver::server::http::HttpRequestBuilder{}
                        .SetBody(std::string{body})
                        .Build();
@@ -149,6 +159,52 @@ UTEST(ProcessOrderSource, RejectsInvalidInputAndFinalizesFailedInvocation) {
             userver::server::http::HttpStatus::kInternalServerError);
   const auto json = userver::formats::json::FromString(data.responseBody);
   EXPECT_EQ(json["error"].As<std::string>(), "internal server error");
+  EXPECT_EQ(logger.errors, std::vector<std::string>{"pipeline failed"});
+}
+
+UTEST(ProcessOrderSource, GeneratesOrderIdAndReturnsResultsBeforeTheTimeout) {
+  using namespace std::chrono_literals;
+  test::RecordingLogger logger;
+  ProcessOrderSource handler{logger};
+  Collector stream;
+  auto request = userver::server::http::HttpRequestBuilder{}
+                     .SetBody(std::string{kBody})
+                     .Build();
+  HandlerData data{*request, request->GetHttpResponse(), {}};
+  const auto started = std::chrono::steady_clock::now();
+  auto begin = handler.beginRequest({}, stream, data);
+  const auto deadline = begin.context.deadline();
+  if (!deadline) {
+    FAIL() << "the request has no deadline";
+  }
+  EXPECT_GE(*deadline - started, 5s);
+  EXPECT_LE(*deadline - started, 6s);
+  auto result = std::make_shared<CallbackState>();
+  handler.consumeMessage(begin.context, stream, begin.state, data,
+                         Results{result});
+  if (!stream.received) {
+    FAIL() << "the order was not sent";
+  }
+  const auto& order = stream.received->get();
+  EXPECT_FALSE(order.id.empty());
+  EXPECT_EQ(order.customer_id, "customer");
+  EXPECT_EQ(order.items[0].order_id, order.id);
+  EXPECT_EQ(order.items[0].sku, "SKU-001");
+  EXPECT_EQ(order.items[0].quantity, 2);
+  const OrderState first{
+      order.id,
+      "CONFIRMED",
+      {{order.id, "one", "SKU-001", 2, 2, true, "CONFIRMED", 10, {}}},
+      20,
+      {}};
+  const OrderState timeout{order.id, "TIMED_OUT", {}, 0, {}};
+  EXPECT_FALSE(result->callback(first, data));
+  EXPECT_TRUE(result->callback(timeout, data));
+  const auto json = userver::formats::json::FromString(data.responseBody);
+  EXPECT_EQ(json["status"].As<std::string>(), "TIMED_OUT");
+  EXPECT_EQ(json["total_amount"].As<double>(), 20);
+  EXPECT_EQ(json["confirmed_items"].GetSize(), 1);
+  result->callback = {};
 }
 
 }  // namespace

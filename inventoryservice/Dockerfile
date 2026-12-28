@@ -167,7 +167,7 @@ FROM debug-builder AS test-builder
 RUN --mount=type=cache,id=cppexample-debug-build-v2-${TARGETARCH},target=/workspace/build,sharing=locked \
     --mount=type=cache,id=servicegen-conan2-${TARGETARCH},target=/conan,sharing=locked \
     ./scripts/run_with_progress.generated.sh "Debug test" \
-      ctest --test-dir /workspace/build --output-on-failure --no-tests=error
+      ctest --test-dir /workspace/build --output-on-failure -LE integration --no-tests=error
 
 FROM development AS runtime-builder
 ARG CMAKE_BUILD_PARALLEL_LEVEL

@@ -22,6 +22,8 @@
 
 namespace example::analytics_service::functions {
 
+// Key the order analytics event for the multi-way join.
+//
 // User-owned callable. Its operator is checked by servicelib::StreamFunction
 // when the generated stream graph binds it to an operator.
 struct KeyOrdersForMultiJoin final {

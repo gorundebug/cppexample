@@ -20,6 +20,9 @@
 
 namespace example::analytics_service::functions {
 
+// Route analytics results with a total of at least 50 to the first branch and
+// all others to the second branch.
+//
 // User-owned callable. Its operator is checked by servicelib::StreamFunction
 // when the generated stream graph binds it to an operator.
 struct RouteAnalyticsResult final {

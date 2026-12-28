@@ -13,8 +13,10 @@ var _ temporalsource.EndpointHandler[FanoutActivityBEndpointSourceHandlerState, 
 
 type FanoutActivityBEndpointSourceHandlerState struct{}
 
-// FanoutActivityBEndpointSource handles one value acquired from the Temporal endpoint before it
-// enters the ordinary runtime graph.
+// FanoutActivityBEndpointSource has this behaviour:
+//
+// Run Activity B for its fan-out branch and return its result.
+// Use the stream ID as the job identity and pass the job through unchanged.
 type FanoutActivityBEndpointSource struct{}
 
 func (ep *FanoutActivityBEndpointSource) BeginRequest(ctx context.Context, _ temporalsource.StreamContext[string, string, error]) (context.Context, FanoutActivityBEndpointSourceHandlerState, error) {

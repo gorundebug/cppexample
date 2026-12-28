@@ -22,6 +22,9 @@
 
 namespace example::analytics_service::functions {
 
+// Return a substream analytics result that keeps the event key and has twice
+// the event value as its total.
+//
 // User-owned callable. Its operator is checked by servicelib::StreamFunction
 // when the generated stream graph binds it to an operator.
 struct BuildSubstreamAnalyticsResult final {

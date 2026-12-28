@@ -13,8 +13,10 @@ var _ temporalsource.EndpointHandler[FanoutWorkflowJobEndpointSourceHandlerState
 
 type FanoutWorkflowJobEndpointSourceHandlerState struct{}
 
-// FanoutWorkflowJobEndpointSource handles one value acquired from the Temporal endpoint before it
-// enters the ordinary runtime graph.
+// FanoutWorkflowJobEndpointSource has this behaviour:
+//
+// Start one automation job as a fan-out Temporal Workflow, which returns no result.
+// Use the stream ID as the job identity and pass the job through unchanged.
 type FanoutWorkflowJobEndpointSource struct{}
 
 func (ep *FanoutWorkflowJobEndpointSource) BeginRequest(ctx context.Context, _ temporalsource.StreamContext[string, any, error]) (context.Context, FanoutWorkflowJobEndpointSourceHandlerState, error) {

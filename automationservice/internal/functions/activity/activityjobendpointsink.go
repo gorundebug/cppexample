@@ -14,8 +14,10 @@ var _ temporalsink.EndpointHandler[ActivityJobEndpointSinkHandlerState, string] 
 
 type ActivityJobEndpointSinkHandlerState struct{}
 
-// ActivityJobEndpointSink controls application identity and lifecycle for submissions to the
-// symmetric Temporal endpoint. Serialization and retries remain framework-owned.
+// ActivityJobEndpointSink has this behaviour:
+//
+// Run one automation job as an on-demand Temporal Activity and return its result.
+// Use the stream ID as the job identity and pass the job through unchanged.
 type ActivityJobEndpointSink struct{}
 
 func (ep *ActivityJobEndpointSink) GetMessageID(ctx context.Context, _ runtime.Stream, _ ActivityJobEndpointSinkHandlerState, _ string) string {

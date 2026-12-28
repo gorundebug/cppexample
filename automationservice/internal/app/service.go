@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"reflect"
 
@@ -16,6 +17,7 @@ import (
 	"github.com/gorundebug/servicelib/runtime/logging"
 	"github.com/gorundebug/servicelib/runtime/serde"
 	"github.com/gorundebug/servicelib/runtime/telemetry"
+	"go.temporal.io/sdk/workflow"
 )
 
 // serviceDependencies provides the service-level dependency overrides.
@@ -121,9 +123,11 @@ func (s *Service) httpServerMakers(ctx context.Context) error {
 // endpoint makers run. Use it to override default makers: gRPC server/client,
 // HTTP server/mux, serializers, etc. httpServerMakers is always called here to
 // ensure the HTTP makers are set before the pipeline is built.
+// This hook is process-only. Workflow replay uses customWorkflowMakersInit.
+// Forward the supplied environment to configuration helpers that need it.
 func (s *Service) customMakersInit(ctx context.Context, _ environment.ServiceEnvironment) error {
 	if err := s.httpServerMakers(ctx); err != nil {
-		return err
+		return fmt.Errorf("set HTTP server makers: %w", err)
 	}
 	return nil
 }
@@ -132,6 +136,19 @@ func (s *Service) customMakersInit(ctx context.Context, _ environment.ServiceEnv
 // been initialised. Use it to perform any cross-cutting setup that depends on
 // the fully wired pipeline (e.g. inject shared state into handlers).
 func (s *Service) customFunctionsInit(ctx context.Context) error {
+	return nil
+}
+
+// customWorkflowMakersInit registers only replay-safe, isolated graph makers.
+// Workflow and standard contexts refer to the same execution. Never use native
+// I/O, process resources, wall-clock time, or unsorted map iteration here.
+// Share pure registration helpers with the process hook where appropriate.
+func (s *Service) customWorkflowMakersInit(_ workflow.Context, _ context.Context, _ environment.ServiceEnvironment) error {
+	return nil
+}
+
+// customWorkflowFunctionsInit is the replay-safe post-maker graph hook.
+func (s *Service) customWorkflowFunctionsInit(_ workflow.Context, _ context.Context) error {
 	return nil
 }
 

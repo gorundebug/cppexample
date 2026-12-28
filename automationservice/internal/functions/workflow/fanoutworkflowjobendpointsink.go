@@ -14,8 +14,10 @@ var _ temporalsink.EndpointHandler[FanoutWorkflowJobEndpointSinkHandlerState, st
 
 type FanoutWorkflowJobEndpointSinkHandlerState struct{}
 
-// FanoutWorkflowJobEndpointSink controls application identity and lifecycle for submissions to the
-// symmetric Temporal endpoint. Serialization and retries remain framework-owned.
+// FanoutWorkflowJobEndpointSink has this behaviour:
+//
+// Start one automation job as a fan-out Temporal Workflow, which returns no result.
+// Use the stream ID as the job identity and pass the job through unchanged.
 type FanoutWorkflowJobEndpointSink struct{}
 
 func (ep *FanoutWorkflowJobEndpointSink) GetMessageID(ctx context.Context, _ runtime.Stream, _ FanoutWorkflowJobEndpointSinkHandlerState, _ string) string {

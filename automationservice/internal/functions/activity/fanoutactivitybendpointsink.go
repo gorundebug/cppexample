@@ -14,8 +14,10 @@ var _ temporalsink.EndpointHandler[FanoutActivityBEndpointSinkHandlerState, stri
 
 type FanoutActivityBEndpointSinkHandlerState struct{}
 
-// FanoutActivityBEndpointSink controls application identity and lifecycle for submissions to the
-// symmetric Temporal endpoint. Serialization and retries remain framework-owned.
+// FanoutActivityBEndpointSink has this behaviour:
+//
+// Run Activity B for its fan-out branch and return its result.
+// Use the stream ID as the job identity and pass the job through unchanged.
 type FanoutActivityBEndpointSink struct{}
 
 func (ep *FanoutActivityBEndpointSink) GetMessageID(ctx context.Context, _ runtime.Stream, _ FanoutActivityBEndpointSinkHandlerState, _ string) string {

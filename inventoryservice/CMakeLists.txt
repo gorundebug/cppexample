@@ -254,4 +254,7 @@ target_link_libraries(example_inventory_service_unit_tests PRIVATE
 )
 add_google_tests(example_inventory_service_unit_tests)
 
+# The project adds its own test files and test targets in this file:
+#   target_sources(example_inventory_service_unit_tests PRIVATE internal/app/example_test.cpp)
+include("${CMAKE_CURRENT_LIST_DIR}/tests.cmake" OPTIONAL)
 endif()

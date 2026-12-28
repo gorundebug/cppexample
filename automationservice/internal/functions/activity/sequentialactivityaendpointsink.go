@@ -14,8 +14,10 @@ var _ temporalsink.EndpointHandler[SequentialActivityAEndpointSinkHandlerState, 
 
 type SequentialActivityAEndpointSinkHandlerState struct{}
 
-// SequentialActivityAEndpointSink controls application identity and lifecycle for submissions to the
-// symmetric Temporal endpoint. Serialization and retries remain framework-owned.
+// SequentialActivityAEndpointSink has this behaviour:
+//
+// Run sequential Activity A for one Workflow job and return its result.
+// Use the stream ID as the job identity and pass the job through unchanged.
 type SequentialActivityAEndpointSink struct{}
 
 func (ep *SequentialActivityAEndpointSink) GetMessageID(ctx context.Context, _ runtime.Stream, _ SequentialActivityAEndpointSinkHandlerState, _ string) string {

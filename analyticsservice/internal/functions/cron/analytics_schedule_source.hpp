@@ -16,6 +16,8 @@
 
 namespace example::analytics_service::functions {
 
+// Create an analytics job message for the local scheduled firing: the word
+// analytics, the schedule ID and the trigger ID, joined by colons.
 struct AnalyticsScheduleSource final {
   using State = std::monostate;
 

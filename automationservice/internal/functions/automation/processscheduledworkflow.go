@@ -12,7 +12,9 @@ import (
 
 var _ transformation.MapFunction[string, string] = (*ProcessScheduledWorkflow)(nil)
 
-// ProcessScheduledWorkflow
+// ProcessScheduledWorkflow has this behaviour:
+//
+// Return the scheduled Workflow job prefixed with workflow:processed:
 type ProcessScheduledWorkflow struct{}
 
 func (f *ProcessScheduledWorkflow) Map(ctx context.Context, _ runtime.Stream, value string, out runtime.Collect[string]) {

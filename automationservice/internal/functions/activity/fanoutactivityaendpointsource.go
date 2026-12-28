@@ -13,8 +13,10 @@ var _ temporalsource.EndpointHandler[FanoutActivityAEndpointSourceHandlerState, 
 
 type FanoutActivityAEndpointSourceHandlerState struct{}
 
-// FanoutActivityAEndpointSource handles one value acquired from the Temporal endpoint before it
-// enters the ordinary runtime graph.
+// FanoutActivityAEndpointSource has this behaviour:
+//
+// Run Activity A before the Workflow splits into two branches and return its result.
+// Use the stream ID as the job identity and pass the job through unchanged.
 type FanoutActivityAEndpointSource struct{}
 
 func (ep *FanoutActivityAEndpointSource) BeginRequest(ctx context.Context, _ temporalsource.StreamContext[string, string, error]) (context.Context, FanoutActivityAEndpointSourceHandlerState, error) {

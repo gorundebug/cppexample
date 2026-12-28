@@ -24,10 +24,13 @@
 
 namespace example::analytics_service::functions {
 
+// Count successful and unsuccessful order result events using the event ID to
+// recognize redelivery, then return every event unchanged for acknowledgement.
+//
+// Identities are kept in a local FIFO window of 65536; eviction, restart or
+// partition reassignment may recount older events.
 // User-owned callable. Its operator is checked by servicelib::StreamFunction
 // when the generated stream graph binds it to an operator.
-// Count distinct result events within a 65536-ID instance-local FIFO window.
-// Eviction, restart or partition reassignment may recount older events.
 struct CountOrderProcessed final {
   CountOrderProcessed(
       std::unique_ptr<servicelib::metrics::Int64Counter> successful,

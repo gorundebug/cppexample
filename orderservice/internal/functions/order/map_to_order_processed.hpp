@@ -22,6 +22,14 @@
 
 namespace example::order_service::functions {
 
+// Create an OrderProcessed event from each order result or timeout.
+// Give each result a deterministic event ID derived from the order ID, result
+// kind and sorted item IDs. The same logical result retains its identity on
+// replay.
+// Preserve the order ID, status, and processing time. Count all item results
+// and reserved items; for unsuccessful orders use the final status as the
+// failure reason.
+//
 // User-owned callable. Its operator is checked by servicelib::StreamFunction
 // when the generated stream graph binds it to an operator.
 struct MapToOrderProcessed final {

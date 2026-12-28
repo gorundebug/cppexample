@@ -21,6 +21,8 @@
 
 namespace example::analytics_service::functions {
 
+// Keep the terminal analytics event once its cycle counter reaches three.
+//
 // User-owned callable. Its operator is checked by servicelib::StreamFunction
 // when the generated stream graph binds it to an operator.
 struct CompleteCycleAnalytics final {

@@ -21,8 +21,10 @@ func MakeEndpointConsumerTemporalActivityScheduleSource[T, R, E any](
 	return datasource.TemporalScheduleEndpointConsumer(stream, function)
 }
 
-// TemporalActivityScheduleSource converts a scheduler trigger into zero or more values for the
-// existing typed input stream.
+// TemporalActivityScheduleSource has this behaviour:
+//
+// Record a heartbeat with the value scheduled: followed by the trigger ID, then create a job message for the durable
+// scheduled firing: scheduled-activity, the schedule ID and the trigger ID, joined by colons.
 type TemporalActivityScheduleSource struct{}
 
 // TemporalActivityScheduleSourceHandlerState owns resources for one schedule invocation, never shared mutable state.
@@ -46,7 +48,9 @@ func (f *TemporalActivityScheduleSource) ConsumeMessage(
 	state TemporalActivityScheduleSourceHandlerState,
 	trigger runtime.ScheduleTrigger,
 ) error {
-	_ = runtime.DurableCallHeartbeat(ctx, "scheduled:"+trigger.TriggerID)
+	if err := runtime.DurableCallHeartbeat(ctx, "scheduled:"+trigger.TriggerID); err != nil {
+		return fmt.Errorf("send heartbeat of scheduled activity %s: %w", trigger.TriggerID, err)
+	}
 	sc.Collect(ctx, fmt.Sprintf("scheduled-activity:%s:%s", trigger.ScheduleID, trigger.TriggerID))
 	return nil
 }

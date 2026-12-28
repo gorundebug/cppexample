@@ -12,7 +12,9 @@ import (
 
 var _ transformation.MapFunction[string, string] = (*ProcessFanoutActivityA)(nil)
 
-// ProcessFanoutActivityA
+// ProcessFanoutActivityA has this behaviour:
+//
+// Return the job prefixed with fanout:a: before the Workflow splits into two branches.
 type ProcessFanoutActivityA struct{}
 
 func (f *ProcessFanoutActivityA) Map(ctx context.Context, _ runtime.Stream, value string, out runtime.Collect[string]) {

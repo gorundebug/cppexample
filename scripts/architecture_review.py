@@ -69,6 +69,150 @@ def test_file(relative):
         re.search(r"(?:^test_|_test\.|\.test\.|\.spec\.|test\.cpp$)", path.name))
 
 
+MANUAL_TESTS = "spec/manual-tests.md"
+MANUAL_TEST = re.compile(r"^- `([^`]+)`[ \t]+[-–—][ \t]+\S.*?[ \t]+[-–—][ \t]+`make [^`]+`[ \t]*$", re.M)
+TEST_NAME = re.compile(r"^test_.*\.py$|_test\.(?:py|go|cpp|cc|cxx)$|\.(?:test|spec)\.(?:tsx?|[cm]?js)$")
+# How a test declares that it needs a real database, broker or service, and what
+# a script contains when it runs such tests.
+INTEGRATION_TEST = {
+    ".go": (re.compile(r"^//go:build\b.*\bintegration\b", re.M), re.compile(r"-tags[= ]['\"]?\S*\bintegration\b")),
+    ".py": (re.compile(r"\bmark\.integration\b"), re.compile(r"-m[= ]?['\"]?integration\b")),
+    ".rs": (re.compile(r"#\[ignore\b[^\]]*\bintegration\b"), re.compile(r"--(?:include-)?ignored\b")),
+}
+INTEGRATION_NAME = re.compile(r"(?:\.integration\.(?:test|spec)\.(?:tsx?|[cm]?js)|_integration_test\.(?:cpp|cc|cxx))$")
+CONDITIONAL_SKIP = {
+    ".go": r"\b(?:Getenv|LookupEnv)\([\s\S]{0,300}?\.Skip(?:f|Now)?\(",
+    ".py": r"\b(?:environ|getenv)\b[\s\S]{0,300}?\b(?:skipTest|pytest\.skip)\(|\b(?:skipif|skipIf|skipUnless)\([^\n]{0,200}\b(?:environ|getenv)\b",
+    ".ts": r"\bprocess\.env\b[^\n]{0,200}\bskip\b|\bskip(?:If)?\b[^\n]{0,200}\bprocess\.env\b",
+    ".cpp": r"\bgetenv\([\s\S]{0,300}?\bGTEST_SKIP\(",
+}
+CONDITIONAL_SKIP = {suffix: re.compile(pattern) for suffix, pattern in CONDITIONAL_SKIP.items()}
+
+
+def is_test(relative):
+    return bool(TEST_NAME.search(Path(relative).name)) and "generated" not in relative
+
+
+def language_suffix(relative):
+    return {".tsx": ".ts", ".js": ".ts", ".cjs": ".ts", ".mjs": ".ts", ".cc": ".cpp", ".cxx": ".cpp"}.get(Path(relative).suffix, Path(relative).suffix)
+
+
+def is_integration_test(relative, source):
+    marker = INTEGRATION_TEST.get(Path(relative).suffix)
+    return bool(INTEGRATION_NAME.search(relative) or marker and marker[0].search(source))
+
+
+SCRIPT_SUFFIXES = {".sh", ".py", ".js", ".cjs", ".mjs"}
+CHECK_SCRIPT = re.compile(r"^(?:check|test|verify)[-_].*\.(?:sh|py|[cm]?js)$")
+
+
+def is_command(relative):
+    path = Path(relative)
+    return path.suffix in {".mk", ".yml", ".yaml", ".cmake"} or path.name == "CMakeLists.txt" or path.name.startswith(("Makefile", "Dockerfile"))
+
+
+def is_runner(relative):
+    return is_command(relative) or Path(relative).suffix in SCRIPT_SUFFIXES
+
+
+class TestInventory:
+    """Finds tests that no command runs. Reads files only, starts nothing."""
+
+    def __init__(self, project, services, files):
+        self.services = {item["directory"]: item["target"] for item in services}
+        self.tests = {}
+        self.packages = set()
+        commands, scripts = [], {}
+        for relative, path in files:
+            name = Path(relative).name
+            text = path.read_text(encoding="utf-8", errors="replace")
+            if is_test(relative):
+                self.tests[relative] = text
+            elif is_command(relative) or name == "package.json":
+                commands.append(text)
+                if name == "package.json" and '"test' in text:
+                    self.packages.add(Path(relative).parent)
+            elif Path(relative).suffix in SCRIPT_SUFFIXES:
+                scripts[relative] = text
+        # A script counts only when a make target, CI, an image or another
+        # counted script calls it: tests of a forgotten script are not run.
+        self.runners = ""
+        self.names, self.words = set(), set()
+        reached = commands
+        while reached:
+            text = "\n".join(reached).replace("\\\n", " ")
+            self.runners += "\n" + text
+            self.names.update(re.findall(r"[\w.-]+", text))
+            self.words.update(re.findall(r"\w+", text))
+            called = [relative for relative in scripts if Path(relative).name in self.names
+                      or relative.endswith(".py") and Path(relative).stem in self.words]
+            reached = [scripts.pop(relative) for relative in called]
+        self.forgotten = sorted(relative for relative in scripts if CHECK_SCRIPT.match(Path(relative).name) and "generated" not in relative)
+        # "discover -s dir -p pattern", "pytest dir" and "node --test dir/*.test.js"
+        # run files that are not named one by one.
+        self.python_runs, self.go_words, self.patterns = [], set(), set()
+        for line in self.runners.splitlines():
+            if re.search(r"\bgo\b.{0,20}\btest\b|\bGO\b.{0,5}\btest\b", line):
+                self.go_words.update(re.findall(r"[\w.-]+", line))
+            if re.search(r"\bpytest\b|\bdiscover\b", line):
+                pattern = re.search(r"-p[= ]\s*['\"]?([\w*?.\[\]-]+)", line)
+                self.python_runs.append((set(re.findall(r"[\w.-]+", line)), pattern.group(1) if pattern else "*"))
+            if "*" in line and "--test" in line:
+                self.patterns.update(re.findall(r"[\w.-]*\*[\w.*-]*", line))
+        document = project / MANUAL_TESTS
+        self.manual = set(MANUAL_TEST.findall(document.read_text(encoding="utf-8"))) if document.is_file() else set()
+        self.known = {relative for relative in self.manual if (project / relative).is_file()}
+
+    def runs(self, relative):
+        path = Path(relative)
+        suffix = language_suffix(relative)
+        if is_integration_test(relative, self.tests[relative]) and suffix in INTEGRATION_TEST:
+            return bool(INTEGRATION_TEST[suffix][1].search(self.runners))
+        if path.name in self.names or path.stem in self.words:
+            return True
+        parents = path.parts[:-1]
+        target = self.services.get(path.parts[0])
+        if suffix == ".go":
+            return target == "golang" or any(part in self.go_words for part in parents)
+        if suffix == ".py":
+            if target == "python" and len(parents) > 1 and parents[1] == "tests":
+                return True
+            return any((not parents or set(parents) & words) and fnmatch.fnmatchcase(path.name, pattern)
+                       for words, pattern in self.python_runs)
+        if suffix == ".ts":
+            if INTEGRATION_NAME.search(relative):
+                return bool(re.search(r"\.integration\.|\btest:integration\b", re.sub(r"!\([^)]*\)", "", self.runners)))
+            return any(parent in self.packages for parent in path.parents) or any(
+                pattern.strip("*.") and fnmatch.fnmatchcase(path.name, pattern) for pattern in self.patterns)
+        return False
+
+    @staticmethod
+    def skips_itself(relative, source):
+        """A skip without the variable is normal for a helper that the same file
+        starts as a child process with that variable."""
+        pattern = CONDITIONAL_SKIP.get(language_suffix(relative))
+        for match in pattern.finditer(source) if pattern else ():
+            variable = re.search(r"(?:getenv|Getenv|LookupEnv)\(\s*['\"]?(\w+)", match.group())
+            if not variable or not re.search(rf"\b{variable.group(1)}\b['\"]?\s*\+?\s*['\"]?=(?!=)", source):
+                return True
+        return False
+
+    def problems(self):
+        """Yield rule, file and explanation of every test that is silently not run."""
+        for relative in sorted(self.manual - self.known):
+            yield "SA-TEST-002", MANUAL_TESTS, f"Listed manual test does not exist: {relative}"
+        for relative, source in sorted(self.tests.items()):
+            if relative in self.manual:
+                continue
+            if not self.runs(relative):
+                yield "SA-TEST-002", relative, "No command of the project runs this test"
+            if self.skips_itself(relative, source):
+                yield "SA-TEST-003", relative, "The test is skipped when an environment variable is missing, and the run still succeeds"
+        for relative in self.forgotten:
+            if relative not in self.manual:
+                yield "SA-TEST-002", relative, "No make target, CI job or used script calls this check"
+
+
 def matches_code(form, relative, source):
     if any(fnmatch.fnmatchcase(relative, pattern) or fnmatch.fnmatchcase(Path(relative).name, pattern)
            for pattern in form.get("exclude",[])):
@@ -182,7 +326,8 @@ def maker_customizations(syntax, maker, aliases=()):
 
 
 class ReviewQueue:
-    def __init__(self, project, index, catalog, files, integrity):
+    def __init__(self, project, index, catalog, files, integrity, changed=()):
+        self.changed = set(changed)
         self.project = project
         self.index = index
         self.rules = {r["id"]: r for r in catalog["rules"] if r["verificationMode"] == "review"}
@@ -202,6 +347,7 @@ class ReviewQueue:
         self.source = {}
         self.parsers = {}
         self.syntax_cache = {}
+        self.test_words = {}
         self.files = dict(files)
         for relative, path in self.files.items():
             service = next((s for s in self.services if relative.startswith(s + "/")), None)
@@ -377,6 +523,75 @@ class ReviewQueue:
             syntax = Syntax(target,source.encode("utf-8"),parser_for(target,self.parsers))
             self.syntax_cache[relative] = (syntax,mask_non_code(syntax))
         return self.syntax_cache[relative]
+
+    def related_tests(self, task):
+        """Tests of the task, tests beside its implementation that call it, and
+        tests of the same service or of shared code that use its types."""
+        relative = task.get("implementation")
+        if relative not in self.source:
+            return []
+        owner, source = self.source[relative]
+        syntax, _ = self.syntax(relative, owner, source)
+        types = {name for name in syntax.declared_types() if len(name) > 7} | {task.get("maker")} - {None, ""}
+        # Methods such as Process have the same name in every function object.
+        functions = {syntax.name(node) for node in syntax.nodes
+                     if node.type in {"function_declaration", "function_definition", "function_item"}
+                     and node.parent.type not in {"block", "declaration_list", "field_declaration_list"}} - {None, ""}
+        suffixes = TARGET_SUFFIXES[self.services[owner]["target"]]
+        result = []
+        for candidate, path in sorted(self.files.items()):
+            if not is_test(candidate) or path.suffix not in suffixes:
+                continue
+            service = candidate.split("/", 1)[0]
+            if candidate != task.get("test") and service in self.services and service != owner:
+                continue
+            if candidate not in self.test_words:
+                text = path.read_text(encoding="utf-8", errors="replace")
+                self.test_words[candidate] = text, set(re.findall(r"\w+", text))
+            text, words = self.test_words[candidate]
+            beside = Path(candidate).parent == Path(relative).parent
+            if candidate == task.get("test") or words & types or beside and words & functions:
+                result.append((candidate, text))
+        return result
+
+    def related_test_units(self, rule):
+        # Only changed functions are asked about, so an existing project is not
+        # stopped by the tests of code that nobody touches.
+        for task in sorted(self.tasks, key=lambda item: item["id"]):
+            relative = task.get("implementation")
+            if relative not in self.source or not self.changed & {relative, task.get("test")}:
+                continue
+            tests = self.related_tests(task)
+            if not tests:
+                continue
+            content = [self.source[relative][1], *([name, text] for name, text in tests)]
+            excerpts = [self.excerpt(relative), *(self.excerpt(name) for name, _ in tests)]
+            ledger = str(Path(task["path"]).with_name(Path(task["path"]).name.replace("task-", "review-", 1)))
+            yield self.make_unit(rule, task["id"], self.source[relative][0], task.get("pipeline", ""), ledger,
+                                 content, excerpts, [task["id"]])
+
+    def described_behaviour_units(self, rule):
+        for task in sorted(self.tasks, key=lambda item: item["id"]):
+            relative = task.get("implementation")
+            if relative not in self.source or not self.changed & {relative, task["path"]}:
+                continue
+            lines = self.safe_file(task["path"]).read_text(encoding="utf-8").splitlines()
+            first = next((n for n, line in enumerate(lines, 1) if line.strip() == "## Behaviour"), None)
+            if first is None:
+                continue
+            last = next((n - 1 for n, line in enumerate(lines[first:], first + 1) if line.startswith("## ")), len(lines))
+            behaviour = "\n".join(lines[first:last]).strip()
+            if not behaviour:
+                continue
+            ledger = str(Path(task["path"]).with_name(Path(task["path"]).name.replace("task-", "review-", 1)))
+            yield self.make_unit(rule, task["id"], self.source[relative][0], task.get("pipeline", ""), ledger,
+                                 [behaviour, self.source[relative][1]],
+                                 [self.excerpt(relative), self.excerpt(task["path"], first, last)], [task["id"]])
+
+    def needs_integration_test(self, task):
+        relative = task.get("implementation")
+        return any(is_integration_test(name, text) for name, text in self.related_tests(task)) or (
+            relative in self.source and is_integration_test(relative, self.source[relative][1]))
 
     def code_units(self, rule, forms):
         for relative, (owner, source) in sorted(self.source.items()):
@@ -741,7 +956,11 @@ class ReviewQueue:
             selector = rule.get("candidates")
             if not isinstance(selector,dict) or "blocked" in selector:
                 continue
-            candidates = self.code_units(rule, selector["code"]) if "code" in selector else self.model_units(rule, selector["model"])
+            if "changed" in selector:
+                candidates = (self.related_test_units(rule) if selector["changed"] == "related-tests"
+                              else self.described_behaviour_units(rule))
+            else:
+                candidates = self.code_units(rule, selector["code"]) if "code" in selector else self.model_units(rule, selector["model"])
             all_units.extend(unit for unit in candidates if (not owner or unit["owner"] == owner) and (not task or task in unit["tasks"]) and (not subject or unit["subject"]==subject))
         order = {item["id"]: i for i,item in enumerate(self.tasks)}
         return sorted(all_units, key=lambda u:(u["owner"],u["pipeline"],min((order.get(t,len(order)) for t in u["tasks"]),default=len(order)),u["subject"],u["rule"]))
@@ -767,7 +986,7 @@ class ReviewQueue:
             elif not selector or "blocked" in selector:
                 status = "unverified"
             elif not counts:
-                status = "not_applicable" if self.graph_path or "code" in selector else "unverified"
+                status = "not_applicable" if self.graph_path or "code" in selector or "changed" in selector else "unverified"
             elif counts["finding"] or counts["not_found"]:
                 status = "violation"
             elif counts["unanswered"] or counts["stale"] or counts["blocked"]:
@@ -804,6 +1023,8 @@ class ReviewQueue:
             raise ValueError("Unknown review verdict")
         if verdict == "ok" and len(citations) < unit["evidence"]["cite"]:
             raise ValueError("Insufficient citations for an ok verdict")
+        if verdict == "ok" and unit["evidence"].get("note") and not note.strip():
+            raise ValueError("This review needs a note")
         if verdict == "finding" and (not citations or not note.strip()):
             raise ValueError("A finding needs a citation and a note")
         if verdict == "blocked" and not note.strip():

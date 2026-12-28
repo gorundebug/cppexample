@@ -17,6 +17,9 @@
 #   12 install the custom result written to argument 4
 # Any other exit code aborts the merge.
 #
+# Hooks of different files run in parallel, so do not write to a shared file.
+# SERVICEGEN_MERGE_JOBS=1 runs them one by one in path order.
+#
 # Environment:
 #   SERVICEGEN_MERGE_DRY_RUN=0|1
 #   SERVICEGEN_PROJECT_DIR=<project root>

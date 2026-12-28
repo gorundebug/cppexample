@@ -22,6 +22,8 @@
 
 namespace example::analytics_service::functions {
 
+// Key the order analytics event by correlation key.
+//
 // User-owned callable. Its operator is checked by servicelib::StreamFunction
 // when the generated stream graph binds it to an operator.
 struct KeyOrdersForJoin final {

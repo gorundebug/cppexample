@@ -13,7 +13,10 @@ import (
 
 var _ transformation.MapFunction[string, string] = (*ProcessWorkflowJob)(nil)
 
-// ProcessWorkflowJob
+// ProcessWorkflowJob has this behaviour:
+//
+// Continue the Workflow as new once with the job prefixed with continued: and then return the job without this
+// prefix, prefixed with workflow:processed:
 type ProcessWorkflowJob struct{}
 
 func (f *ProcessWorkflowJob) Map(ctx context.Context, _ runtime.Stream, value string, out runtime.Collect[string]) {

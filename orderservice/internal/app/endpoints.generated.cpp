@@ -29,6 +29,10 @@ void ServiceEndpoints::initDataSinks(const config::Config& cfg,
   connectors_.inventory_service_api_sink =
       servicelib::datasink::grpc::UserverDataSink::make(
           streams_.process_order_item.get());
+  if (!clients_.inventory_service_api_client) {
+    throw std::logic_error(
+        "gRPC client of process_order_item is not initialized");
+  }
   endpoints_.process_order_item =
       std::make_shared<ProcessOrderItemGrpcSinkEndpoint>(
           streams_.process_order_item.get(), *functions_.process_order_item,

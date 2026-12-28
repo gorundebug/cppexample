@@ -12,7 +12,9 @@ import (
 
 var _ transformation.MapFunction[string, string] = (*ProcessSequentialActivityB)(nil)
 
-// ProcessSequentialActivityB
+// ProcessSequentialActivityB has this behaviour:
+//
+// Return the job prefixed with sequential:b: as the result of Activity B.
 type ProcessSequentialActivityB struct{}
 
 func (f *ProcessSequentialActivityB) Map(ctx context.Context, _ runtime.Stream, value string, out runtime.Collect[string]) {

@@ -210,7 +210,8 @@ proxy_run() {
         return "$status"
       fi
       echo "[dependency-proxy] pulling $missing_image through $proxy_image" >&2
-      "$DEPENDENCY_REAL_DOCKER" pull "$proxy_image"
+      # Stdout belongs to the container: callers read the id of "run -d" from it.
+      "$DEPENDENCY_REAL_DOCKER" pull "$proxy_image" >&2
       "$DEPENDENCY_REAL_DOCKER" tag "$proxy_image" "$missing_image"
       rm -rf "$capture_dir"
       exec "$DEPENDENCY_REAL_DOCKER" run --pull=never \

@@ -20,6 +20,14 @@
 
 namespace example::inventory_service::functions {
 
+// Reserve inventory for one order item using its order ID, item ID, SKU, and
+// quantity.
+// Return the available quantity, reservation outcome, and status. The caller
+// combines this response with the original identity, requested quantity, and
+// unit price.
+// If the inventory call fails, the caller returns a non-reserved
+// PROCESSING_ERROR result with the failure message.
+//
 // User-owned transport mapping. The generated endpoint owns request
 // correlation, cancellation, metrics and graceful shutdown.
 struct ProcessOrderItemSource final {

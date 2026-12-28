@@ -22,7 +22,9 @@ TEST(GetInventoryItemError, PreservesInventoryFailureData) {
   const example::inventory_service::types::InventoryFailure failure{
       {"order-1", "item-1", "SKU-001", 3, 12.5}, 2};
   GetInventoryItemError{}(servicelib::MessageContext{}, stream, failure, out);
-  ASSERT_TRUE(out.value.has_value());
+  if (!out.value.has_value()) {
+    FAIL() << "the function emitted nothing";
+  }
   EXPECT_EQ(out.value->order_id, "order-1");
   EXPECT_EQ(out.value->item_id, "item-1");
   EXPECT_EQ(out.value->sku, "SKU-001");

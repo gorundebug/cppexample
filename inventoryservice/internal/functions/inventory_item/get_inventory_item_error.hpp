@@ -23,6 +23,11 @@
 
 namespace example::inventory_service::functions {
 
+// When inventory processing fails, return an OUT_OF_STOCK result with the
+// available quantity reported by the inventory check.
+// Preserve the order and item identity, requested quantity and unit price, and
+// add the message that inventory is out of stock.
+//
 // User-owned callable. Its operator is checked by servicelib::StreamFunction
 // when the generated stream graph binds it to an operator.
 struct GetInventoryItemError final {

@@ -18,11 +18,22 @@
 #include <servicelib/runtime/environment/environment.hpp>
 
 #include <example/model/types/order_processed.hpp>
+#include <orderservice/internal/functions/log_error.hpp>
 
 namespace example::order_service::functions {
 
+// Exchange at-least-once OrderProcessed events keyed by order ID for
+// partitioning. Include a stable event ID so consumers can recognize
+// redelivery of the same result.
+// Producers include the final status, processing time, total and confirmed
+// item counts, and a failure reason for unsuccessful orders.
+// Consumers decode the event and mark its Kafka message processed only after
+// the pipeline handles it successfully.
 struct OrderProcessedEndpointSink final {
   using State = std::monostate;
+
+  explicit OrderProcessedEndpointSink(servicelib::log::Logger& logger)
+      : logger_(&logger) {}
 
   servicelib::BeginResult<State> beginRequest(
       servicelib::MessageContext context, auto&) const {
@@ -36,11 +47,19 @@ struct OrderProcessedEndpointSink final {
     message.key = value.order_id;
     message.value = userver::formats::json::ToString(
         userver::formats::json::ValueBuilder{value}.ExtractValue());
-    message.send([](const auto&) { return std::monostate{}; });
+    message.send([logger = logger_](const auto& delivery) {
+      if (delivery.error)
+        LogError(*logger, "order event was not delivered", delivery.error);
+      return std::monostate{};
+    });
   }
 
   void endRequest(servicelib::MessageContext, auto&, std::exception_ptr,
                   State&) const noexcept {}
+
+ private:
+  // Owned by the environment, which outlives the function.
+  servicelib::log::Logger* logger_;
 };
 
 struct OrderProcessedEndpointSinkDependencies {};
@@ -58,8 +77,8 @@ MakeOrderProcessedEndpointSink(
       "maker-MakeOrderProcessedEndpointSink",
       [context = std::move(context), &environment]() mutable {
         (void)context;
-        (void)environment;
-        return std::make_unique<OrderProcessedEndpointSink>();
+        return std::make_unique<OrderProcessedEndpointSink>(
+            environment.getLogger());
       });
 }
 

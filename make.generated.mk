@@ -48,7 +48,7 @@ ORDER_SERVICE_DEBUG_PORT ?= 2348
 export ORDER_SERVICE_DEBUG_PORT
 
 DEPENDENCY_DOCKER_TARGETS := test lint lint-fix $(LANG_TEST_TARGETS) $(LANG_LINT_TARGETS) $(LANG_LINT_FIX_TARGETS) $(LANG_DOCKER_BUILD_TARGETS) $(LANG_DOCKER_DEV_BUILD_TARGETS) \
-	$(LANG_DOCKER_VERIFY_TARGETS) $(DEBUG_TARGETS) docker-build docker-build-local docker-build-dev docker-up docker-start docker-up-dev docker-bundle-build \
+	$(LANG_DOCKER_VERIFY_TARGETS) integration-test $(LANG_INTEGRATION_TARGETS) $(DEBUG_TARGETS) docker-build docker-build-local docker-build-dev docker-up docker-start docker-up-dev docker-bundle-build \
 	grafana-dashboards kubernetes-up kubernetes-build kubernetes-services-up kubernetes-deploy architecture-check \
 	cpp-build cpp-test cpp-release-build cpp-release-test cpp-asan-test cpp-tsan-test \
 	cpp-lint cpp-integration-test \
@@ -114,7 +114,10 @@ tools: common-tools $(LANG_TOOL_TARGETS) ## Download or verify all required tool
 
 ci: tools build test lint ## Run the full CI pipeline
 
-integration-test: $(LANG_INTEGRATION_TARGETS) ## Run all integration tests
+# Add project tests that need a database, broker or service as a prerequisite in
+# the root Makefile, after the include: integration-test: my-database-test
+integration-test: $(LANG_INTEGRATION_TARGETS) ## [Docker] Run all integration tests
+	@$(if $^,:,echo "No integration tests are configured in this project: nothing was tested")
 
 run: docker-up ## Run all services through Docker Compose
 

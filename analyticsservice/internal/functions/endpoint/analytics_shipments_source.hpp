@@ -19,6 +19,8 @@
 
 namespace example::analytics_service::functions {
 
+// Produce two shipment analytics events for the multi-way join example: key
+// high-value with value 30 and key standard with value 3.
 struct AnalyticsShipmentsSource final
     : public servicelib::datasource::localsource::DataProducer<
           example::analytics_service::types::AnalyticsEvent> {

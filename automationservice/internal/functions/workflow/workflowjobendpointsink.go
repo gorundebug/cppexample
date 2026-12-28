@@ -14,8 +14,10 @@ var _ temporalsink.EndpointHandler[WorkflowJobEndpointSinkHandlerState, string] 
 
 type WorkflowJobEndpointSinkHandlerState struct{}
 
-// WorkflowJobEndpointSink controls application identity and lifecycle for submissions to the
-// symmetric Temporal endpoint. Serialization and retries remain framework-owned.
+// WorkflowJobEndpointSink has this behaviour:
+//
+// Run one automation job as an on-demand Temporal Workflow and return its result.
+// Use the stream ID as the job identity and pass the job through unchanged.
 type WorkflowJobEndpointSink struct{}
 
 func (ep *WorkflowJobEndpointSink) GetMessageID(ctx context.Context, _ runtime.Stream, _ WorkflowJobEndpointSinkHandlerState, _ string) string {

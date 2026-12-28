@@ -19,6 +19,8 @@
 
 namespace example::analytics_service::functions {
 
+// Accept only the SubStream result with key substream and total 14; return an
+// error for any other result.
 struct SubstreamAnalyticsResultSink final {
   using State = std::monostate;
 

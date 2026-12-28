@@ -13,8 +13,10 @@ var _ temporalsource.EndpointHandler[SequentialActivityAEndpointSourceHandlerSta
 
 type SequentialActivityAEndpointSourceHandlerState struct{}
 
-// SequentialActivityAEndpointSource handles one value acquired from the Temporal endpoint before it
-// enters the ordinary runtime graph.
+// SequentialActivityAEndpointSource has this behaviour:
+//
+// Run sequential Activity A for one Workflow job and return its result.
+// Use the stream ID as the job identity and pass the job through unchanged.
 type SequentialActivityAEndpointSource struct{}
 
 func (ep *SequentialActivityAEndpointSource) BeginRequest(ctx context.Context, _ temporalsource.StreamContext[string, string, error]) (context.Context, SequentialActivityAEndpointSourceHandlerState, error) {

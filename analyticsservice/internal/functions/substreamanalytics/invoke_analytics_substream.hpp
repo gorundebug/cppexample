@@ -23,6 +23,8 @@
 
 namespace example::analytics_service::functions {
 
+// Invoke the service-local analytics SubStream and emit its returned result.
+//
 // User-owned callable. Its operator is checked by servicelib::StreamFunction
 // when the generated stream graph binds it to an operator.
 struct InvokeAnalyticsSubstream final {

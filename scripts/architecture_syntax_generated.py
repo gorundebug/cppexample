@@ -344,6 +344,20 @@ def go_maker_documentation_violations(syntax):
             yield node
 
 
+def in_rust_test_module(syntax: Syntax, node) -> bool:
+    # Rust keeps unit tests in the implementation file. They create their own
+    # context, configuration and clients.
+    while syntax.target == "rust" and node:
+        if node.type == "mod_item":
+            previous = node.prev_named_sibling
+            while previous and previous.type in {"attribute_item", "line_comment", "block_comment"}:
+                if re.sub(r"\s", "", syntax.source(previous)) == "#[cfg(test)]":
+                    return True
+                previous = previous.prev_named_sibling
+        node = node.parent
+    return False
+
+
 def scan_task(report, task: dict, syntax: Syntax, transports: set[str], workflow: bool, completing: bool = False):
     file = task["implementation"]
     aliases = syntax.aliases()
@@ -376,6 +390,8 @@ def scan_task(report, task: dict, syntax: Syntax, transports: set[str], workflow
     if task.get("maker") and task["maker"] not in syntax.functions():
         report.issue("SA-MAKER-002", f"Required maker {task['maker']} was not found", file=file, task=task)
     for node, call, args in syntax.calls():
+        if in_rust_test_module(syntax, node):
+            continue
         line = node.start_point.row + 1
         if is_root_context(syntax, node, call, args, task.get("role") == "source"):
             report.issue("SA-CONTEXT-001", f"Possible replacement root context: {call}", file=file, line=line, task=task)

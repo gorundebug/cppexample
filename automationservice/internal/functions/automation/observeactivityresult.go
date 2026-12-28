@@ -12,7 +12,9 @@ import (
 
 var _ transformation.MapFunction[string, string] = (*ObserveActivityResult)(nil)
 
-// ObserveActivityResult
+// ObserveActivityResult has this behaviour:
+//
+// Preserve the result returned through the on-demand Activity endpoint.
 type ObserveActivityResult struct{}
 
 func (f *ObserveActivityResult) Map(ctx context.Context, _ runtime.Stream, value string, out runtime.Collect[string]) {

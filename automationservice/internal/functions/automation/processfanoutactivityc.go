@@ -12,7 +12,9 @@ import (
 
 var _ transformation.MapFunction[string, string] = (*ProcessFanoutActivityC)(nil)
 
-// ProcessFanoutActivityC
+// ProcessFanoutActivityC has this behaviour:
+//
+// Return the job prefixed with fanout:c: as the result of Activity C.
 type ProcessFanoutActivityC struct{}
 
 func (f *ProcessFanoutActivityC) Map(ctx context.Context, _ runtime.Stream, value string, out runtime.Collect[string]) {

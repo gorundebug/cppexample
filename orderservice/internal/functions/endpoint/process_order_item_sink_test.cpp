@@ -1,6 +1,7 @@
 #include "orderservice/internal/functions/endpoint/process_order_item_sink.hpp"
 #include <gtest/gtest.h>
 #include <vector>
+#include "orderservice/internal/functions/test_log.hpp"
 #include "orderservice/internal/functions/test_stream.hpp"
 
 namespace example::order_service::functions {
@@ -24,7 +25,8 @@ struct Sender {
 }  // namespace
 
 TEST(ProcessOrderItemSink, PreservesRequestIdentityOnSuccessAndError) {
-  ProcessOrderItemSink function;
+  test::RecordingLogger logger;
+  ProcessOrderItemSink function{logger};
   Stream stream;
   Sender sender;
   const Item item{"order-1", "item-1", "SKU-1", 2, 12.5};
@@ -57,6 +59,7 @@ TEST(ProcessOrderItemSink, PreservesRequestIdentityOnSuccessAndError) {
   EXPECT_FALSE(stream.values[1].reserved);
   EXPECT_EQ(stream.values[1].status, "PROCESSING_ERROR");
   EXPECT_EQ(stream.values[1].error, "unavailable");
+  EXPECT_EQ(logger.errors, std::vector<std::string>{"unavailable"});
 }
 
 }  // namespace example::order_service::functions
