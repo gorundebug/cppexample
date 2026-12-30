@@ -582,6 +582,10 @@ if [[ -x "$MERGE_POST_HOOK" ]]; then
     POST_HOOKS=$((POST_HOOKS + 1))
 fi
 
+if [[ "$DRY_RUN" -eq 0 && -f "$SRC_ROOT/spec/task-baseline.json" && -f "$INTEGRITY_CHECKER" ]]; then
+    python3 -B "$INTEGRITY_CHECKER" --project "$PROJECT_DIR" --refresh-task-baseline
+fi
+
 VALIDATOR="$SRC_ROOT/scripts/merge_validate.generated.py"
 VALIDATION_STATUS=0
 if [[ -f "$VALIDATOR" ]]; then

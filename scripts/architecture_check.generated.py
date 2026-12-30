@@ -30,6 +30,7 @@ MERGE_POST_HOOK = "scripts/merge_post.sh"
 MERGE_POST_MANAGED = "scripts/merge-post-managed.txt"
 PROGRESS = "spec/progress.md"
 EVIDENCE = "spec/verification.json"
+BASELINE = "spec/task-baseline.json"
 CODE_SUFFIXES = {".go", ".py", ".ts", ".tsx", ".rs", ".cpp", ".cc", ".cxx", ".hpp", ".h", ".hh"}
 FINGERPRINT_SUFFIXES = CODE_SUFFIXES | {
     ".json", ".toml", ".yaml", ".yml", ".mod", ".sum", ".lock", ".proto", ".sql", ".mk", ".sh", ".cmake", ".txt",
@@ -579,6 +580,87 @@ def merge_task_text(current: str, base: str, incoming: str) -> str | None:
         return None if result.returncode else result.stdout
 
 
+def code_digest(data: bytes) -> str:
+    """Digest that survives reformatting. The generator computes the same value."""
+    return digest(re.sub(rb"[ \t\r\n,]+", b"", data))
+
+
+def implementation_digest(project: Path, task: dict) -> str | None:
+    relative = task.get("implementation")
+    path = confined(project, relative) if relative else None
+    return code_digest(path.read_bytes()) if path and path.is_file() else None
+
+
+def read_baseline(project: Path) -> dict | None:
+    """Code that needs no completed task: generated stubs that nobody has changed
+    and functions that existed before the project tracked completion."""
+    path = confined(project, BASELINE)
+    if not path.is_file():
+        return None
+    baseline = read_json(path)
+    if baseline.get("schemaVersion") != "1.0" or not isinstance(baseline.get("tasks"), dict):
+        raise ValueError(f"Unsupported task baseline: {BASELINE}")
+    return baseline["tasks"]
+
+
+def write_json(path: Path, value: dict):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def prepare_task_baseline(project: Path, incoming: Path, index: dict) -> list[str]:
+    """Carry the baseline over a merge. A changed function never returns to it."""
+    generated = read_baseline(incoming)
+    if generated is None:
+        return []
+    installed = read_baseline(project)
+    evidence = read_evidence(project)
+    progress = completed(read_text(confined(project, PROGRESS)))
+    result = {}
+    for task in index["tasks"]:
+        current = implementation_digest(project, task)
+        fresh = generated.get(task["id"])
+        if current is None:
+            if fresh:
+                result[task["id"]] = fresh
+        elif installed is not None:
+            entry = installed.get(task["id"])
+            if entry and entry.get("sha256") == current:
+                result[task["id"]] = entry
+            elif fresh and fresh["sha256"] == current:
+                result[task["id"]] = fresh
+        elif progress_identity(task) not in progress or task["id"] not in evidence["tasks"]:
+            untouched = fresh and fresh["sha256"] == current and progress_identity(task) not in progress
+            result[task["id"]] = {"sha256": current, "state": "generated" if untouched else "existing"}
+    write_json(confined(incoming, BASELINE), {"schemaVersion": "1.0", "tasks": result})
+    prepared = [BASELINE]
+    # Evidence recorded before this version does not name the code it covers.
+    if installed is None and evidence["tasks"]:
+        for task in index["tasks"]:
+            receipt = evidence["tasks"].get(task["id"])
+            current = implementation_digest(project, task)
+            if isinstance(receipt, dict) and current:
+                receipt.setdefault("implementationFingerprint", current)
+        write_json(confined(incoming, EVIDENCE), evidence)
+        prepared.append(EVIDENCE)
+    return prepared
+
+
+def refresh_task_baseline(project: Path):
+    """Formatters and hooks of the merge may have changed the code it installed."""
+    baseline = read_baseline(project)
+    if not baseline:
+        return
+    tasks = {task["id"]: task for task in read_json(confined(project, INDEX))["tasks"]}
+    result = {}
+    for identifier, entry in baseline.items():
+        current = implementation_digest(project, tasks[identifier]) if identifier in tasks else None
+        if current:
+            result[identifier] = {**entry, "sha256": current}
+    if result != baseline:
+        write_json(confined(project, BASELINE), {"schemaVersion": "1.0", "tasks": result})
+
+
 def prepare_spec_merge(project: Path, incoming: Path):
     """Merge task checklists by identity in the extracted archive before installation.
 
@@ -654,6 +736,9 @@ def prepare_spec_merge(project: Path, incoming: Path):
         new_relative = task["path"].removeprefix("spec/")
         if old_relative != new_relative:
             moved_progress[(old_relative, task["name"], task["language"])] = new_relative
+
+    for relative in prepare_task_baseline(project, incoming, new_index):
+        print(relative)
 
     progress_path = confined(project, PROGRESS)
     if progress_path.is_file():
@@ -733,6 +818,152 @@ def tasks_for_changes(index: dict, changed: set[str]):
     return direct, shared
 
 
+def has_placeholder(source: str, name: str) -> bool:
+    name = re.escape(name)
+    return "TODO: Need to be implemented" in source or re.search(
+        r"(?:NotImplementedError|unimplemented!|todo!|logic_error|new Error)\W.{0,80}?"
+        rf"(?:Implement {name}\b|\b{name} is not implemented)", source, re.S) is not None
+
+
+def task_states(project: Path, index: dict) -> dict[str, str]:
+    """State of every task by its code, independent of Git:
+
+    closed      recorded, and the function has not changed since;
+    changed     recorded, but the function changed afterwards;
+    unfinished  the function is written and its task is not recorded;
+    started     the function was changed but still has the generated TODO;
+    todo        the generated stub is untouched;
+    existing    the function is older than the tracking of completion.
+    """
+    baseline = read_baseline(project)
+    evidence = read_evidence(project)["tasks"]
+    text = read_text(confined(project, PROGRESS))
+    progress, paths = completed(text), {path for path, _, _ in COMPLETE.findall(text)}
+    identities = Counter(progress_identity(task) for task in index["tasks"])
+    states = {}
+    for task in index["tasks"]:
+        identity = progress_identity(task)
+        recorded = identity in progress and (identities[identity] == 1 or task["path"].removeprefix("spec/") in paths)
+        receipt = evidence.get(task["id"])
+        current = implementation_digest(project, task)
+        if recorded and isinstance(receipt, dict):
+            states[task["id"]] = "closed" if receipt.get("implementationFingerprint") in {None, current} else "changed"
+            continue
+        if current is None:
+            states[task["id"]] = "closed" if recorded else "todo"
+            continue
+        entry = (baseline or {}).get(task["id"])
+        placeholder = has_placeholder(read_text(confined(project, task["implementation"])), task["name"])
+        if entry and entry.get("sha256") == current:
+            if entry.get("state") == "existing" and (recorded or not placeholder):
+                states[task["id"]] = "existing"
+            else:
+                # A stub may be complete as generated, but not without evidence.
+                states[task["id"]] = "unfinished" if recorded else "todo"
+        elif placeholder:
+            states[task["id"]] = "started"
+        else:
+            # A project without a baseline cannot tell a stub from written code.
+            states[task["id"]] = "existing" if baseline is None else "unfinished"
+    return states
+
+
+def next_task(index: dict, states: dict[str, str], owner: str | None = None) -> dict | None:
+    tasks = [task for task in index["tasks"] if owner is None or task["owner"] == owner]
+    # Finish what is begun before starting the next function.
+    for group in ({"unfinished", "changed", "started"}, {"todo"}):
+        for task in tasks:
+            if states[task["id"]] in group:
+                return task
+    return None
+
+
+NEXT_REASON = {"unfinished": "written, but not completed with the checks", "changed": "changed after it was completed",
+               "started": "begun, but the generated TODO is still there", "todo": "not implemented yet"}
+
+
+def next_task_view(project: Path, index: dict, queue, owner: str | None) -> dict:
+    if owner and owner not in {task["owner"] for task in index["tasks"]}:
+        raise ValueError(f"No tasks belong to {owner}; services: {', '.join(sorted({task['owner'] for task in index['tasks']}))}")
+    states = task_states(project, index)
+    selected = [states[task["id"]] for task in index["tasks"] if owner is None or task["owner"] == owner]
+    result = {"counts": {"total": len(selected), **dict(sorted(Counter(selected).items()))}, "task": None}
+    task = next_task(index, states, owner)
+    if task:
+        state = states[task["id"]]
+        units = [] if state == "todo" else queue.units(task=task["id"])
+        open_units = [unit for unit in units if unit["state"] in {"unanswered", "stale", "blocked"}]
+        result["task"] = {"id": task["id"], "name": task["name"], "path": task["path"], "implementation": task.get("implementation"),
+                          "test": task.get("test"), "state": state, "reason": NEXT_REASON[state],
+                          "document": read_text(confined(project, task["path"])), "openQuestions": len(open_units),
+                          "openRules": sorted({unit["rule"] for unit in open_units}),
+                          "complete": f"make architecture-check ARCHITECTURE_CHECK_ARGS=\"--verify-task {task['path']}\""}
+    return result
+
+
+def print_next_task(result: dict):
+    counts, task = result["counts"], result["task"]
+    if task:
+        print(f'{task["path"]} — {task["reason"]}\n')
+        print(task["document"].strip() + "\n")
+        if task["openQuestions"]:
+            print(f'Open review questions: {task["openQuestions"]} ({", ".join(task["openRules"])})')
+        print(f'When the function, its tests and the checklist are done, complete the task before the next one:\n  {task["complete"]}\n')
+    else:
+        print("No open tasks.")
+    print(f'Completed: {counts.get("closed", 0)} of {counts["total"]}')
+    if counts.get("existing"):
+        print(f'Written before completion was tracked: {counts["existing"]}. Each needs its task once you change it.')
+
+
+def function_path(relative: str) -> str:
+    """The path that a function has in common with its header and with the test beside it."""
+    return str(Path(relative).with_suffix("")).removesuffix("_test")
+
+
+def tasks_for_file(project: Path, index: dict, queue, name: str) -> dict:
+    """Tasks of an implementation, test, task or review file with their open review questions."""
+    path = confined(project, name)
+    if not path.is_file():
+        raise ValueError(f"File not found in the project: {name}")
+    relative = path.relative_to(project.resolve()).as_posix()
+    selected = []
+    for task in index["tasks"]:
+        document = Path(task["path"])
+        review = document.with_name(document.name.replace("task-", "review-", 1)).as_posix()
+        implementation = task.get("implementation")
+        if (relative in {implementation, task.get("test"), task["path"], review}
+                or implementation and Path(relative).suffix in CODE_SUFFIXES
+                and function_path(relative) == function_path(implementation)):
+            selected.append((task, review))
+    units = queue.units() if selected else []
+    result = []
+    for task, review in selected:
+        states = {state: sorted({unit["rule"] for unit in units if task["id"] in unit["tasks"] and unit["state"] in names})
+                  for state, names in (("open", {"unanswered", "stale", "blocked"}), ("findings", {"finding", "not_found"}))}
+        count = sum(task["id"] in unit["tasks"] and unit["state"] in {"unanswered", "stale", "blocked"} for unit in units)
+        result.append({"id": task["id"], "name": task["name"], "path": task["path"],
+                       "implementation": task.get("implementation"), "review": review,
+                       "reviewExists": (project / review).is_file(), "openQuestions": count,
+                       "openRules": states["open"], "findingRules": states["findings"]})
+    return {"file": relative, "tasks": result}
+
+
+def print_file_tasks(result: dict):
+    if not result["tasks"]:
+        print(f'{result["file"]}: no task describes this file')
+        return
+    print(result["file"])
+    for task in result["tasks"]:
+        rules = f' ({", ".join(task["openRules"])})' if task["openRules"] else ""
+        print(f'  {task["name"]}')
+        print(f'    Task:           {task["path"]}')
+        print(f'    Review:         {task["review"]}{"" if task["reviewExists"] else " (no answers yet)"}')
+        print(f'    Open questions: {task["openQuestions"]}{rules}')
+        if task["findingRules"]:
+            print(f'    Findings:       {", ".join(task["findingRules"])}')
+
+
 def check_shared_impact(index: dict, report: Report, shared: set[str], verified_tasks: set[str]):
     if not shared:
         return
@@ -780,7 +1011,8 @@ def check_tasks(project: Path, index: dict, report: Report, changed: set[str], *
             report.issue("SA-TASK-001", "Existing task is absent from the current generated task index; review obsolete task ownership", file=relative, severity="warning")
     direct, shared = tasks_for_changes(index, changed)
     documents = {}
-    counts = {"total": len(tasks), "complete": 0, "recorded": 0, "pending": 0, "stale": 0, "changed": len(direct)}
+    states = task_states(project, index)
+    counts = {"total": len(tasks), "closed": 0, "unfinished": 0, "existing": 0, "complete": 0, "recorded": 0, "pending": 0, "stale": 0, "changed": len(direct)}
     revision = None
     verified_tasks = set()
     for task in tasks:
@@ -804,20 +1036,36 @@ def check_tasks(project: Path, index: dict, report: Report, changed: set[str], *
             counts["stale"] += 1
         else:
             counts["pending"] += 1
+        state = states[task["id"]]
+        counts["closed"] += state == "closed"
+        counts["unfinished"] += state in {"unfinished", "changed", "started"}
+        counts["existing"] += state == "existing"
         if task["id"] in verifying:
             continue
-        if require_complete or task["id"] in direct:
-            report.check("SA-TASK-002", "SA-TASK-003")
+        report.check("SA-TASK-002", "SA-TASK-003")
+        # Completing the next function must not reopen this one, so evidence for
+        # the same function and task text is enough outside a completion audit.
+        accepted = verified or (state == "closed" and isinstance(receipt, dict) and "implementationFingerprint" in receipt
+                                and receipt.get("taskFingerprint") == digest(stable_document(document).encode())
+                                and not manual_checklist(document) and call_example_problem(task, document) is None
+                                and task["id"] not in report.review_pending_tasks)
+        if require_complete:
+            required = not verified
+        else:
+            required = state in {"unfinished", "changed"} or state == "closed" and task["id"] in direct and not accepted
+        if required:
             if not recorded:
-                report.issue("SA-TASK-002", "Affected task has no completion in spec/progress.md", task=task, file=task["path"])
-            elif not verified:
+                report.issue("SA-TASK-002", "The function is written, but its task is not completed; run make next-task" if state == "unfinished"
+                             else "Task has no completion in spec/progress.md", task=task, file=task["path"])
+            elif state == "changed":
+                report.issue("SA-TASK-003", "The function changed after its task was completed; complete the task again", task=task, file=task["path"])
+            else:
                 problem = call_example_problem(task, document)
                 report.issue("SA-TASK-003", f"Task completion is not accepted: {problem}" if problem else
                              "Task completion lacks current verification evidence or has an open checklist", task=task, file=task["path"])
-    if not base and not require_complete:
-        report.unverified.add("SA-TASK-002")
-    elif not require_complete and not direct:
-        report.check("SA-TASK-002", "SA-TASK-003")
+    report.check("SA-TASK-002", "SA-TASK-003")
+    if read_baseline(project) is None:
+        report.issue("SA-TASK-002", "The file that tells generated stubs from written functions is missing; restore it from Git", file=BASELINE)
     check_shared_impact(index, report, shared, verified_tasks)
     return documents, evidence, counts, revision
 
@@ -929,6 +1177,9 @@ def record_verification(project: Path, report: Report, tasks: list[dict], docume
             continue
         evidence["tasks"][task["id"]] = {"sourceFingerprint": revision,
             "taskFingerprint": digest(stable_document(document).encode()), "commands": task["commands"], "results": results}
+        implementation = implementation_digest(project, task)
+        if implementation:
+            evidence["tasks"][task["id"]]["implementationFingerprint"] = implementation
         document = update_checklist(document, lambda match: "- [x] " + match.group(2) if RUN.match(match.group(2)) else match.group(0))
         if task["id"] in report.review_pending_tasks:
             report.issue("SA-TASK-002", "Verification passed; current review queue items remain unanswered, stale or blocked", file=task["path"], task=task)
@@ -950,13 +1201,15 @@ def record_verification(project: Path, report: Report, tasks: list[dict], docume
     return all_done
 
 
-def print_report(report: Report, counts: dict, base: str | None, format_name: str, limit: int | None = None):
+def print_report(report: Report, counts: dict, base: str | None, format_name: str, limit: int | None = None, following: dict | None = None):
     diagnostics = sorted(report.diagnostics, key=lambda item: (item.get("file", ""), item.get("line", 0), item["code"], item["message"]))
     errors = sum(item["severity"] == "error" for item in diagnostics)
     result = {"schemaVersion": "1.0", "ruleCatalogVersion": report.catalog["version"], "status": "failed" if errors else "success",
               "base": base, "tasks": counts, "analyzedTasks": report.analyzed_tasks, "rules": report.results(), "diagnostics": diagnostics[:limit],
               "diagnosticCount": len(diagnostics), "diagnosticsTruncated": limit is not None and len(diagnostics) > limit,
               "summary": {"errors": errors, "warnings": sum(item["severity"] == "warning" for item in diagnostics)}}
+    if following:
+        result["nextTask"] = {key: following[key] for key in ("id", "name", "path")}
     if format_name == "json":
         print(json.dumps(result, indent=2, ensure_ascii=False))
     else:
@@ -968,13 +1221,16 @@ def print_report(report: Report, counts: dict, base: str | None, format_name: st
             print(f'{item["severity"].upper()} {item["code"]} {location}{task} — {item["message"]}')
         print(f'Architecture check: {errors} errors, {result["summary"]["warnings"]} warnings')
         if counts:
-            print(f'Tasks: {counts["complete"]} current verified, {counts["stale"]} stale, {counts["pending"]} pending / {counts["total"]}; {counts["changed"]} directly changed')
+            print(f'Tasks: {counts["closed"]} of {counts["total"]} completed ({counts["complete"]} verified on the current sources), {counts["unfinished"]} unfinished, '
+                  f'{counts["existing"]} written before completion was tracked')
         for rule in result["rules"]:
             detail = rule.get("review", {})
             suffix = f' — {detail["total"]} subjects: {detail["counts"]}' if detail else ""
             if detail.get("gate") or detail.get("reason"):
                 suffix += f' — {detail.get("gate") or detail.get("reason")}'
             print(f'{rule["code"]} {rule["status"]}: {rule["title"]}{suffix}')
+        if following:
+            print(f'Next task: {following["path"]} (make next-task)')
     return 1 if errors else 0
 
 
@@ -989,6 +1245,7 @@ def main(argv=None) -> int:
     parser.add_argument("--format", choices=("human", "json"), default="human")
     parser.add_argument("--diagnostic-limit", type=int, help="Limit returned diagnostic details; full rule status and counts are retained")
     parser.add_argument("--prepare-spec-merge", type=Path, help=argparse.SUPPRESS)
+    parser.add_argument("--refresh-task-baseline", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--snapshot-merge-integrity", type=Path, help=argparse.SUPPRESS)
     parser.add_argument("--prepare-merge-integrity", type=Path, nargs=5, help=argparse.SUPPRESS)
     parser.add_argument("--record-merge-integrity", type=Path, help=argparse.SUPPRESS)
@@ -1001,8 +1258,10 @@ def main(argv=None) -> int:
     parser.add_argument("--review-answer", help="Record a JSON answer including the issued fingerprints and citations")
     parser.add_argument("--review-summary", action="store_true", help="Return review counts only")
     parser.add_argument("--review-next", action="store_true", help="Return the next actionable review item")
+    parser.add_argument("--next-task", action="store_true", help="Show the next task to work on; filter with --owner")
+    parser.add_argument("--task-file", metavar="FILE", help="Show the tasks of a file, their review records and open review questions")
     parser.add_argument("--task", help="Filter review subjects by generated task ID or path")
-    parser.add_argument("--owner", help="Filter review subjects by service directory")
+    parser.add_argument("--owner", help="Filter review subjects or the next task by service directory")
     parser.add_argument("--rule", help="Filter review subjects by rule ID")
     parser.add_argument("--subject", help="Select a stable review subject")
     parser.add_argument("--review-filter-stdin", action="store_true", help=argparse.SUPPRESS)
@@ -1023,9 +1282,12 @@ def main(argv=None) -> int:
         except (OSError, ValueError, KeyError, TypeError) as error:
             print(f"[SA-GENERATED-001] {error}", file=sys.stderr)
             return 1
-    if args.prepare_spec_merge:
+    if args.prepare_spec_merge or args.refresh_task_baseline:
         try:
-            prepare_spec_merge(args.project.resolve(), args.prepare_spec_merge.resolve())
+            if args.refresh_task_baseline:
+                refresh_task_baseline(args.project.resolve())
+            else:
+                prepare_spec_merge(args.project.resolve(), args.prepare_spec_merge.resolve())
             return 0
         except (OSError, ValueError, KeyError, TypeError) as error:
             print(f"[SA-TASK-001] {error}", file=sys.stderr)
@@ -1037,7 +1299,7 @@ def main(argv=None) -> int:
     report = Report(catalog)
     report.check("SA-ANALYSIS-001")
     project = args.project.resolve()
-    counts, base = {}, None
+    counts, base, following = {}, None, None
     try:
         index = read_json(confined(project, INDEX))
         if index.get("schemaVersion") != "2.0":
@@ -1047,6 +1309,20 @@ def main(argv=None) -> int:
         changed, base = changed_files(project, args.base)
         changed = without_checklist_updates(project, index, changed, base)
         queue = ReviewQueue(project, index, catalog, project_files(project), integrity, changed)
+        if args.next_task:
+            result = next_task_view(project, index, queue, args.owner)
+            if args.format == "json":
+                print(json.dumps(result, ensure_ascii=False))
+            else:
+                print_next_task(result)
+            return 0
+        if args.task_file is not None:
+            result = tasks_for_file(project, index, queue, args.task_file)
+            if args.format == "json":
+                print(json.dumps(result, ensure_ascii=False))
+            else:
+                print_file_tasks(result)
+            return 0
         if args.review_answer:
             raw = sys.stdin.read() if args.review_answer == "-" else args.review_answer
             answer = json.loads(raw)
@@ -1112,7 +1388,8 @@ def main(argv=None) -> int:
                     print(f"target:{command[-1]}")
                 return 0
             if not blocking and args.record_verification:
-                record_verification(project, report, selected, documents, evidence, args.record_verification, integration)
+                if record_verification(project, report, selected, documents, evidence, args.record_verification, integration):
+                    following = next_task(index, task_states(project, index))
                 final_task_report = Report(catalog)
                 final_task_report.review_pending_tasks = report.review_pending_tasks
                 _, _, counts, _ = check_tasks(project, index, final_task_report, changed,
@@ -1125,9 +1402,12 @@ def main(argv=None) -> int:
         if args.review_queue or args.review_answer or args.review_summary or args.review_next:
             print(json.dumps({"status":"failed","error":str(error)},ensure_ascii=False))
             return 1
+        if args.task_file is not None or args.next_task:
+            print(str(error), file=sys.stderr)
+            return 1
         report.issue("SA-ANALYSIS-001", str(error))
         report.unverified.update(rule["id"] for rule in catalog["rules"] if rule["severity"] != "review" and rule["id"] not in report.applied)
-    return print_report(report, counts, base, args.format, args.diagnostic_limit)
+    return print_report(report, counts, base, args.format, args.diagnostic_limit, following)
 
 
 if __name__ == "__main__":

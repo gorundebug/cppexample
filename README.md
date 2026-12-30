@@ -230,6 +230,8 @@ make build           # [mixed] build every service
 make test            # [Docker] run every service test suite
 make lint            # [Docker] run all configured linters/type checks
 make architecture-check # [Docker] check graph, business code and spec tasks
+make task FILE=path/to/file # [Docker] show the task of a file, its review and open questions
+make next-task       # [Docker] show the next task to implement or complete
 make lint-fix        # [Docker] apply supported automatic fixes
 make fmt             # [mixed] format generated-language sources
 make ci              # [mixed] tools + build + test + lint

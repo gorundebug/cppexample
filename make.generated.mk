@@ -10,7 +10,7 @@ PROJECT_DIR := $(abspath .)
 BIN_DIR := $(PROJECT_DIR)/bin
 TOOLS_DIR := $(PROJECT_DIR)/tools
 GOPRIVATE := github.com
-MODULE_VERSION := v0.2.216
+MODULE_VERSION := v0.2.217
 PUBLISH_SKIP_CI ?= 0
 USE_LOCAL_MODULES ?= 1
 OS := $(shell uname -s)
@@ -49,7 +49,7 @@ export ORDER_SERVICE_DEBUG_PORT
 
 DEPENDENCY_DOCKER_TARGETS := test lint lint-fix $(LANG_TEST_TARGETS) $(LANG_LINT_TARGETS) $(LANG_LINT_FIX_TARGETS) $(LANG_DOCKER_BUILD_TARGETS) $(LANG_DOCKER_DEV_BUILD_TARGETS) \
 	$(LANG_DOCKER_VERIFY_TARGETS) integration-test $(LANG_INTEGRATION_TARGETS) $(DEBUG_TARGETS) docker-build docker-build-local docker-build-dev docker-up docker-start docker-up-dev docker-bundle-build \
-	grafana-dashboards kubernetes-up kubernetes-build kubernetes-services-up kubernetes-deploy architecture-check \
+	grafana-dashboards kubernetes-up kubernetes-build kubernetes-services-up kubernetes-deploy architecture-check task next-task \
 	cpp-build cpp-test cpp-release-build cpp-release-test cpp-asan-test cpp-tsan-test \
 	cpp-lint cpp-integration-test \
 	golang-race-build golang-race-up golang-race-start
@@ -57,8 +57,8 @@ DEPENDENCY_HOST_TARGETS := $(LANG_HOST_PREP_TARGETS)
 include dependency-proxy.generated.mk
 
 ifneq ($(strip $(DEPENDENCY_PROXY_DIR)),)
-export GOSERVICELIB_SOURCE_CONTEXT ?= $(DEPENDENCY_GIT_MIRROR_DOCKER_BASE)/github.com/gorundebug/servicelib.git\#v0.2.216
-export SERVICELIB_SOURCE_CONTEXT ?= $(DEPENDENCY_GIT_MIRROR_DOCKER_BASE)/github.com/gorundebug/cppservicelib.git\#v0.2.216
+export GOSERVICELIB_SOURCE_CONTEXT ?= $(DEPENDENCY_GIT_MIRROR_DOCKER_BASE)/github.com/gorundebug/servicelib.git\#v0.2.217
+export SERVICELIB_SOURCE_CONTEXT ?= $(DEPENDENCY_GIT_MIRROR_DOCKER_BASE)/github.com/gorundebug/cppservicelib.git\#v0.2.217
 export USERVER_SOURCE_CONTEXT ?= $(DEPENDENCY_GIT_MIRROR_DOCKER_BASE)/github.com/userver-framework/userver.git\#19472cc41deda3fb1c7aa7d13d53235a0161a224
 endif
 
@@ -75,7 +75,7 @@ GLAB := $(TOOLS_DIR)/glab
 
 .DEFAULT_GOAL := all
 
-.PHONY: all init git-init build test lint architecture-check lint-fix fmt gen clean ci tools \
+.PHONY: all init git-init build test lint architecture-check task next-task lint-fix fmt gen clean ci tools \
 	run integration-test act docker-build docker-build-local docker-build-dev docker-up docker-start docker-up-dev \
 	docker-down docker-down-dev docker-restart docker-clean grafana-dashboards merge help \
 	kubernetes-up kubernetes-build kubernetes-services-up kubernetes-deploy kubernetes-test \
@@ -101,6 +101,13 @@ lint: architecture-check $(LANG_LINT_TARGETS) ## [Docker] Run architecture check
 
 architecture-check: ## Check modeled code and task progress (ARCHITECTURE_CHECK_ARGS=--help)
 	@bash scripts/architecture-check.generated.sh $(ARCHITECTURE_CHECK_ARGS)
+
+next-task: ## [Docker] Show the next task to implement or complete (OWNER=service directory)
+	@bash scripts/architecture-check.generated.sh --next-task $(if $(OWNER),--owner '$(OWNER)')
+
+task: ## [Docker] Show the tasks of a file, their reviews and open review questions (FILE=path)
+	@test -n "$(FILE)" || { echo "Usage: make task FILE=path/to/file" >&2; exit 2; }
+	@bash scripts/architecture-check.generated.sh --task-file '$(patsubst $(CURDIR)/%,%,$(FILE))'
 
 lint-fix: $(LANG_LINT_FIX_TARGETS) ## [Docker] Auto-fix lint and formatting issues
 
