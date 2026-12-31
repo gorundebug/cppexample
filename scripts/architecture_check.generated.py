@@ -1353,6 +1353,9 @@ def main(argv=None) -> int:
                     raise ValueError("Unknown task selection")
             if args.rule and args.rule not in queue.rules:
                 raise ValueError("Unknown review rule")
+            # Completing a task asks about its description and tests, so list these questions before that,
+            # also when Git does not report the function as changed.
+            review_tasks |= {identifier for identifier, state in task_states(project, index).items() if state in {"unfinished", "changed"}}
             units = queue.units(rule_id=args.rule,owner=args.owner,task=task_id,subject=args.subject,review_tasks=review_tasks)
             queue.persist_reanchors()
             summaries = queue.summaries(units)
