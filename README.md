@@ -265,6 +265,11 @@ receipts and known source patterns. Indirect calls, external effects and busines
 correctness require additional review or tests. Generated language sources changed
 by formatters receive a review diagnostic; changes to protected model artifacts
 fail integrity verification. Use `--require-complete` for a completion audit.
+Use `make architecture-check ARCHITECTURE_CHECK_ARGS="--all --review-queue"`
+for the complete review queue, including unchanged functions and their tests.
+Selecting an individual task also includes its review obligations, even if its
+implementation has not changed. Recorded findings must be resolved, not merely
+answered, before verification can complete a task.
 
 ## Regeneration and merge
 
@@ -359,8 +364,9 @@ make dependency-cache-down         # [Docker] preserve cached data
 make dependency-cache-clean        # [Docker] delete all proxy and mirror data
 ```
 
-Set `DEPENDENCY_PROXY_DIR` before every command that must use the proxy. Unset
-it to use upstream registries directly. After publishing a new internal tag,
+Set `DEPENDENCY_PROXY_DIR` before every command that must use the proxy. Set it
+to an empty value to use upstream registries directly; when it is absent and
+`~/.servicegen/dependency-proxy` holds a prepared cache, `make` prints a warning. After publishing a new internal tag,
 run `make dependency-cache-refresh` before a build that consumes that tag; a
 failed refresh stops instead of silently serving an older revision. In either
 mode download failures are retried but never routed through a hidden fallback.

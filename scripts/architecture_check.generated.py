@@ -936,7 +936,7 @@ def tasks_for_file(project: Path, index: dict, queue, name: str) -> dict:
                 or implementation and Path(relative).suffix in CODE_SUFFIXES
                 and function_path(relative) == function_path(implementation)):
             selected.append((task, review))
-    units = queue.units() if selected else []
+    units = queue.units(review_tasks={task["id"] for task, _ in selected}) if selected else []
     result = []
     for task, review in selected:
         states = {state: sorted({unit["rule"] for unit in units if task["id"] in unit["tasks"] and unit["state"] in names})
@@ -1182,7 +1182,7 @@ def record_verification(project: Path, report: Report, tasks: list[dict], docume
             evidence["tasks"][task["id"]]["implementationFingerprint"] = implementation
         document = update_checklist(document, lambda match: "- [x] " + match.group(2) if RUN.match(match.group(2)) else match.group(0))
         if task["id"] in report.review_pending_tasks:
-            report.issue("SA-TASK-002", "Verification passed; current review queue items remain unanswered, stale or blocked", file=task["path"], task=task)
+            report.issue("SA-TASK-002", "Verification passed; current review queue items remain unresolved", file=task["path"], task=task)
             all_done = False
         elif problem := call_example_problem(task, document):
             report.issue("SA-TASK-002", f"Checks passed, but {problem}", file=task["path"], task=task)
@@ -1234,11 +1234,20 @@ def print_report(report: Report, counts: dict, base: str | None, format_name: st
     return 1 if errors else 0
 
 
+def apply_review_results(report, queue, units):
+    report.review_results = queue.summaries(units)
+    report.review_pending_tasks = {task_id for unit in units if unit["state"] != "ok" for task_id in unit["tasks"]}
+    for unit in units:
+        if unit["state"] in {"finding", "not_found"}:
+            report.issue(unit["rule"], f'Recorded review {unit["state"]}: {unit["subject"]}',
+                         file=unit["ledger"], severity="error")
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project", type=Path, default=Path.cwd())
     parser.add_argument("--base", help="Git revision used to identify changed implementation tasks")
-    parser.add_argument("--all", action="store_true", help="Analyze all modeled implementations (default)")
+    parser.add_argument("--all", action="store_true", help="Analyze all modeled implementations and review all tasks, including unchanged ones")
     parser.add_argument("--changed-only", action="store_true", help="Limit syntax checks to directly changed and selected tasks")
     parser.add_argument("--require-complete", action="store_true", help="Require current evidence for every generated task")
     parser.add_argument("--verify-task", nargs="+", default=[], metavar="TASK", help="Run required checks and record selected tasks; accepts generated task paths or stable IDs")
@@ -1309,6 +1318,8 @@ def main(argv=None) -> int:
         changed, base = changed_files(project, args.base)
         changed = without_checklist_updates(project, index, changed, base)
         queue = ReviewQueue(project, index, catalog, project_files(project), integrity, changed)
+        review_tasks = {task["id"] for task in index["tasks"] if args.all or args.require_complete
+                        or task["id"] in args.verify_task or task["path"] in args.verify_task}
         if args.next_task:
             result = next_task_view(project, index, queue, args.owner)
             if args.format == "json":
@@ -1342,7 +1353,7 @@ def main(argv=None) -> int:
                     raise ValueError("Unknown task selection")
             if args.rule and args.rule not in queue.rules:
                 raise ValueError("Unknown review rule")
-            units = queue.units(rule_id=args.rule,owner=args.owner,task=task_id,subject=args.subject)
+            units = queue.units(rule_id=args.rule,owner=args.owner,task=task_id,subject=args.subject,review_tasks=review_tasks)
             queue.persist_reanchors()
             summaries = queue.summaries(units)
             if args.rule:
@@ -1354,12 +1365,8 @@ def main(argv=None) -> int:
                 result["items"] = units
             print(json.dumps(result, ensure_ascii=False, indent=2 if args.format == "human" else None))
             return 0
-        review_units = queue.units()
-        report.review_results = queue.summaries(review_units)
-        report.review_pending_tasks = {
-            task_id for unit in review_units if unit["state"] in {"unanswered","stale","blocked"}
-            for task_id in unit["tasks"]
-        }
+        review_units = queue.units(review_tasks=review_tasks)
+        apply_review_results(report, queue, review_units)
         check_integrity(project, report)
         check_tests(project, index, report, changed)
         selected = [task for task in index["tasks"] if task["id"] in args.verify_task or task["path"] in args.verify_task]

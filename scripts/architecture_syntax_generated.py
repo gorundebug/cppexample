@@ -371,7 +371,7 @@ def scan_task(report, task: dict, syntax: Syntax, transports: set[str], workflow
     elif name not in declarations:
         report.issue("SA-MAKER-002", f"Concrete business function {name} was not found", file=file, task=task)
     if name in declarations and task.get("role") == "operator":
-        methods = {"map": "map", "filter": "filter", "process": "process", "flatMap": "flatMap", "keyBy": "keyBy", "case": "buildSwitch", "join": "join", "statement": "buildQuery"}
+        methods = {"map": "map", "filter": "filter", "process": "process", "flatMap": "flatMap", "keyBy": "keyBy", "case": "buildSwitch", "join": "join", "statement": "buildQuery", "callGroup": "results"}
         expected = methods.get(task.get("operator"))
         if expected:
             if syntax.target == "golang":

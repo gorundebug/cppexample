@@ -8,7 +8,17 @@ for file in ${DOCKER_COMPOSE_RUNTIME_FILES:-}; do
     compose+=(-f "$file")
 done
 compose+=(-f docker-compose.dev.generated.yml)
-"${compose[@]}" build architecture-check >&2
+# The tag identifies the checker's own files. An existing image is reused: even a
+# fully cached build asks the registry about the base image every time.
+ARCHITECTURE_CHECK_IMAGE_TAG=$(cat scripts/architecture-check.generated.Dockerfile \
+    scripts/architecture-requirements.generated.txt scripts/architecture_check.generated.py \
+    scripts/architecture_syntax_generated.py scripts/architecture_review.py \
+    scripts/architecture-rules.generated.json |
+    { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-16)
+export ARCHITECTURE_CHECK_IMAGE_TAG
+if ! docker image inspect "servicegen-architecture-check:$ARCHITECTURE_CHECK_IMAGE_TAG" >/dev/null 2>&1; then
+    "${compose[@]}" build architecture-check >&2
+fi
 run=("${compose[@]}" run --rm --no-deps -T --user "$(id -u):$(id -g)")
 verify=0
 for argument in "$@"; do

@@ -4,6 +4,7 @@
 services:
   architecture-check:
     profiles: [tools]
+    image: servicegen-architecture-check:${ARCHITECTURE_CHECK_IMAGE_TAG:-local}
     build:
       context: ./scripts
       dockerfile: architecture-check.generated.Dockerfile

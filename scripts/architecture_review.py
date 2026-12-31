@@ -82,7 +82,7 @@ INTEGRATION_TEST = {
 INTEGRATION_NAME = re.compile(r"(?:\.integration\.(?:test|spec)\.(?:tsx?|[cm]?js)|_integration_test\.(?:cpp|cc|cxx))$")
 CONDITIONAL_SKIP = {
     ".go": r"\b(?:Getenv|LookupEnv)\([\s\S]{0,300}?\.Skip(?:f|Now)?\(",
-    ".py": r"\b(?:environ|getenv)\b[\s\S]{0,300}?\b(?:skipTest|pytest\.skip)\(|\b(?:skipif|skipIf|skipUnless)\([^\n]{0,200}\b(?:environ|getenv)\b",
+    ".py": r"\b(?:environ|getenv)\b[\s\S]{0,300}?\b(?:SkipTest|skipTest|pytest\.skip)\(|\b(?:skipif|skipIf|skipUnless)\([^\n]{0,200}\b(?:environ|getenv)\b",
     ".ts": r"\bprocess\.env\b[^\n]{0,200}\bskip\b|\bskip(?:If)?\b[^\n]{0,200}\bprocess\.env\b",
     ".cpp": r"\bgetenv\([\s\S]{0,300}?\bGTEST_SKIP\(",
 }
@@ -144,8 +144,12 @@ class TestInventory:
             self.runners += "\n" + text
             self.names.update(re.findall(r"[\w.-]+", text))
             self.words.update(re.findall(r"\w+", text))
+            # Explicit module names may contain hyphens when loaded with
+            # importlib (e.g. module('check-owned-candidate')). The word
+            # tokenizer separates hyphens, so retain the exact name too.
             called = [relative for relative in scripts if Path(relative).name in self.names
-                      or relative.endswith(".py") and Path(relative).stem in self.words]
+                      or relative.endswith(".py") and (Path(relative).stem in self.words
+                                                      or Path(relative).stem in self.names)]
             reached = [scripts.pop(relative) for relative in called]
         self.forgotten = sorted(relative for relative in scripts if CHECK_SCRIPT.match(Path(relative).name) and "generated" not in relative)
         # "discover -s dir -p pattern", "pytest dir" and "node --test dir/*.test.js"
@@ -446,8 +450,12 @@ class ReviewQueue:
             line, fragment = citation["line"], citation["fragment"]
             if not isinstance(line, int) or not isinstance(fragment, str) or not fragment.strip() or line < 1:
                 return False
-            scoped = any(s["file"] == relative for s in sources)
-            if line <= len(lines) and fragment in lines[line - 1] and (not reanchor or not scoped or in_sources(citation, sources)):
+            # An exact supplemental citation can be outside an issued excerpt,
+            # including in the same file. Answer validation permits this and
+            # make_unit separately requires evidence in the issued sources.
+            # Only relocation must stay within the issued ranges: never guess
+            # where a changed supplemental line moved.
+            if line <= len(lines) and fragment in lines[line - 1]:
                 continue
             matches = [number for number, content in enumerate(lines, 1)
                        if fragment in content and in_sources({**citation,"line":number},sources)] if reanchor else []
@@ -554,12 +562,13 @@ class ReviewQueue:
                 result.append((candidate, text))
         return result
 
-    def related_test_units(self, rule):
-        # Only changed functions are asked about, so an existing project is not
-        # stopped by the tests of code that nobody touches.
+    def related_test_units(self, rule, review_tasks=()):
+        # Incremental checks ask about changed functions. An explicit task
+        # review, full audit or existing ledger also requires current evidence.
         for task in sorted(self.tasks, key=lambda item: item["id"]):
             relative = task.get("implementation")
-            if relative not in self.source or not self.changed & {relative, task.get("test")}:
+            if relative not in self.source or not (self.changed & {relative, task.get("test")}
+                    or task["id"] in review_tasks or (rule["id"], task["id"]) in self.ledger):
                 continue
             tests = self.related_tests(task)
             if not tests:
@@ -570,10 +579,11 @@ class ReviewQueue:
             yield self.make_unit(rule, task["id"], self.source[relative][0], task.get("pipeline", ""), ledger,
                                  content, excerpts, [task["id"]])
 
-    def described_behaviour_units(self, rule):
+    def described_behaviour_units(self, rule, review_tasks=()):
         for task in sorted(self.tasks, key=lambda item: item["id"]):
             relative = task.get("implementation")
-            if relative not in self.source or not self.changed & {relative, task["path"]}:
+            if relative not in self.source or not (self.changed & {relative, task["path"]}
+                    or task["id"] in review_tasks or (rule["id"], task["id"]) in self.ledger):
                 continue
             lines = self.safe_file(task["path"]).read_text(encoding="utf-8").splitlines()
             first = next((n for n, line in enumerate(lines, 1) if line.strip() == "## Behaviour"), None)
@@ -733,7 +743,7 @@ class ReviewQueue:
             return any(connector["type"] in selector["connector"] for _, connector, _ in endpoints)
         kind = selector.get("selector")
         if kind == "declared-calls":
-            return bool(node.get("calls")) or any(endpoint.get("calls") for _,_,endpoint in endpoints)
+            return (bool(node.get("calls")) and node.get("type") != "CallGroup") or any(endpoint.get("calls") for _,_,endpoint in endpoints)
         if kind == "async":
             return any(edge.get("delivery", {}).get("callSemantics") not in {None, "function-call"} for edge in connections)
         if kind == "external-resource":
@@ -948,8 +958,9 @@ class ReviewQueue:
                         excerpts.append(self.excerpt(relative,declared.start_point.row+1,declared.end_point.row+1))
                 yield self.make_unit(rule, f"{group}/{key}", "", "", "spec/review.md",content,excerpts)
 
-    def units(self, *, rule_id=None, owner=None, task=None, subject=None):
+    def units(self, *, rule_id=None, owner=None, task=None, subject=None, review_tasks=()):
         all_units = []
+        review_tasks = set(review_tasks) | {task, subject}
         for rule in self.rules.values():
             if rule_id and rule["id"] != rule_id:
                 continue
@@ -957,8 +968,8 @@ class ReviewQueue:
             if not isinstance(selector,dict) or "blocked" in selector:
                 continue
             if "changed" in selector:
-                candidates = (self.related_test_units(rule) if selector["changed"] == "related-tests"
-                              else self.described_behaviour_units(rule))
+                candidates = (self.related_test_units(rule, review_tasks) if selector["changed"] == "related-tests"
+                              else self.described_behaviour_units(rule, review_tasks))
             else:
                 candidates = self.code_units(rule, selector["code"]) if "code" in selector else self.model_units(rule, selector["model"])
             all_units.extend(unit for unit in candidates if (not owner or unit["owner"] == owner) and (not task or task in unit["tasks"]) and (not subject or unit["subject"]==subject))
@@ -1002,12 +1013,12 @@ class ReviewQueue:
 
     def answer_many(self, answers):
         # The same dynamically issued snapshot is used for a rule-major batch.
-        units = {(u["rule"],u["subject"]):u for u in self.units()}
+        units = {(u["rule"],u["subject"]):u for u in self.units(review_tasks={answer["subject"] for answer in answers})}
         return [self.answer(answer,units) for answer in answers]
 
     def answer(self, answer, units=None):
         if units is None:
-            unit = next((u for u in self.units(rule_id=answer["rule"]) if u["subject"] == answer["subject"]), None)
+            unit = next(iter(self.units(rule_id=answer["rule"], subject=answer["subject"])), None)
         else:
             unit = units.get((answer["rule"],answer["subject"]))
         if unit is None:
