@@ -8,6 +8,7 @@ import json
 import os
 import re
 import tempfile
+import unicodedata
 from collections import Counter, defaultdict
 from functools import cached_property
 from pathlib import Path
@@ -545,7 +546,25 @@ class ReviewQueue:
         functions = {syntax.name(node) for node in syntax.nodes
                      if node.type in {"function_declaration", "function_definition", "function_item"}
                      and node.parent.type not in {"block", "declaration_list", "field_declaration_list"}} - {None, ""}
-        suffixes = TARGET_SUFFIXES[self.services[owner]["target"]]
+        target = self.services[owner]["target"]
+        suffixes = TARGET_SUFFIXES[target]
+        # A Go package-private declaration cannot be referenced by a different
+        # package, even when an unrelated local variable has the same spelling.
+        # Keep same-package tests (including private helpers) and exported
+        # declaration matches; other runtimes have different visibility rules.
+        def exported_go_name(name):
+            return bool(name) and unicodedata.category(name[0]) == "Lu"
+
+        def go_package(parsed):
+            clause = next((node for node in parsed.root.named_children if node.type == "package_clause"), None)
+            if clause is None:
+                return ""
+            identifier = next((node for node in clause.named_children if node.type == "package_identifier"), None)
+            return parsed.source(identifier)
+
+        exported_types = {name for name in types if exported_go_name(name)} if target == "golang" else types
+        exported_functions = {name for name in functions if exported_go_name(name)} if target == "golang" else functions
+        implementation_package = go_package(syntax) if target == "golang" else ""
         result = []
         for candidate, path in sorted(self.files.items()):
             if not is_test(candidate) or path.suffix not in suffixes:
@@ -558,7 +577,17 @@ class ReviewQueue:
                 self.test_words[candidate] = text, set(re.findall(r"\w+", text))
             text, words = self.test_words[candidate]
             beside = Path(candidate).parent == Path(relative).parent
-            if candidate == task.get("test") or words & types or beside and words & functions:
+            if target == "golang":
+                same_package = beside
+                if beside and implementation_package and words & ((types - exported_types) | (functions - exported_functions)):
+                    test_syntax, _ = self.syntax(candidate, owner, text)
+                    test_package = go_package(test_syntax)
+                    same_package = not test_package or test_package == implementation_package
+                visible_types = types if same_package else exported_types
+                visible_functions = functions if same_package else exported_functions
+            else:
+                visible_types, visible_functions = types, functions
+            if candidate == task.get("test") or words & visible_types or beside and words & visible_functions:
                 result.append((candidate, text))
         return result
 

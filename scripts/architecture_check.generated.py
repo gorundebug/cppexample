@@ -808,13 +808,17 @@ def manual_checklist(document: str) -> list[str]:
             if checked == " " and not RUN.match(item) and not item.startswith("Append to `spec/progress.md`")]
 
 
-def tasks_for_changes(index: dict, changed: set[str]):
+def tasks_for_changes(project: Path, index: dict, changed: set[str]):
     direct = set()
     exact = {path for task in index["tasks"] for path in (task.get("implementation"), task.get("test"), task["path"]) if path}
     for task in index["tasks"]:
         if changed & {task.get("implementation"), task.get("test"), task["path"]}:
             direct.add(task["id"])
-    shared = {path for path in changed - exact if Path(path).suffix in CODE_SUFFIXES and "generated" not in Path(path).name}
+    # Generator-owned support code (for example architecture_review.py) is
+    # governed by the integrity checks, even without "generated" in its name.
+    # Do not mistake its regeneration for a change to shared business code.
+    generated = set(integrity_manifest(project)["files"])
+    shared = {path for path in changed - exact - generated if Path(path).suffix in CODE_SUFFIXES and "generated" not in Path(path).name}
     return direct, shared
 
 
@@ -1009,7 +1013,7 @@ def check_tasks(project: Path, index: dict, report: Report, changed: set[str], *
         relative = path.relative_to(project).as_posix()
         if relative not in known_paths:
             report.issue("SA-TASK-001", "Existing task is absent from the current generated task index; review obsolete task ownership", file=relative, severity="warning")
-    direct, shared = tasks_for_changes(index, changed)
+    direct, shared = tasks_for_changes(project, index, changed)
     documents = {}
     states = task_states(project, index)
     counts = {"total": len(tasks), "closed": 0, "unfinished": 0, "existing": 0, "complete": 0, "recorded": 0, "pending": 0, "stale": 0, "changed": len(direct)}
@@ -1074,7 +1078,7 @@ def check_sources(project: Path, index: dict, report: Report, documents: dict, c
                   verifying: set[str], workflow_nodes: set[tuple[str, str]]):
     cache = {}
     parsed = {}
-    direct, _ = tasks_for_changes(index, changed)
+    direct, _ = tasks_for_changes(project, index, changed)
     transports = defaultdict(set)
     for binding in index.get("transports") or []:
         transports[binding["target"]].add(binding["protocol"])
