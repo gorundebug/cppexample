@@ -43,6 +43,11 @@ user-owned extension points.
 | Integration | a real database, broker, storage or service | `make integration-test`, once for a finished group of tasks |
 | Manual | special hardware, a paid service or a large cluster | its own make target |
 
+- The generated tests call a function in the order of the runtime, through the test
+  modules of the SDK: `teststreams`, `testhttpsource`, `testhttpsink`,
+  `testgrpcsource`, `testgrpcsink`. Replace the TODO values and expectations, add
+  cases, then remove the skip "not yet implemented". Do not write own fakes for
+  what these modules already provide.
 - An integration test is marked in its file, so that `make test` leaves it out.
   The section of each language below says how.
 - Integration tests run from a project target that starts what they need and

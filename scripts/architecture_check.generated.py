@@ -1121,6 +1121,10 @@ def check_sources(project: Path, index: dict, report: Report, documents: dict, c
         if task["target"] == "rust" and "#[cfg(test)]" in task.get("document", "") and not has_rust_inline_test(syntax):
             report.issue("SA-TASK-005", "Task requires an inline Rust test; no test attribute was found in the implementation module",
                          file=relative, task=task, severity="error" if completing else "warning")
+        if task["target"] == "rust":
+            for node, message in scaffold_test(syntax):
+                report.issue("SA-TASK-005", message, file=relative, line=node.start_point.row + 1, task=task,
+                             severity="error" if completing else "warning")
         test_path = task.get("test")
         if test_path and confined(project, test_path).is_file():
             test_syntax = Syntax(task["target"], confined(project, test_path).read_bytes(), parser_for(task["target"], cache))

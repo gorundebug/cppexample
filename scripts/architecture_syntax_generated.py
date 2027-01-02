@@ -243,17 +243,29 @@ def scaffold_placeholders(syntax: Syntax, name: str):
                 yield node, "Generated unimplemented body remains"
 
 
+# The reason that a generated test gives for its skip.
+UNIMPLEMENTED_TEST = "not yet implemented"
+
+
 def scaffold_test(syntax: Syntax):
     if syntax.target == "golang":
         for node, call, args in syntax.calls():
-            if call.endswith(".Skip") and "not yet implemented" in syntax.source(args):
+            if call.endswith(".Skip") and UNIMPLEMENTED_TEST in syntax.source(args):
                 yield node, "Generated test still skips unimplemented behaviour"
     elif syntax.target.startswith("cpp"):
         for node in syntax.nodes:
-            if node.type in {"expression_statement", "binary_expression"} and "GTEST_SKIP()" in syntax.source(node) and "TODO: add behavior assertions" in syntax.source(node):
+            if node.type in {"expression_statement", "binary_expression"} and "GTEST_SKIP()" in syntax.source(node) and (
+                UNIMPLEMENTED_TEST in syntax.source(node) or "TODO: add behavior assertions" in syntax.source(node)):
                 yield node, "Generated test still skips behaviour assertions"
                 break
+    elif syntax.target == "rust":
+        for node in syntax.nodes:
+            if node.type == "attribute_item" and "ignore" in syntax.source(node) and UNIMPLEMENTED_TEST in syntax.source(node):
+                yield node, "Generated test still skips unimplemented behaviour"
     elif syntax.target == "python":
+        for node, call, args in syntax.calls():
+            if call.endswith(".skip") and UNIMPLEMENTED_TEST in syntax.source(args):
+                yield node, "Generated test still skips unimplemented behaviour"
         assertions = [node for node in syntax.nodes if node.type == "assert_statement"]
         if assertions and all(re.match(r"assert\s+callable\(", syntax.source(node)) for node in assertions):
             yield assertions[0], "Generated test checks callable shape only"
@@ -261,6 +273,9 @@ def scaffold_test(syntax: Syntax):
         assertions = [(node, args) for node, call, args in syntax.calls() if call.startswith("node:assert/strict.")]
         for node, call, args in syntax.calls():
             if call not in {"node:test", "node:test.test"} or not args or not args.named_children:
+                continue
+            if len(args.named_children) > 2 and UNIMPLEMENTED_TEST in syntax.source(args.named_children[1]):
+                yield node, "Generated test still skips unimplemented behaviour"
                 continue
             title = syntax.source(args.named_children[0])
             checks = [(assertion, parameters) for assertion, parameters in assertions
